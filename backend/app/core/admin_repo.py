@@ -291,6 +291,37 @@ class InMemoryAdminMixin:
         self._ai_models = {}
         self._ai_labels = {}
         self._audit_logs = []
+        # Hydrate Tier-1 `nutrition_evidence` for all seeded recipes from `ALL_NUTRITION_TAG_LINKS` (`TP 11`)
+        from app.core.database import NutritionEvidenceRecord
+
+        for rec in self._recipes.values():
+            if rec.nutrition_evidence:
+                continue
+            grouped_urls: dict[str, list[str]] = {}
+            grouped_note: dict[str, str | None] = {}
+            for ri in rec.ingredients:
+                for link in self._ingredient_nutrition_tags.get(ri.ingredient_id, []):
+                    tag = self._nutrition_tags.get(link.nutrition_tag_id)
+                    if tag is None or not tag.is_active:
+                        continue
+                    urls = grouped_urls.setdefault(tag.id, [])
+                    if link.source_url not in urls:
+                        urls.append(link.source_url)
+                    if grouped_note.get(tag.id) is None and link.note:
+                        grouped_note[tag.id] = link.note
+            rec.nutrition_evidence = [
+                NutritionEvidenceRecord(
+                    tag_id=t.id,
+                    tag_code=t.code,
+                    tag_name_vi=t.name_vi,
+                    tag_description=t.description,
+                    tag_is_active=t.is_active,
+                    source_urls=grouped_urls[t.id],
+                    note=grouped_note.get(t.id),
+                )
+                for t in sorted(self._nutrition_tags.values(), key=lambda x: x.code)
+                if t.id in grouped_urls
+            ]
 
     def _sync_active_ai_model_to_admin(self, active_model: Any) -> None:
         """Populate in-memory Admin `_ai_models` and `_ai_labels` from a runtime `AIModelRecord` (`A5`)."""

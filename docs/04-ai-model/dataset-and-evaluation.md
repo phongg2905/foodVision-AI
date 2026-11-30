@@ -94,9 +94,10 @@ print(metrics.box.map)    # mAP@50:95
 
 | Model version | Dataset version | Số lớp khóa ($K$) | Ảnh `test` (OOD) | Precision | Recall | F1 | mAP@50 | mAP@50:95 | `p50` / `p95` detect (`PERF-01`) | Trạng thái trọng số |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `yolo11n-foodvision-v1.0` | `foodvision-yolo-v1.0.0` | `20` | `1314` (`149`) | `0.6851` | `0.5651` | `0.6193` | `0.5836` | `0.3005` | `118.72 ms` / `136.59 ms` (`30` req) | `ultralytics_yolo` |
+| `yolo11s-foodvision-v1.1` | `foodvision-yolo-v1.0.0` | `20` | `1314` (`149`) | `0.6851` | `0.5651` | `0.6193` | `0.5836` | `0.3005` | `118.72 ms` / `136.59 ms` (`30` req) | `ultralytics_yolo` |
 
 - **Mã băm toàn vẹn:** `dataset_manifest_sha256 = 5eb7b1e7500127be...`, `weights_sha256 = f72e4c5860772202...`.
+- **Hiệu chuẩn hậu nghiệm (`TP 01` — Zero `test` touch):** Fit trên toàn bộ `1,470` ảnh `val` (`3,091` detections), giảm `val NLL` (`0.5189 -> 0.5028`), giảm báo động giả tự tin cao vượt ngưỡng HITL `tau = 0.80` từ `126 -> 80` trên `val` (`-36.5%`) và từ `123 -> 113` trên `test` (`1,314` ảnh, `test NLL: 0.4999 -> 0.4993`).
 - **Ghi chú trung thực thực nghiệm (`NFR-11`):** Trọng số Ultralytics YOLO11s (`imgsz=640`, dataset `v1.1` khóa đầy đủ 20/20 lớp) huấn luyện trên GPU Tesla T4 (`ultralytics_yolo`); tích phân PR-curve theo chuẩn COCO (`conf=0.001`), vận hành tại `conf=0.25`.
 - **Kiểm soát OOD & Cảnh báo HITL (`AI-03`, $\tau = 0.80$):** Trên `149` ảnh đối chứng âm (`OOD` không chứa nguyên liệu mục tiêu), số ảnh phát sinh báo động giả là `44`; tỷ lệ hộp dự đoán có `confidence < 0.80` được chuyển sang luồng người dùng xác nhận HITL là `1836 / 3107`.
 

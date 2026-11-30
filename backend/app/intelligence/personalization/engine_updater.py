@@ -244,7 +244,7 @@ class _PersonalizationUpdateMixin:
     # THUẬT TOÁN: Huấn luyện lại Hồi quy Logistic L2 trên Mẫu Khử trùng Lặp (`TP 08`, Chống Weight Inflation)
     # Cơ chế: Tối ưu batch L2-regularized Logistic Regression bằng vector hóa NumPy trên tập mẫu đã khử trùng
     #         theo `(user_id, recipe_id)` mới nhất (`X ∈ R^{N×18}, y ∈ {0, 1}`), kẹp biên trọng số `[-clip, clip]`.
-    #         Khi người dùng sửa 5★ -> 1★ hoặc lưu lặp lại, trọng số hội tụ sạch tuyệt đối không bị phồng gradient.
+    #         Khi người dùng sửa 5 sao -> 1 sao hoặc lưu lặp lại, trọng số hội tụ sạch tuyệt đối không bị phồng gradient.
     # Độ phức tạp: Time O(E * N * d) với E=60 epochs, Space O(N * d).
     def refit_from_deduplicated_samples(
         self,

@@ -42,93 +42,94 @@
     }
   ],
   "extended_6_variant_non_circular_production_kb": {
-    "kb_recipes_count": 45,
+    "kb_recipes_count": 85,
     "scenario_count": 120,
+    "gold_benchmark_path": "datasets/eval/ranker_gold_scenarios_v1.json",
     "gold_rubric_type": "independent_culinary_decision_tree_non_circular",
-    "inter_rater_cohens_kappa": 0.9022,
+    "inter_rater_cohens_kappa": 0.9803,
     "variants": [
       {
         "variant": "A",
         "label": "Uniform Overlap Count (No Role Weights / No Hard Filter)",
         "scenario_count": 120,
-        "precision_at_5": 0.25,
-        "ndcg_at_5": 0.5922,
-        "cvr_at_5": 0.1933,
-        "ild_at_5": 0.6563
+        "precision_at_5": 0.2183,
+        "ndcg_at_5": 0.5298,
+        "cvr_at_5": 0.1617,
+        "ild_at_5": 0.6592
       },
       {
         "variant": "B",
         "label": "Tversky Raw Baseline (alpha=0.3, beta=2.0 — TP 06)",
         "scenario_count": 120,
-        "precision_at_5": 0.3517,
-        "ndcg_at_5": 0.8131,
-        "cvr_at_5": 0.1633,
-        "ild_at_5": 0.6454
+        "precision_at_5": 0.325,
+        "ndcg_at_5": 0.7499,
+        "cvr_at_5": 0.1467,
+        "ild_at_5": 0.6438
       },
       {
         "variant": "B+",
         "label": "TP 04 Hard Filter + Tversky (alpha=0.3, beta=2.0)",
         "scenario_count": 120,
-        "precision_at_5": 0.36,
-        "ndcg_at_5": 0.8812,
+        "precision_at_5": 0.3317,
+        "ndcg_at_5": 0.8109,
         "cvr_at_5": 0.0,
-        "ild_at_5": 0.6453
+        "ild_at_5": 0.6511
       },
       {
         "variant": "C-",
         "label": "TP 04 + MCDA 4-Criteria (C,G,T,P) without MMR",
         "scenario_count": 120,
-        "precision_at_5": 0.38,
-        "ndcg_at_5": 0.8744,
+        "precision_at_5": 0.355,
+        "ndcg_at_5": 0.8954,
         "cvr_at_5": 0.0,
-        "ild_at_5": 0.6634
+        "ild_at_5": 0.6804
       },
       {
         "variant": "C",
         "label": "TP 04 + MCDA 4-Criteria + MMR (lambda=0.7)",
         "scenario_count": 120,
-        "precision_at_5": 0.37,
-        "ndcg_at_5": 0.8609,
+        "precision_at_5": 0.345,
+        "ndcg_at_5": 0.8725,
         "cvr_at_5": 0.0,
-        "ild_at_5": 0.7473
+        "ild_at_5": 0.7561
       },
       {
         "variant": "D",
         "label": "Variant C + Unified 18-dim LR Personalization (Temporal Split — TP 08)",
         "scenario_count": 120,
-        "precision_at_5": 0.3717,
-        "ndcg_at_5": 0.8542,
+        "precision_at_5": 0.3467,
+        "ndcg_at_5": 0.8759,
         "cvr_at_5": 0.0,
-        "ild_at_5": 0.7626
+        "ild_at_5": 0.7794
       }
     ],
     "statistical_significance": {
       "C_vs_B_plus_ndcg5": {
-        "mean_delta": -0.0203,
-        "ci_95_low": -0.0521,
-        "ci_95_high": 0.0072,
-        "wilcoxon_p_value": 0.779177,
-        "significant_at_0_05": false
-      },
-      "D_vs_C_ndcg5": {
-        "mean_delta": -0.0067,
-        "ci_95_low": -0.0122,
-        "ci_95_high": -0.0011,
-        "wilcoxon_p_value": 0.00313,
+        "mean_delta": 0.0616,
+        "ci_95_low": 0.042,
+        "ci_95_high": 0.0824,
+        "wilcoxon_p_value": 0.0,
         "significant_at_0_05": true
       },
+      "D_vs_C_ndcg5": {
+        "mean_delta": 0.0034,
+        "ci_95_low": -0.0129,
+        "ci_95_high": 0.0216,
+        "wilcoxon_p_value": 0.7943,
+        "significant_at_0_05": false
+      },
       "C_vs_C_minus_ild5": {
-        "mean_delta": 0.0839,
-        "ci_95_low": 0.0684,
-        "ci_95_high": 0.1001,
+        "mean_delta": 0.0757,
+        "ci_95_low": 0.0624,
+        "ci_95_high": 0.0898,
         "wilcoxon_p_value": 0.0,
         "significant_at_0_05": true
       },
       "B_plus_vs_B_ndcg5": {
-        "mean_delta": 0.0681,
-        "ci_95_low": 0.039,
-        "ci_95_high": 0.104,
-        "wilcoxon_p_value": 0.0,
+        "mean_delta": 0.0609,
+        "ci_95_low": 0.0301,
+        "ci_95_high": 0.0981,
+        "wilcoxon_p_value": 3e-06,
         "significant_at_0_05": true
       }
     },
@@ -136,32 +137,32 @@
       {
         "alpha": 0.1,
         "beta": 1.0,
-        "ndcg_at_5": 0.8849
+        "ndcg_at_5": 0.8154
       },
       {
         "alpha": 0.3,
         "beta": 1.0,
-        "ndcg_at_5": 0.8491
+        "ndcg_at_5": 0.7943
       },
       {
         "alpha": 0.3,
         "beta": 2.0,
-        "ndcg_at_5": 0.8812
+        "ndcg_at_5": 0.8109
       },
       {
         "alpha": 0.5,
         "beta": 2.0,
-        "ndcg_at_5": 0.8724
+        "ndcg_at_5": 0.8102
       },
       {
         "alpha": 0.3,
         "beta": 3.0,
-        "ndcg_at_5": 0.8849
+        "ndcg_at_5": 0.8154
       },
       {
         "alpha": 1.0,
         "beta": 1.0,
-        "ndcg_at_5": 0.8442
+        "ndcg_at_5": 0.7781
       }
     ],
     "mcda_weight_sensitivity": [
@@ -173,7 +174,7 @@
           "T": 0.15,
           "P": 0.1
         },
-        "ndcg_at_5": 0.8609
+        "ndcg_at_5": 0.8725
       },
       {
         "profile": "coverage_heavy_60_20_10_10",
@@ -183,7 +184,7 @@
           "T": 0.1,
           "P": 0.1
         },
-        "ndcg_at_5": 0.8674
+        "ndcg_at_5": 0.8769
       },
       {
         "profile": "time_heavy_40_20_30_10",
@@ -193,7 +194,7 @@
           "T": 0.3,
           "P": 0.1
         },
-        "ndcg_at_5": 0.85
+        "ndcg_at_5": 0.8647
       },
       {
         "profile": "pref_heavy_40_20_15_25",
@@ -203,7 +204,7 @@
           "T": 0.15,
           "P": 0.25
         },
-        "ndcg_at_5": 0.823
+        "ndcg_at_5": 0.8505
       }
     ]
   },
@@ -211,17 +212,17 @@
     "recommendations": {
       "recipes_pool": 520,
       "requests": 40,
-      "mean_ms": 41.06,
-      "p50_ms": 35.61,
-      "p95_ms": 55.01,
+      "mean_ms": 34.96,
+      "p50_ms": 32.47,
+      "p95_ms": 40.4,
       "target_p95_ms": 1000.0
     },
     "recipes_search": {
       "recipes_pool": 520,
       "requests": 40,
-      "mean_ms": 19.22,
-      "p50_ms": 18.1,
-      "p95_ms": 26.02,
+      "mean_ms": 15.92,
+      "p50_ms": 15.48,
+      "p95_ms": 22.61,
       "target_p95_ms": 500.0
     }
   }

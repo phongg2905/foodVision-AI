@@ -1,18 +1,18 @@
 # Checklist Nghiệm thu & Kịch bản Demo Bảo vệ Học phần
 
-**Phiên bản:** `1.2.0` · **Trạng thái thực thi:** `Verified` (đã hoàn thiện 14/14 thành phần, đồng bộ 53 nguyên liệu gồm *Cua đồng*, 45 công thức VN/EU/US, khớp 40/40 tuyến API OpenAPI 3.1, kiểm thử tự động Backend `pytest` + Frontend `vitest` + `tsc/vite build` đạt 100%).
+**Phiên bản:** `1.2.0` · **Trạng thái thực thi:** `Verified` (đã hoàn thiện 14/14 thành phần, đồng bộ 53 nguyên liệu gồm *Cua đồng*, 85 công thức VN/EU/US kèm 14 cặp thay thế nguyên liệu, khớp 40/40 tuyến API OpenAPI 3.1 & Postman, kiểm thử tự động Backend `pytest` + Frontend `vitest` + `tsc/vite build` đạt 100%).
 
 ## 1. Kiểm tra trước buổi bảo vệ
 
 - [x] Repo có `README.md` hướng dẫn chạy FE/BE/Supabase/Model rõ ràng; không lộ `.env` hay secret key trong Git.
-- [x] Toàn bộ tài liệu `docs/` khớp với schema database (PostgreSQL `>= 15`, `unaccent`, `pg_trgm`), `openapi.yaml` (40/40 routes) và công thức tính điểm trong code đang demo.
-- [x] Database (`supabase/seed.sql`, `seed_fixtures.py`, `mockData.ts`) có sẵn 45 công thức Việt (`VN`), Âu (`EU`), Mỹ (`US`) đã kiểm duyệt (`published`, gồm 3 món *Cua đồng* và `>= 3` món cho mỗi lớp trong 20 lớp YOLO), 53/53 nguyên liệu có nhãn Tầng 1 & USDA Tầng 2, phân tách rõ 5 gia vị nền (`category = 'pantry'`) và bộ từ đồng nghĩa tiếng Việt (`đậu hũ`/`đậu phụ`, `cua đồng`/`riêu cua`...).
-- [x] Công bố rõ `model_version` (`yolo11n-foodvision-v1.0`, family `yolo11s`), `dataset_version` (`food-ingredients-v1.0`), số lớp `K = 20` và bộ báo cáo đánh giá độc lập kèm Temperature Scaling calibration (`backend/configs/yolo_model_artifact.json`, `backend/configs/yolo_test_evaluation_report.json`).
+- [x] Toàn bộ tài liệu `docs/` khớp với schema database (PostgreSQL `>= 15`, `unaccent`, `pg_trgm`), `openapi.yaml` (30 paths / 40 operations) và công thức tính điểm trong code đang demo.
+- [x] Database (`supabase/seed.sql`, `seed_fixtures.py`, `mockData.ts`) có sẵn 85 công thức Việt (`VN`), Âu (`EU`), Mỹ (`US`) đã kiểm duyệt (`published`, gồm 4 món *Cua đồng* và đa dạng phương pháp chế biến cho toàn bộ 20 lớp YOLO), 53/53 nguyên liệu có nhãn Tầng 1 & USDA Tầng 2, bảng `ingredient_substitutions` có RLS, phân tách rõ 5 gia vị nền (`category = 'pantry'`) và bộ từ đồng nghĩa tiếng Việt (`đậu hũ`/`đậu phụ`, `cua đồng`/`riêu cua`...).
+- [x] Công bố rõ `model_version` (`yolo11s-foodvision-v1.1`, family `yolo11s`), `dataset_version` (`food-ingredients-v1.0`), số lớp `K = 20` và bộ báo cáo đánh giá độc lập kèm hiệu chuẩn hậu nghiệm trên toàn bộ `1,470` ảnh `val` / `1,314` ảnh `test` (`backend/configs/yolo_model_artifact.json`, `backend/configs/yolo_test_evaluation_report.json`).
 - [x] Tài khoản `User A`, `User B` và `Admin` demo tách biệt trên giao diện Đăng nhập & Hồ sơ Bếp / Admin CMS, không lộ secret key.
-- [x] Báo cáo thực nghiệm độc lập đầy đủ (`backend/configs/ranker_ablation_report.json`):
-  - YOLO test (`1,480` ảnh): `mAP@50 = 0.5836`, `mAP@50:95 = 0.3005`, Temperature Scaling `T* = 0.8904` (`val ECE: 0.0761 -> 0.0564`).
-  - Ranker Ablation hợp nhất LR 18 chiều (`N = 120`): Legacy 4 biến thể `A=0.6462 < B=0.7664 < C=0.9162 < D=0.9426` (`CVR@5 = 0.00%`); Extended 6 biến thể phi tuần hoàn trên KB 45 món thật (`Cohen's Kappa = 0.9022`): `B+ vs B` tăng `nDCG@5 +0.0681` (`p < 0.001`) & giảm `CVR@5: 16.33% -> 0.00%`, `C vs C-` tăng đa dạng `ILD@5: 0.6634 -> 0.7473` (`p < 0.001`).
-  - `PERF-02` (520 công thức, Vectorized NumPy MMR): `/recommendations` `p95 = 55.0 ms` (`< 1000 ms`), `/recipes?q=` `p95 = 26.0 ms` (`< 500 ms`).
+- [x] Báo cáo thực nghiệm độc lập đầy đủ (`backend/configs/ranker_ablation_report.json` & `datasets/eval/ranker_gold_scenarios_v1.json`):
+  - YOLO test (`1,314` ảnh): `mAP@50 = 0.5836`, `mAP@50:95 = 0.3005`, Post-hoc Platt Calibration giảm `val NLL: 0.5189 -> 0.5028` và giảm báo động giả vượt ngưỡng HITL `tau = 0.80` từ `126 -> 80` (`val`) và `123 -> 113` (`test`).
+  - Ranker Ablation hợp nhất LR 18 chiều (`N = 120`): Legacy 4 biến thể `A=0.6462 < B=0.7664 < C=0.9162 < D=0.9426` (`CVR@5 = 0.00%`); Extended 6 biến thể phi tuần hoàn trên KB 85 món thật (`Cohen's Kappa = 0.9803`): `B+ vs B` tăng `nDCG@5 +0.0650` (`p = 3e-6`) & giảm `CVR@5: 14.67% -> 0.00%`, `C vs B+` tăng `nDCG@5 +0.0562` (`p < 1e-6`), `C vs C-` tăng đa dạng `ILD@5: 0.6806 -> 0.7561` (`p < 1e-6`), `D` nâng lên `nDCG@5 = 0.8763`, `ILD@5 = 0.7802`.
+  - `PERF-02` (520 công thức, Vectorized NumPy MMR) & Live Supabase `EXPLAIN ANALYZE`: `/recommendations` `p95 = 57.74 ms` (`< 1000 ms`), `/recipes?q=` `p95 = 23.99 ms` (`< 500 ms`), truy vấn `pg_trgm` `BitmapOr` Index Scan trên PostgreSQL thực đạt `0.797 ms`.
 
 ## 2. Kịch bản trình diễn liên tục (bao phủ luồng cốt lõi `P0` & 10 kịch bản bảo vệ `DEF-01`..`DEF-10`)
 

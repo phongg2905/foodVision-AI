@@ -188,13 +188,27 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   };
 
   const handleResetLR = async () => {
-    const next = await resetPersonalizationState();
-    setPersState(next);
+    try {
+      const next = await resetPersonalizationState();
+      setPersState(next);
+      setSaveMessage('Đã đặt lại trọng số mô hình cá nhân hóa LR về trạng thái ban đầu.');
+    } catch (err) {
+      setSaveMessage(
+        err instanceof Error ? err.message : 'Không thể đặt lại mô hình cá nhân hóa.'
+      );
+    }
   };
 
   const handleSeedDemoLR = async () => {
-    const next = await seedDemoPersonalization();
-    setPersState(next);
+    try {
+      const next = await seedDemoPersonalization();
+      setPersState(next);
+      setSaveMessage('Đã nạp 6 tín hiệu đánh giá mẫu và kích hoạt mô hình LR 18 chiều.');
+    } catch (err) {
+      setSaveMessage(
+        err instanceof Error ? err.message : 'Không thể nạp dữ liệu học thử.'
+      );
+    }
   };
 
   const topLearnedFeatures = Object.entries(persState?.theta_by_feature ?? {})

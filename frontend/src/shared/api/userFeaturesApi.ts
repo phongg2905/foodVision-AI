@@ -228,27 +228,19 @@ export async function resetPersonalizationState(
 export async function seedDemoPersonalization(
   signal?: AbortSignal
 ): Promise<PersonalizationStateView> {
-  return apiPostWithFallback<Record<string, never>, PersonalizationStateView>(
-    '/personalization/demo-seed',
-    {},
-    () => {
-      mockFeedbackCount = 6;
-      return {
-        user_id: mockPrefs.user_id,
-        personalization_enabled: true,
-        feedback_count: 6,
-        is_cold_start: false,
-        effective_lambda: 0.08,
-        model_version: 'fv-lr-pers-v1.0',
-        schema_version: 'lr-feature-v1.0',
-        theta_by_feature: {
-          cuisine_vn: 0.42,
-          method_canh: 0.35,
-          time_efficiency: 0.28,
-        },
-        updated_at: new Date().toISOString(),
-      };
-    },
-    signal
-  );
+  const demoSignals: Array<{ recipeId: string; rating: number }> = [
+    { recipeId: '22222222-2222-4222-8222-222222222222', rating: 5 },
+    { recipeId: '22222222-2222-4222-8222-222222222202', rating: 5 },
+    { recipeId: '22222222-2222-4222-8222-222222222204', rating: 5 },
+    { recipeId: '22222222-2222-4222-8222-222222222201', rating: 5 },
+    { recipeId: '22222222-2222-4222-8222-222222222203', rating: 1 },
+    { recipeId: '22222222-2222-4222-8222-222222222208', rating: 1 },
+  ];
+  for (const item of demoSignals) {
+    await submitRecipeFeedback(
+      { recipe_id: item.recipeId, rating: item.rating },
+      signal
+    );
+  }
+  return getPersonalizationState(signal);
 }

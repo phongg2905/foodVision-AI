@@ -22,6 +22,8 @@ T = TypeVar("T")
 _WHITESPACE_RE = re.compile(r"\s+")
 _WORD_BOUNDARY_RE = re.compile(r"[a-z0-9]+")
 _TELEX_DOUBLE_VOWEL_RE = re.compile(r"([aeiouy])\1+")
+_TELEX_W_MODIFIER_RE = re.compile(r"([aou])w")
+_TELEX_TRAILING_TONE_RE = re.compile(r"^([a-z]*[aeiouy](?:ng|nh|ch|[mnptc])?)[sfrxj]$")
 
 
 def norm_vi(text: str) -> str:
@@ -40,7 +42,7 @@ def norm_vi(text: str) -> str:
 #         và khử lặp nguyên âm/dấu gõ thừa cuối từ (vd: `ca chuaa` -> `ca chua`) khi tìm kiếm mờ.
 # Độ phức tạp: Time O(L), Space O(L).
 def normalize_telex_typos(text: str) -> str:
-    """Normalize common Vietnamese Telex typing slips (`dd` -> `d`, repeated vowel typos)."""
+    """Normalize common Vietnamese Telex typing slips (`dd` -> `d`, `aw/ow/uw`, trailing tone keys `s/f/r/x/j`)."""
     base = norm_vi(text)
     if not base:
         return ""
@@ -49,6 +51,11 @@ def normalize_telex_typos(text: str) -> str:
         if tok.startswith("dd") and len(tok) >= 3:
             tok = "d" + tok[2:]
         tok = _TELEX_DOUBLE_VOWEL_RE.sub(r"\1", tok)
+        tok = _TELEX_W_MODIFIER_RE.sub(r"\1", tok)
+        if len(tok) >= 3:
+            m_tone = _TELEX_TRAILING_TONE_RE.match(tok)
+            if m_tone:
+                tok = m_tone.group(1)
         tokens.append(tok)
     return " ".join(tokens)
 

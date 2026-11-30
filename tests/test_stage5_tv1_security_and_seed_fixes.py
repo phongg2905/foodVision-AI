@@ -306,13 +306,17 @@ def test_s3_env_example_and_b3_gitignore_hygiene() -> None:
 # Cơ chế: Đối chiếu 1:1 giữa API `/api/v1/recipes`, `seed_fixtures.py` và `supabase/seed.sql`.
 # Độ phức tạp: Time O(R), Space O(R).
 def test_f4_seed_20_recipes_cover_images_and_storage_url_resolver(client: TestClient) -> None:
-    res = client.get("/api/v1/recipes?limit=50")
+    res = client.get("/api/v1/recipes?limit=50&offset=0")
     assert res.status_code == 200
     data = res.json()
-    # CONFLICT-RESOLVED: Extended KB expanded published recipes from 20 -> 45 (incl. 3 Cua đồng recipes & >= 3x/YOLO class).
+    # CONFLICT-RESOLVED: Extended KB expanded published recipes to 85 across 2 pages (`limit=50` max per page).
     assert data["total"] == len(RECIPE_COVER_IMAGE_URLS)
-    assert data["total"] >= 45
-    items = data["items"]
+    assert data["total"] >= 80
+    items = list(data["items"])
+    while len(items) < data["total"]:
+        res_next = client.get(f"/api/v1/recipes?limit=50&offset={len(items)}")
+        assert res_next.status_code == 200
+        items.extend(res_next.json()["items"])
     assert len(items) == data["total"]
 
     ids = {it["id"] for it in items}

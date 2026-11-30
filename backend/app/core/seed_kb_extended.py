@@ -77,6 +77,10 @@ EXTENDED_RECIPE_COVER_IMAGE_URLS: dict[str, str] = {
     REC_CA_TIM_NUONG_MO_HANH: "https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=800&q=80",
 }
 
+from app.core.seed_kb_catalog_v2 import BATCH2_RECIPE_COVER_IMAGE_URLS  # noqa: E402
+
+EXTENDED_RECIPE_COVER_IMAGE_URLS.update(BATCH2_RECIPE_COVER_IMAGE_URLS)
+
 # USDA FoodData Central per-100g edible raw portion rows for the 12 new ingredients (`TP 11`)
 EXTENDED_USDA_NUTRIENT_ROWS: tuple[tuple[str, float, float, float, float, str], ...] = (
     (ING_CUA_DONG, 83.00, 18.06, 0.74, 0.04, "https://fdc.nal.usda.gov/food-details/174208/nutrients"),
@@ -416,6 +420,8 @@ def build_extended_seed_recipes(
         quality: float,
         items: list[tuple[str, str, str, float, str]],
         steps: list[tuple[str, int]],
+        *,
+        cover_url: str | None = None,
     ) -> RecipeRecord:
         r_ings = [
             _ri(iid, role, d_role, grams, qty, idx)
@@ -440,7 +446,7 @@ def build_extended_seed_recipes(
             required_equipment=equip,
             base_servings=servings,
             quality_score=quality,
-            cover_image_url=EXTENDED_RECIPE_COVER_IMAGE_URLS[rid],
+            cover_image_url=cover_url or EXTENDED_RECIPE_COVER_IMAGE_URLS[rid],
             source_name="FoodVision Editorial",
             source_url=f"https://foodvision.local/recipes/{slug}",
             content_license="CC-BY-4.0",
@@ -452,7 +458,7 @@ def build_extended_seed_recipes(
             ],
         )
 
-    return [
+    base_extended = [
         _make(
             REC_CA_CHUA_NHOI_THIT_SOT_TRUNG,
             "ca-chua-nhoi-thit-sot-trung",
@@ -947,3 +953,8 @@ def build_extended_seed_recipes(
             ],
         ),
     ]
+    from app.core.seed_kb_catalog_v2 import build_batch2_seed_recipes
+
+    batch2_recipes, batch2_covers = build_batch2_seed_recipes(ing_by_id, _make)
+    EXTENDED_RECIPE_COVER_IMAGE_URLS.update(batch2_covers)
+    return base_extended + batch2_recipes

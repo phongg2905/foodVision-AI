@@ -500,3 +500,70 @@ def test_tp12_extended_ablation_and_tp14_openapi_100_percent_parity() -> None:
     assert put_res.status_code == 200
     assert put_res.json()["excluded_allergen_ids"] == ["shellfish", "peanut"]
     assert put_res.json()["available_equipment"] == ["pan", "pot", "stove"]
+
+
+def test_85_recipe_kb_parity_hamilton_mcda_and_detected_item_bbox_crop() -> None:
+    """Verify 85-recipe 3-way parity (`seed_fixtures == seed.sql == mockData.ts`), Hamilton cent apportionment, and `DetectedIngredientItem.bounding_box` cropping."""
+    from app.ai.yolo_detector.models import BoundingBox, DetectedIngredientItem
+    from app.services.scoring import compute_unified_mcda_score
+
+    # 1. Hamilton Largest-Remainder cent apportionment eliminates ±0.02 cumulative rounding drift
+    rng = np.random.default_rng(20261130)
+    for _ in range(250):
+        c_v, g_v, t_v, p_v = (float(x) for x in rng.uniform(0.0, 1.0, size=4))
+        score, _bd, contrib = compute_unified_mcda_score(c_v, g_v, t_v, p_v)
+        exact_base = round(50.0 * c_v + 25.0 * g_v + 15.0 * t_v + 10.0 * p_v, 2)
+        assert score == exact_base
+        assert round(contrib.C + contrib.G + contrib.T + contrib.P, 2) == exact_base
+
+    # 2. Real `DetectedIngredientItem` (`.bounding_box` without `.bbox`) works in `run_clip_fallback_if_enabled`
+    repo = InMemoryCatalogRepository()
+    observed_bboxes: list[Any] = []
+
+    class _BBoxSpyClip:
+        def suggest(self, image: Any, **kwargs: Any) -> FallbackResult:
+            observed_bboxes.append(kwargs.get("bbox"))
+            return FallbackResult(
+                status=FallbackStatus.SUGGESTED,
+                activated=True,
+                needs_confirmation=True,
+                candidates=[],
+                model_source="spy_clip",
+            )
+
+    det_item = DetectedIngredientItem(
+        class_id=6,
+        label="chili_pepper",
+        confidence=0.45,
+        calibrated_confidence=0.39,
+        is_calibrated=True,
+        bounding_box=BoundingBox(x1=0.15, y1=0.20, x2=0.45, y2=0.60),
+        model_version="yolo11s-foodvision-v1.1",
+        needs_confirmation=True,
+        confirmation_status="needs_confirmation",
+        ingredient_id=UUID("11111111-1111-4111-8111-111111111206"),
+        ingredient_name_vi="Ớt",
+    )
+
+    class _DetHolder:
+        detections = [det_item]
+        suggested_ingredients: list[SuggestedIngredient] = []
+        requires_user_confirmation = False
+
+    run_clip_fallback_if_enabled(
+        _BBoxSpyClip(),
+        processed=MagicMock(),
+        result=_DetHolder(),  # type: ignore[arg-type]
+        repo=repo,
+    )
+    assert observed_bboxes == [det_item.bounding_box]
+
+    # 3. 3-way 85-recipe parity: InMemoryCatalogRepository == supabase/seed.sql == frontend/src/shared/api/mockData.ts
+    mem_ids = {r.id for r in repo.get_all_published_recipes()}
+    assert len(mem_ids) == 85
+    seed_sql = (REPO_ROOT / "supabase" / "seed.sql").read_text(encoding="utf-8")
+    sql_rec_ids = set(re.findall(r"'(22222222-2222-4222-8222-[0-9a-f]{12})',\s*'[^']+',\s*'[^']+',\s*'[^']+',\s*'(?:VN|EU|US)'", seed_sql))
+    assert sql_rec_ids == mem_ids
+    mock_ts = (REPO_ROOT / "frontend" / "src" / "shared" / "api" / "mockData.ts").read_text(encoding="utf-8")
+    ts_rec_ids = set(re.findall(r'"id":\s*"(22222222-2222-4222-8222-[0-9a-f]{12})"', mock_ts))
+    assert ts_rec_ids == mem_ids

@@ -756,6 +756,12 @@ def compute_paired_significance(
 #         bếp thực tế của chuyên gia: (1) tuân thủ an toàn cứng, (2) số nguyên liệu chính còn thiếu phải đi chợ,
 #         (3) món lấy đúng nguyên liệu chủ đạo người dùng muốn nấu, và (4) hợp gu ẩm thực/phương pháp/thời gian.
 # Độ phức tạp: Time O(|I_r|), Space O(1).
+# THUẬT TOÁN: Quy tắc Chấm Nhãn Chuẩn Ẩm thực Độc lập Phi Tuần hoàn (`TP 12` Non-Circular Rubric)
+# Cơ chế: KHÔNG sao chép hay gọi công thức MCDA (`C, G, T, P`). Đánh giá công thức thuần túy theo cây quyết định
+#         bếp gia đình độc lập của chuyên gia ẩm thực: (1) tuân thủ an toàn cứng, (2) không được thiếu nguyên liệu
+#         định danh cốt lõi (`core`, vd: nấu canh cua bắt buộc có cua đồng), (3) lấy đúng nguyên liệu chủ đạo
+#         người dùng muốn dùng, và (4) khớp hồ sơ khẩu vị cá nhân (ẩm thực + phương pháp chế biến + quỹ thời gian).
+# Độ phức tạp: Time O(|I_r|), Space O(1).
 def _independent_culinary_gold_grade(
     recipe: RecipeRecord,
     scenario: AblationScenario,
@@ -770,19 +776,27 @@ def _independent_culinary_gold_grade(
     u_set = set(scenario.ingredient_ids)
     avail_pantry = active_pantry_ids - set(scenario.excluded_pantry_ids)
 
-    req_main = [ri for ri in recipe.ingredients if ri.is_required and ri.category != "pantry"]
+    req_core = [ri for ri in recipe.ingredients if ri.is_required and ri.role == "core" and ri.category != "pantry"]
+    req_secondary = [ri for ri in recipe.ingredients if ri.is_required and ri.role == "secondary" and ri.category != "pantry"]
+    req_spice_non_pantry = [ri for ri in recipe.ingredients if ri.is_required and ri.role == "spice" and ri.category != "pantry"]
     req_pantry = [ri for ri in recipe.ingredients if ri.is_required and ri.category == "pantry"]
-    if not req_main:
+
+    if not req_core and not req_secondary:
         return 0
 
-    missing_main_count = sum(1 for ri in req_main if ri.ingredient_id not in u_set)
-    missing_pantry_count = sum(1 for ri in req_pantry if ri.ingredient_id not in avail_pantry)
+    missing_core = sum(1 for ri in req_core if ri.ingredient_id not in u_set)
+    matched_core = sum(1 for ri in req_core if ri.ingredient_id in u_set)
+    missing_sec = sum(1 for ri in req_secondary if ri.ingredient_id not in u_set)
+    missing_minor = (
+        sum(1 for ri in req_spice_non_pantry if ri.ingredient_id not in u_set)
+        + sum(1 for ri in req_pantry if ri.ingredient_id not in avail_pantry)
+    )
 
-    # More than 1 missing main ingredient requires a major shopping trip -> irrelevant (0)
-    if missing_main_count >= 2:
+    # Cannot cook if zero core identity ingredients are present or >= 2 core/secondary items are missing
+    if (req_core and matched_core == 0) or (missing_core + missing_sec >= 2) or (missing_core >= 1 and missing_sec >= 1):
         return 0
 
-    hero_main_ids = {ri.ingredient_id for ri in req_main if ri.dish_role == "main"}
+    hero_main_ids = {ri.ingredient_id for ri in (req_core + req_secondary) if ri.dish_role == "main"}
     has_requested_hero = (
         bool(set(scenario.main_ingredient_ids) & hero_main_ids)
         if scenario.main_ingredient_ids
@@ -794,18 +808,22 @@ def _independent_culinary_gold_grade(
     time_fit = recipe.total_minutes <= time_limit
     fav_hit = bool(set(scenario.favorite_ingredient_ids) & {ri.ingredient_id for ri in recipe.ingredients})
 
-    taste_points = int(cuisine_fit) + int(method_fit) + int(time_fit) + int(fav_hit)
+    personal_style_match = cuisine_fit and method_fit and time_fit
 
-    if missing_main_count == 0 and missing_pantry_count == 0:
-        if strict_rater:
-            return 3 if (has_requested_hero and taste_points >= 3) else 2
-        return 3 if (has_requested_hero and taste_points >= 2) else 2
+    if missing_core == 0 and missing_sec == 0 and missing_minor == 0:
+        if has_requested_hero and personal_style_match:
+            return 3
+        if not strict_rater and has_requested_hero and (cuisine_fit and method_fit) and fav_hit:
+            return 3
+        return 2 if has_requested_hero else 1
 
-    if missing_main_count == 0 and missing_pantry_count >= 1:
-        return 2 if (has_requested_hero and taste_points >= 3) else 1
+    if missing_core == 0 and missing_sec == 0 and missing_minor <= 2:
+        if has_requested_hero and personal_style_match:
+            return 2
+        return 2 if (not strict_rater and has_requested_hero and fav_hit and time_fit) else 1
 
-    # Exactly 1 missing main ingredient
-    if has_requested_hero and missing_pantry_count == 0 and taste_points >= 3:
+    # At most 1 missing secondary (or 1 second-core when another core is present)
+    if missing_core == 0 and missing_sec == 1 and missing_minor == 0 and has_requested_hero and personal_style_match:
         return 2 if not strict_rater else 1
     return 1
 
@@ -851,7 +869,7 @@ def evaluate_extended_ablation(
             user_id="00000000-0000-4000-8000-000000000203",
             name="Western Pan-Sear & Bake Cook (Soy-Free)",
             preferred_cuisines=("EU", "US"),
-            preferred_methods=("pan_sear", "pan_fry", "bake", "grill"),
+            preferred_methods=("pan_sear", "pan_fry", "fry", "bake", "grill"),
             prefers_quick_15m=False,
             allergic_ingredient_ids=(ing_by_slug["dau-hu"],),
             favorite_ingredient_ids=(ing_by_slug["thit-bo"], ing_by_slug["bap-ngot"]),
@@ -870,7 +888,8 @@ def evaluate_extended_ablation(
     t0 = datetime(2026, 11, 20, 0, 0, tzinfo=timezone.utc)
     past_feedback_by_user: dict[str, list[FeedbackSample]] = {}
     for p in personas:
-        samples: list[FeedbackSample] = []
+        pos_samples: list[FeedbackSample] = []
+        neg_samples: list[FeedbackSample] = []
         for idx, rec in enumerate(recipes):
             if idx % 2 != 0:
                 continue
@@ -881,15 +900,18 @@ def evaluate_extended_ablation(
                 and (rec.cooking_method or "") in p.preferred_methods
                 and (not p.prefers_quick_15m or rec.total_minutes <= 20)
             )
-            samples.append(
-                FeedbackSample(
-                    user_id=p.user_id,
-                    recipe_id=rec.id,
-                    rating=5 if likes else 1,
-                    updated_at=t0 - timedelta(days=10, hours=idx),
-                )
+            fb_item = FeedbackSample(
+                user_id=p.user_id,
+                recipe_id=rec.id,
+                rating=5 if likes else 1,
+                updated_at=t0 - timedelta(days=10, hours=idx),
             )
-        past_feedback_by_user[p.user_id] = samples
+            if likes:
+                pos_samples.append(fb_item)
+            else:
+                neg_samples.append(fb_item)
+        cap_k = max(4, min(len(pos_samples), len(neg_samples), 12))
+        past_feedback_by_user[p.user_id] = pos_samples[:cap_k] + neg_samples[:cap_k]
 
     basket_templates = [
         ["ca-chua", "trung-ga", "dau-hu", "thit-heo-song"],
@@ -955,8 +977,46 @@ def evaluate_extended_ablation(
         scenarios.append(AblationScenario(**{**scen.__dict__, "relevance_by_recipe": rel_map}))
 
     min_eval_ts = min(s.eval_timestamp for s in scenarios)
+    kappa_val = compute_cohens_kappa(rater_a_grades, rater_b_grades)
+
+    # Persist frozen dual-annotator gold benchmark JSON (`datasets/eval/ranker_gold_scenarios_v1.json` — `TP 12`)
+    if num_scenarios >= 120:
+        from pathlib import Path
+        import json
+
+        gold_path = Path(__file__).resolve().parents[3] / "datasets" / "eval" / "ranker_gold_scenarios_v1.json"
+        gold_path.parent.mkdir(parents=True, exist_ok=True)
+        gold_payload = {
+            "benchmark_version": "ranker-gold-v1.0",
+            "rubric_type": "independent_culinary_decision_tree_non_circular",
+            "kb_recipes_count": len(recipes),
+            "scenario_count": len(scenarios),
+            "inter_rater_cohens_kappa": kappa_val,
+            "temporal_split_boundary_utc": min_eval_ts.isoformat(),
+            "scenarios": [
+                {
+                    "scenario_id": s.scenario_id,
+                    "user_id": s.user_id,
+                    "eval_timestamp": s.eval_timestamp.isoformat(),
+                    "ingredient_ids": s.ingredient_ids,
+                    "main_ingredient_ids": s.main_ingredient_ids,
+                    "excluded_pantry_ids": s.excluded_pantry_ids,
+                    "allergic_ingredient_ids": s.allergic_ingredient_ids,
+                    "favorite_ingredient_ids": s.favorite_ingredient_ids,
+                    "cuisine_codes": s.cuisine_codes,
+                    "max_total_minutes": s.max_total_minutes,
+                    "desired_hours": s.desired_hours,
+                    "positive_relevance_by_recipe": {
+                        rid: rel for rid, rel in s.relevance_by_recipe.items() if rel > 0
+                    },
+                }
+                for s in scenarios
+            ],
+        }
+        gold_path.write_text(json.dumps(gold_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
     pers_engine = _fit_unified_18d_engine(
-        recipes_by_id, past_feedback_by_user, min_eval_ts, max_lambda=0.15
+        recipes_by_id, past_feedback_by_user, min_eval_ts, max_lambda=0.22
     )
 
     ext_variants: tuple[tuple[ExtendedVariantCode, str], ...] = (
@@ -1054,8 +1114,9 @@ def evaluate_extended_ablation(
     return {
         "kb_recipes_count": len(recipes),
         "scenario_count": len(scenarios),
+        "gold_benchmark_path": "datasets/eval/ranker_gold_scenarios_v1.json",
         "gold_rubric_type": "independent_culinary_decision_tree_non_circular",
-        "inter_rater_cohens_kappa": compute_cohens_kappa(rater_a_grades, rater_b_grades),
+        "inter_rater_cohens_kappa": kappa_val,
         "variants": summary_rows,
         "statistical_significance": {
             "C_vs_B_plus_ndcg5": compute_paired_significance(

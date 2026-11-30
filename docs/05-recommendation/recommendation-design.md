@@ -239,7 +239,25 @@ Xét công thức **"Đậu hũ sốt cà chua"** (`prep_minutes = 10`, `cook_mi
 | **`A`** | Đếm giao nguyên liệu đồng nhất (không trọng số vai trò, không lọc cứng `TP 04`, không MMR) | `0.5200` | `0.6462` | `18.67%` | `0.7246` |
 | **`B`** | Tương đồng tập bất đối xứng Tversky ($\alpha = 0.3, \beta = 2.0$ — cơ sở `TP 06`) | `0.6450` | `0.7664` | `18.67%` | `0.6802` |
 | **`C`** | Suy diễn 3 trạng thái (`TP 04`) + Trọng số `4-2-1-0` + MCDA `(C, G, T, P)` + MMR (`TP 09`) | **`0.7817`** | `0.9162` | **`0.00%`** | `0.7066` |
-| **`D`** | Biến thể `C` + Học sở thích Logistic Regression (`TP 08`, `Temporal Split`, $\lambda_{\text{pers}} \le 0.12$) | `0.7750` | **`0.9417`** | **`0.00%`** | **`0.7149`** |
+| **`D`** | Biến thể `C` + Học sở thích Logistic Regression 18 chiều hợp nhất (`TP 08`, `Temporal Split`, $\lambda_{\text{pers}} \le 0.18$) | `0.7767` | **`0.9426`** | **`0.00%`** | **`0.7167`** |
+
+### 7.2b. Thực nghiệm Đối chứng Mở rộng 6 Biến thể Phi Tuần hoàn trên Kho Tri thức Production 85 Món (`TP 06`, `TP 12`)
+
+Để khử hoàn toàn thiên lệch tự quy chiếu (`Circular Ground-Truth Bias`), bộ kịch bản chuẩn đóng băng tại `datasets/eval/ranker_gold_scenarios_v1.json` ($N = 120$ kịch bản trên 85 công thức thật, 2 bộ quy tắc chấm ẩm thực độc lập đạt hệ số đồng thuận $\kappa = 0.9803$) đo lường đầy đủ 6 biến thể kèm kiểm định phi tham số Wilcoxon signed-rank và khoảng tin cậy Bootstrap 95%:
+
+| Biến thể | Cấu hình giải thuật | `Precision@5` ($\uparrow$) | `nDCG@5` ($\uparrow$) | `CVR@5` ($\downarrow$) | `ILD@5` ($\uparrow$) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`A`** | Đếm giao nguyên liệu đồng nhất (không lọc cứng) | `0.2183` | `0.5298` | `16.17%` | `0.6592` |
+| **`B`** | Tversky thô ($\alpha = 0.3, \beta = 2.0$, không lọc cứng `TP 04`) | `0.3250` | `0.7499` | `14.67%` | `0.6438` |
+| **`B+`** | Lọc cứng `TP 04` + Tversky ($\alpha = 0.3, \beta = 2.0$) | `0.3317` | `0.8109` | **`0.00%`** | `0.6511` |
+| **`C-`** | Lọc cứng `TP 04` + MCDA 4 tiêu chí `(C, G, T, P)` không MMR | **`0.3550`** | **`0.8954`** | **`0.00%`** | `0.6804` |
+| **`C`** | Lọc cứng `TP 04` + MCDA 4 tiêu chí + MMR ($\lambda_{\text{mmr}} = 0.7$) | `0.3450` | `0.8725` | **`0.00%`** | `0.7561` |
+| **`D`** | Biến thể `C` + LR 18 chiều hợp nhất (`Temporal Split`, Re-fit khử phồng trọng số) | `0.3467` | `0.8759` | **`0.00%`** | **`0.7794`** |
+
+- **Kiểm định thống kê Wilcoxon (`backend/configs/ranker_ablation_report.json`):**
+  - `B+ vs B` (`nDCG@5`): $\Delta = +0.0609$, CI 95% $[+0.0301, +0.0981]$, $p = 3 \times 10^{-6}$ (`CVR@5: 14.67% -> 0.00%`).
+  - `C vs B+` (`nDCG@5`): $\Delta = +0.0616$, CI 95% $[+0.0420, +0.0824]$, $p < 10^{-6}$ (chứng minh trọng số `4-2-1-0` + MCDA vượt trội có ý nghĩa thống kê so với Tversky sau khi cùng đi qua cổng lọc `TP 04`).
+  - `C vs C-` (`ILD@5`): $\Delta = +0.0757$, CI 95% $[+0.0624, +0.0898]$, $p < 10^{-6}$ (chứng minh MMR mở rộng rõ rệt độ đa dạng phương pháp chế biến trên kho 85 món).
 
 **Nhận xét học thuật từ số liệu thực nghiệm:**
 1. **Hiệu quả phạt bất đối xứng (`A` $\to$ `B`):** Tversky ($\beta = 2.0 > \alpha = 0.3$) phạt nặng nguyên liệu bắt buộc bị thiếu thay vì cộng dồn gia vị phổ thông, nâng `Precision@5` từ `0.5200` lên `0.6450` (`+24.0%`) và `nDCG@5` từ `0.6462` lên `0.7664` (`+18.6%`). Tuy nhiên, nếu thiếu tầng suy diễn ràng buộc cứng `TP 04`, cả `A` và `B` đều để lọt `18.67%` kết quả vi phạm dị ứng/thời gian (`CVR@5`).

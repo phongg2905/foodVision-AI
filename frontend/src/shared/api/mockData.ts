@@ -394,7 +394,7 @@ export const MOCK_ALL_INGREDIENTS: Ingredient[] = [
 ];
 
 /**
- * Danh mục 45 công thức đã kiểm duyệt (VN / EU / US, gồm 3 món Cua đồng) đồng bộ 1-1 với Backend.
+ * Danh mục 85 công thức đã kiểm duyệt (VN / EU / US) đồng bộ 1-1 với Backend.
  */
 export const MOCK_RECIPES: RecipeSummary[] = [
   {
@@ -846,6 +846,406 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "cook_minutes": 20,
     "total_minutes": 28,
     "cover_image_url": "https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222246",
+    "slug": "ga-nuong-toi-ot-lo-nuong",
+    "name_vi": "Gà nướng tỏi ớt mật đường",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 25,
+    "total_minutes": 37,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222247",
+    "slug": "ga-ap-chao-bo-chanh-toi-eu",
+    "name_vi": "Gà áp chảo sốt bơ chanh tỏi kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 8,
+    "cook_minutes": 12,
+    "total_minutes": 20,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222248",
+    "slug": "canh-ga-bi-dao-nam-gung",
+    "name_vi": "Canh gà nấu bí đao nấm gừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 18,
+    "total_minutes": 28,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222249",
+    "slug": "goi-ga-bap-cai-hanh-tay-chanh",
+    "name_vi": "Gỏi gà xé phay bắp cải hành tây",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 12,
+    "total_minutes": 24,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222250",
+    "slug": "ga-rim-mam-toi-hanh-tim",
+    "name_vi": "Gà rim nước mắm tỏi hành tím",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222251",
+    "slug": "thit-heo-chung-trung-nam-hap",
+    "name_vi": "Thịt heo băm chưng trứng nấm hấp",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222252",
+    "slug": "thit-heo-xao-gia-do-hanh-la",
+    "name_vi": "Thịt heo xào giá đỗ hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222253",
+    "slug": "thit-heo-xao-muop-huong-nam",
+    "name_vi": "Thịt heo xào mướp hương nấm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222254",
+    "slug": "canh-mong-toi-thit-heo-bam",
+    "name_vi": "Canh rau mồng tơi nấu thịt băm",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 9,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222255",
+    "slug": "canh-cai-thia-thit-heo-gung",
+    "name_vi": "Canh cải thìa thịt heo nấu gừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 9,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222256",
+    "slug": "suon-heo-rim-me-chua-ngot",
+    "name_vi": "Sườn heo rim me chua ngọt",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 22,
+    "total_minutes": 32,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222257",
+    "slug": "suon-heo-nuong-sa-ot-lo-nuong",
+    "name_vi": "Sườn heo nướng sả ớt thơm lừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 25,
+    "total_minutes": 37,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222258",
+    "slug": "thit-ba-chi-rang-chay-canh-sa-hanh",
+    "name_vi": "Thịt ba chỉ rang cháy cạnh sả hành",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222259",
+    "slug": "thit-ba-chi-luoc-cuon-dua-leo-xa-lach",
+    "name_vi": "Thịt ba chỉ luộc cuốn xà lách dưa leo",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 22,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222260",
+    "slug": "thit-bo-xao-dau-que-toi",
+    "name_vi": "Thịt bò xào đậu que tỏi thơm",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222261",
+    "slug": "thit-bo-xao-cai-thia-nam",
+    "name_vi": "Thịt bò xào cải thìa nấm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222262",
+    "slug": "bo-luc-lac-khoai-tay-ot-chuong-eu",
+    "name_vi": "Bò lúc lắc khoai tây ớt chuông bơ tỏi",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 15,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222263",
+    "slug": "canh-thit-bo-ca-chua-hanh-tay",
+    "name_vi": "Canh thịt bò nấu cà chua hành tây",
+    "cuisine_code": "VN",
+    "prep_minutes": 6,
+    "cook_minutes": 10,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222264",
+    "slug": "mi-y-bo-bam-pho-mai-dut-lo-eu",
+    "name_vi": "Mì Ý sốt bò băm phô mai đút lò",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222265",
+    "slug": "salad-bo-ap-chao-xa-lach-dua-leo-us",
+    "name_vi": "Salad bò áp chảo xà lách dưa leo kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222266",
+    "slug": "tom-kho-thit-ba-chi-hanh-tim",
+    "name_vi": "Tôm kho thịt ba chỉ đậm đà",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 18,
+    "total_minutes": 28,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222267",
+    "slug": "canh-muop-huong-nau-tom-tuoi",
+    "name_vi": "Canh mướp hương nấu tôm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222268",
+    "slug": "tom-chien-bo-toi-chanh-us",
+    "name_vi": "Tôm áp chảo bơ tỏi chanh kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222269",
+    "slug": "muc-hap-gung-sa-chanh",
+    "name_vi": "Mực tươi hấp gừng sả chấm mắm chanh",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 10,
+    "total_minutes": 17,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222270",
+    "slug": "ca-nuong-bo-toi-chanh-lo-nuong-eu",
+    "name_vi": "Cá nướng bơ tỏi chanh kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 22,
+    "total_minutes": 32,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222271",
+    "slug": "sup-cua-dong-bap-ngot-trung",
+    "name_vi": "Súp cua đồng bắp ngọt vân trứng",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 13,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222272",
+    "slug": "dau-hu-kho-nam-ca-rot",
+    "name_vi": "Đậu hũ kho nấm cà rốt thanh đạm",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 15,
+    "total_minutes": 23,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222273",
+    "slug": "dau-hu-hap-nam-gung-hanh",
+    "name_vi": "Đậu hũ hấp nấm gừng hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 6,
+    "cook_minutes": 12,
+    "total_minutes": 18,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222274",
+    "slug": "dau-hu-xao-gia-do-hanh-la",
+    "name_vi": "Đậu hũ xào giá đỗ hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222275",
+    "slug": "rau-muong-luoc-cham-mam-toi-ot",
+    "name_vi": "Rau muống luộc xanh mướt chấm mắm tỏi ớt",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222276",
+    "slug": "canh-rau-muong-nau-me-chua",
+    "name_vi": "Canh rau muống luộc dầm me chua",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222277",
+    "slug": "cai-thia-xao-nam-toi",
+    "name_vi": "Cải thìa xào nấm tươi sốt tỏi",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222278",
+    "slug": "sup-bi-do-bo-toi-kieu-au",
+    "name_vi": "Súp bí đỏ nghiền bơ tỏi kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222279",
+    "slug": "khoai-tay-dut-lo-bo-pho-mai-us",
+    "name_vi": "Khoai tây đút lò bơ phô mai Cheddar",
+    "cuisine_code": "US",
+    "prep_minutes": 8,
+    "cook_minutes": 22,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222280",
+    "slug": "trung-cuon-nam-pho-mai-eu",
+    "name_vi": "Trứng omelette cuộn nấm phô mai kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222281",
+    "slug": "bap-ngot-xao-bo-hanh-la",
+    "name_vi": "Bắp ngọt xào bơ hành lá thơm béo",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222282",
+    "slug": "burger-ga-ap-chao-xa-lach-us",
+    "name_vi": "Burger gà áp chảo phô mai xà lách",
+    "cuisine_code": "US",
+    "prep_minutes": 8,
+    "cook_minutes": 12,
+    "total_minutes": 20,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222283",
+    "slug": "dau-que-xao-toi-ot-chay",
+    "name_vi": "Đậu que xào tỏi ớt giòn xanh",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222284",
+    "slug": "salad-bap-cai-ca-rot-chanh-us",
+    "name_vi": "Salad bắp cải cà rốt trộn chanh kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 14,
+    "cook_minutes": 2,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222285",
+    "slug": "mi-y-bo-toi-nam-pho-mai-eu",
+    "name_vi": "Mì Ý sốt bơ tỏi nấm phô mai kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 6,
+    "cook_minutes": 12,
+    "total_minutes": 18,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
   }
 ];
 
@@ -2549,6 +2949,1531 @@ export const MOCK_RECIPE_SCORING_META: Record<string, MockRecipeScoringMeta> = {
         "weight": 1.0
       }
     }
+  },
+  "22222222-2222-4222-8222-222222222246": {
+    "cookingMethod": "bake",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222247": {
+    "cookingMethod": "fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222248": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111323": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222249": {
+    "cookingMethod": "salad",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111208": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111204": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111309": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111327": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222250": {
+    "cookingMethod": "braise",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222251": {
+    "cookingMethod": "steam",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111213": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111102": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222252": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111213": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111325": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222253": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111213": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111326": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222254": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111318": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111213": {
+        "role": "secondary",
+        "dishRole": "main",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222255": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111313": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111213": {
+        "role": "secondary",
+        "dishRole": "main",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222256": {
+    "cookingMethod": "braise",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111321": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111320": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222257": {
+    "cookingMethod": "bake",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111321": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111307": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222258": {
+    "cookingMethod": "braise",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111104": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111307": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222259": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111104": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111306": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111207": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222260": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111322": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222261": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111313": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222262": {
+    "cookingMethod": "fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111202": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111218": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111204": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222263": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111101": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111204": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222264": {
+    "cookingMethod": "bake",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111302": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111101": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111304": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111204": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222265": {
+    "cookingMethod": "salad",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111301": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111306": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111207": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111101": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222266": {
+    "cookingMethod": "braise",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111214": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111104": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222267": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111214": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111326": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111310": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222268": {
+    "cookingMethod": "fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111214": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222269": {
+    "cookingMethod": "steam",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111315": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111307": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222270": {
+    "cookingMethod": "bake",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111215": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222271": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111316": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111219": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111102": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222272": {
+    "cookingMethod": "braise",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111103": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111203": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222273": {
+    "cookingMethod": "steam",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111103": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111216": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222274": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111103": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111325": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222275": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111312": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222276": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111312": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111320": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111107": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222277": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111313": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222278": {
+    "cookingMethod": "boil",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111314": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111204": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222279": {
+    "cookingMethod": "bake",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111202": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111304": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222280": {
+    "cookingMethod": "fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111102": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111304": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222281": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111219": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111105": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222282": {
+    "cookingMethod": "fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111212": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111305": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111304": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111306": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111101": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222283": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111322": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111206": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111108": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222284": {
+    "cookingMethod": "salad",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111208": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111203": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111311": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111327": {
+        "role": "optional",
+        "dishRole": "sub",
+        "weight": 0.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111109": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
+  },
+  "22222222-2222-4222-8222-222222222285": {
+    "cookingMethod": "stir_fry",
+    "rolesByIngredientId": {
+      "11111111-1111-4111-8111-111111111302": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111210": {
+        "role": "core",
+        "dishRole": "main",
+        "weight": 4.0
+      },
+      "11111111-1111-4111-8111-111111111303": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111304": {
+        "role": "secondary",
+        "dishRole": "sub",
+        "weight": 2.0
+      },
+      "11111111-1111-4111-8111-111111111205": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111106": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      },
+      "11111111-1111-4111-8111-111111111110": {
+        "role": "spice",
+        "dishRole": "sub",
+        "weight": 1.0
+      }
+    }
   }
 };
 
@@ -2574,6 +4499,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 bìa",
+        "scaled_display_quantity": "2 bìa",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -2583,6 +4510,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -2592,6 +4521,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -2601,6 +4532,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -2610,6 +4543,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       }
     ],
@@ -2628,56 +4563,16 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "nutrition_evidence": [
       {
         "tag": {
-          "id": "33333333-3333-4333-8333-333333333304",
-          "code": "ANTIOXIDANT_LYCOPENE",
-          "name_vi": "Giàu chất chống oxy hóa",
-          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
-          "is_active": true
-        },
-        "source_urls": [
-          "https://fdc.nal.usda.gov/food-details/170457/nutrients"
-        ],
-        "note": "Cà chua cung cấp lycopene và vitamin C tự nhiên."
-      },
-      {
-        "tag": {
-          "id": "33333333-3333-4333-8333-333333333305",
-          "code": "COMPLEX_CARB_ENERGY",
-          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
-          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
-          "is_active": true
-        },
-        "source_urls": [
-          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
-        ],
-        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
-      },
-      {
-        "tag": {
-          "id": "33333333-3333-4333-8333-333333333303",
-          "code": "HIGH_FIBER_VITAMIN",
-          "name_vi": "Giàu chất xơ và vitamin",
-          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
-          "is_active": true
-        },
-        "source_urls": [
-          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
-          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
-        ],
-        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
-      },
-      {
-        "tag": {
           "id": "33333333-3333-4333-8333-333333333301",
           "code": "HIGH_PROTEIN_PLANT",
           "name_vi": "Giàu đạm thực vật",
-          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "description": "Cung cấp protein thực vật lành mạnh từ đậu nành.",
           "is_active": true
         },
         "source_urls": [
-          "https://fdc.nal.usda.gov/food-details/172475/nutrients"
+          "https://fdc.nal.usda.gov/"
         ],
-        "note": "Đậu hũ giàu đạm thực vật và canxi."
+        "note": "Đậu hũ và cà chua cung cấp lycopene và đạm thực vật."
       }
     ],
     "usda_nutrition": {
@@ -2693,7 +4588,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/171028/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -2721,6 +4619,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -2730,6 +4630,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -2739,6 +4641,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 3
       }
     ],
@@ -2806,7 +4710,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": null,
@@ -2834,6 +4741,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300g",
+        "scaled_display_quantity": "300g",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -2843,6 +4752,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "3 quả",
+        "scaled_display_quantity": "3 quả",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -2852,6 +4763,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       }
     ],
@@ -2895,7 +4808,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": null,
@@ -2923,6 +4839,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -2932,6 +4850,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -2941,6 +4861,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -2950,6 +4872,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -2959,6 +4883,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       }
     ],
@@ -3042,7 +4968,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": null,
@@ -3070,6 +4999,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 160.0,
         "display_quantity": "160 g mì khô",
+        "scaled_display_quantity": "160 g mì khô",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3079,6 +5010,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "150 g băm",
+        "scaled_display_quantity": "150 g băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3088,6 +5021,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "3 quả chín",
+        "scaled_display_quantity": "3 quả chín",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3097,6 +5032,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 50.0,
         "display_quantity": "1/2 củ",
+        "scaled_display_quantity": "1/2 củ",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3106,6 +5043,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "2 tép",
+        "scaled_display_quantity": "2 tép",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3115,6 +5054,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -3124,6 +5065,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -3133,6 +5076,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -3227,7 +5172,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -3255,6 +5203,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "1 bông vừa",
+        "scaled_display_quantity": "1 bông vừa",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3264,6 +5214,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "120 g nấm tươi",
+        "scaled_display_quantity": "120 g nấm tươi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3273,6 +5225,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3282,6 +5236,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép",
+        "scaled_display_quantity": "2 tép",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3291,6 +5247,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3300,6 +5258,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -3373,7 +5333,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -3401,6 +5364,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 viên thịt bò xay",
+        "scaled_display_quantity": "2 viên thịt bò xay",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3410,6 +5375,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "2 vỏ bánh",
+        "scaled_display_quantity": "2 vỏ bánh",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3419,6 +5386,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 40.0,
         "display_quantity": "2 lát",
+        "scaled_display_quantity": "2 lát",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3428,6 +5397,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 60.0,
         "display_quantity": "4 lát tròn",
+        "scaled_display_quantity": "4 lát tròn",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3437,6 +5408,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 40.0,
         "display_quantity": "4 lá tươi",
+        "scaled_display_quantity": "4 lá tươi",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3446,6 +5419,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 30.0,
         "display_quantity": "3 khoanh mỏng",
+        "scaled_display_quantity": "3 khoanh mỏng",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -3455,6 +5430,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -3464,6 +5441,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       },
       {
@@ -3473,6 +5452,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 9
       }
     ],
@@ -3564,7 +5545,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -3592,6 +5576,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "1 trái tách hạt",
+        "scaled_display_quantity": "1 trái tách hạt",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3601,6 +5587,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 củ cắt múi cau",
+        "scaled_display_quantity": "2 củ cắt múi cau",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3610,6 +5598,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3619,6 +5609,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3628,6 +5620,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh cắt nhỏ",
+        "scaled_display_quantity": "1 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3637,6 +5631,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -3646,6 +5642,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -3721,7 +5719,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -3749,6 +5750,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "350 g",
+        "scaled_display_quantity": "350 g",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3758,6 +5761,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 40.0,
         "display_quantity": "2 củ đập dập",
+        "scaled_display_quantity": "2 củ đập dập",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3767,6 +5772,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 5.0,
         "display_quantity": "4 lá",
+        "scaled_display_quantity": "4 lá",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3776,6 +5783,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "3 lát mỏng",
+        "scaled_display_quantity": "3 lát mỏng",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3785,6 +5794,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3794,6 +5805,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -3867,7 +5880,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -3895,6 +5911,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "350 g chặt miếng",
+        "scaled_display_quantity": "350 g chặt miếng",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -3904,6 +5922,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "2 củ băm nhỏ",
+        "scaled_display_quantity": "2 củ băm nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -3913,6 +5933,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 nhánh giã nhuyễn",
+        "scaled_display_quantity": "1 nhánh giã nhuyễn",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -3922,6 +5944,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -3931,6 +5955,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -3940,6 +5966,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -4013,7 +6041,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/169655/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4041,6 +6072,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300 g",
+        "scaled_display_quantity": "300 g",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4050,6 +6083,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4059,6 +6094,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 quả cắt lát",
+        "scaled_display_quantity": "1 quả cắt lát",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4068,6 +6105,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4077,6 +6116,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -4086,6 +6127,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -4159,7 +6202,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/171028/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4187,6 +6233,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "250 g",
+        "scaled_display_quantity": "250 g",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4196,6 +6244,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4205,6 +6255,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4214,6 +6266,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4223,6 +6277,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -4232,6 +6288,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -4241,6 +6299,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -4328,7 +6388,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4356,6 +6419,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 400.0,
         "display_quantity": "1 con làm sạch cắt khúc",
+        "scaled_display_quantity": "1 con làm sạch cắt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4365,6 +6430,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 25.0,
         "display_quantity": "1 củ thái sợi",
+        "scaled_display_quantity": "1 củ thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4374,6 +6441,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 8.0,
         "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4383,6 +6452,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4392,6 +6463,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 25.0,
         "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -4401,6 +6474,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -4410,6 +6485,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -4419,6 +6496,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -4508,7 +6587,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4536,6 +6618,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300 g cắt khối",
+        "scaled_display_quantity": "300 g cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4545,6 +6629,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 củ cắt khối",
+        "scaled_display_quantity": "2 củ cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4554,6 +6640,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "1 củ cắt khoanh",
+        "scaled_display_quantity": "1 củ cắt khoanh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4563,6 +6651,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 60.0,
         "display_quantity": "1/2 củ bổ múi",
+        "scaled_display_quantity": "1/2 củ bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4572,6 +6662,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -4581,6 +6673,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -4590,6 +6684,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -4599,6 +6695,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -4688,7 +6786,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4716,6 +6817,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "200 g thái mỏng",
+        "scaled_display_quantity": "200 g thái mỏng",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4725,6 +6828,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "1 bông tách nhánh",
+        "scaled_display_quantity": "1 bông tách nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4734,6 +6839,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "100 g thái lát",
+        "scaled_display_quantity": "100 g thái lát",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4743,6 +6850,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4752,6 +6861,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -4761,6 +6872,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -4770,6 +6883,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -4857,7 +6972,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -4885,6 +7003,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "1/4 bắp thái sợi",
+        "scaled_display_quantity": "1/4 bắp thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -4894,6 +7014,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "100 g thái lát",
+        "scaled_display_quantity": "100 g thái lát",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -4903,6 +7025,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép đập dập",
+        "scaled_display_quantity": "2 tép đập dập",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -4912,6 +7036,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -4921,6 +7047,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       }
     ],
@@ -4992,7 +7120,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5020,6 +7151,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "2 quả đập dập",
+        "scaled_display_quantity": "2 quả đập dập",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5029,6 +7162,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5038,6 +7173,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1 quả băm",
+        "scaled_display_quantity": "1 quả băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5047,6 +7184,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 20.0,
         "display_quantity": "1/2 quả vắt nước",
+        "scaled_display_quantity": "1/2 quả vắt nước",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5056,6 +7195,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5065,6 +7206,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -5133,7 +7276,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/169655/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5161,6 +7307,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 220.0,
         "display_quantity": "220 g cắt khối",
+        "scaled_display_quantity": "220 g cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5170,6 +7318,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 160.0,
         "display_quantity": "1 quả cắt miếng vuông",
+        "scaled_display_quantity": "1 quả cắt miếng vuông",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5179,6 +7329,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 80.0,
         "display_quantity": "1/2 củ cắt múi",
+        "scaled_display_quantity": "1/2 củ cắt múi",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5188,6 +7340,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5197,6 +7351,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5206,6 +7362,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -5215,6 +7373,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -5302,7 +7462,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5330,6 +7493,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "1 trái tách hạt",
+        "scaled_display_quantity": "1 trái tách hạt",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5339,6 +7504,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5348,6 +7515,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5357,6 +7526,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh cắt nhỏ",
+        "scaled_display_quantity": "1 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5366,6 +7537,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5375,6 +7548,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -5448,7 +7623,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5476,6 +7654,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "1 bó nhặt sạch",
+        "scaled_display_quantity": "1 bó nhặt sạch",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5485,6 +7665,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "4 tép đập dập",
+        "scaled_display_quantity": "4 tép đập dập",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5494,6 +7676,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5503,6 +7687,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5512,6 +7698,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       }
     ],
@@ -5595,7 +7783,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5623,6 +7814,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "3 quả vừa",
+        "scaled_display_quantity": "3 quả vừa",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5632,6 +7825,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "150 g băm nhuyễn",
+        "scaled_display_quantity": "150 g băm nhuyễn",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5641,6 +7836,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 60.0,
         "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5650,6 +7847,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5659,6 +7858,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5668,6 +7869,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -5677,6 +7880,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -5764,7 +7969,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5792,6 +8000,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300 g cua đồng xay",
+        "scaled_display_quantity": "300 g cua đồng xay",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5801,6 +8011,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "1 bó nhỏ",
+        "scaled_display_quantity": "1 bó nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5810,6 +8022,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "1 bó nhỏ",
+        "scaled_display_quantity": "1 bó nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5819,6 +8033,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 150.0,
         "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5828,6 +8044,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5837,6 +8055,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -5898,7 +8118,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -5926,6 +8149,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "350 g cua đồng xay",
+        "scaled_display_quantity": "350 g cua đồng xay",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -5935,6 +8160,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "3 quả bổ múi",
+        "scaled_display_quantity": "3 quả bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -5944,6 +8171,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 bìa cắt vuông",
+        "scaled_display_quantity": "2 bìa cắt vuông",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -5953,6 +8182,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "350 g",
+        "scaled_display_quantity": "350 g",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -5962,6 +8193,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -5971,6 +8204,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -5980,6 +8215,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -5989,6 +8226,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 8
       },
       {
@@ -5998,6 +8237,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 9
       }
     ],
@@ -6101,7 +8342,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6129,6 +8373,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300 g cua đồng nhỏ",
+        "scaled_display_quantity": "300 g cua đồng nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6138,6 +8384,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 35.0,
         "display_quantity": "35 g me vắt",
+        "scaled_display_quantity": "35 g me vắt",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6147,6 +8395,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6156,6 +8406,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 8.0,
         "display_quantity": "1 quả cắt lát",
+        "scaled_display_quantity": "1 quả cắt lát",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6165,6 +8417,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -6174,6 +8428,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -6183,6 +8439,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -6258,7 +8516,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6286,6 +8547,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "2 bìa",
+        "scaled_display_quantity": "2 bìa",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6295,6 +8558,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "2 củ băm nhuyễn",
+        "scaled_display_quantity": "2 củ băm nhuyễn",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6304,6 +8569,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1 quả băm",
+        "scaled_display_quantity": "1 quả băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6313,6 +8580,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6322,6 +8591,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       }
     ],
@@ -6405,7 +8676,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6433,6 +8707,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 bìa cắt khối",
+        "scaled_display_quantity": "2 bìa cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6442,6 +8718,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "120 g nấm tươi",
+        "scaled_display_quantity": "120 g nấm tươi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6451,6 +8729,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "2 quả bổ múi",
+        "scaled_display_quantity": "2 quả bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6460,6 +8740,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6469,6 +8751,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -6478,6 +8762,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -6563,7 +8849,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/171028/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6591,6 +8880,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "3 bìa",
+        "scaled_display_quantity": "3 bìa",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6600,6 +8891,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "180 g băm",
+        "scaled_display_quantity": "180 g băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6609,6 +8902,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "2 quả băm",
+        "scaled_display_quantity": "2 quả băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6618,6 +8913,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6627,6 +8924,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -6636,6 +8935,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -6645,6 +8946,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -6654,6 +8957,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -6755,7 +9060,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6783,6 +9091,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "180 g tôm bóc vỏ",
+        "scaled_display_quantity": "180 g tôm bóc vỏ",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6792,6 +9102,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "1 khúc gọt vỏ cắt lát",
+        "scaled_display_quantity": "1 khúc gọt vỏ cắt lát",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6801,6 +9113,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 củ băm",
+        "scaled_display_quantity": "1 củ băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6810,6 +9124,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6819,6 +9135,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -6828,6 +9146,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -6901,7 +9221,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -6929,6 +9252,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 220.0,
         "display_quantity": "220 g bóc vỏ",
+        "scaled_display_quantity": "220 g bóc vỏ",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -6938,6 +9263,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "1/2 bông",
+        "scaled_display_quantity": "1/2 bông",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -6947,6 +9274,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 80.0,
         "display_quantity": "1/2 củ thái lát",
+        "scaled_display_quantity": "1/2 củ thái lát",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -6956,6 +9285,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -6965,6 +9296,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -6974,6 +9307,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -6983,6 +9318,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -7070,7 +9407,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7098,6 +9438,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "300 g tôm nguyên vỏ",
+        "scaled_display_quantity": "300 g tôm nguyên vỏ",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7107,6 +9449,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "2 củ đập dập",
+        "scaled_display_quantity": "2 củ đập dập",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7116,6 +9460,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 nhánh thái lát",
+        "scaled_display_quantity": "1 nhánh thái lát",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7125,6 +9471,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 20.0,
         "display_quantity": "1/2 quả làm muối chấm",
+        "scaled_display_quantity": "1/2 quả làm muối chấm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7134,6 +9482,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7143,6 +9493,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -7216,7 +9568,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7244,6 +9599,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 400.0,
         "display_quantity": "1 con cắt khúc",
+        "scaled_display_quantity": "1 con cắt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7253,6 +9610,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 160.0,
         "display_quantity": "2 quả bổ múi",
+        "scaled_display_quantity": "2 quả bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7262,6 +9621,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "30 g me vắt",
+        "scaled_display_quantity": "30 g me vắt",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7271,6 +9632,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 100.0,
         "display_quantity": "100 g",
+        "scaled_display_quantity": "100 g",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7280,6 +9643,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 5.0,
         "display_quantity": "1/2 quả",
+        "scaled_display_quantity": "1/2 quả",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7289,6 +9654,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 18.0,
         "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -7298,6 +9665,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -7307,6 +9676,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 4.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -7396,7 +9767,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7424,6 +9798,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 450.0,
         "display_quantity": "1 con làm sạch khứa thân",
+        "scaled_display_quantity": "1 con làm sạch khứa thân",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7433,6 +9809,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 25.0,
         "display_quantity": "1 củ thái sợi",
+        "scaled_display_quantity": "1 củ thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7442,6 +9820,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 25.0,
         "display_quantity": "3 nhánh cắt khúc",
+        "scaled_display_quantity": "3 nhánh cắt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7451,6 +9831,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 6.0,
         "display_quantity": "1 quả thái sợi",
+        "scaled_display_quantity": "1 quả thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7460,6 +9842,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7469,6 +9853,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -7542,7 +9928,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7570,6 +9959,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 400.0,
         "display_quantity": "1 con làm sạch",
+        "scaled_display_quantity": "1 con làm sạch",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7579,6 +9970,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "3 quả băm nhỏ",
+        "scaled_display_quantity": "3 quả băm nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7588,6 +9981,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7597,6 +9992,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7606,6 +10003,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 25.0,
         "display_quantity": "2.5 muỗng canh",
+        "scaled_display_quantity": "2.5 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7615,6 +10014,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -7624,6 +10025,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -7711,7 +10114,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/169655/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7739,6 +10145,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "2 quả cắt lát",
+        "scaled_display_quantity": "2 quả cắt lát",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7748,6 +10156,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "2 quả bổ múi",
+        "scaled_display_quantity": "2 quả bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7757,6 +10167,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "1 cây nhỏ",
+        "scaled_display_quantity": "1 cây nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7766,6 +10178,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 40.0,
         "display_quantity": "1/4 củ thái mỏng",
+        "scaled_display_quantity": "1/4 củ thái mỏng",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7775,6 +10189,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "1/2 quả vắt nước",
+        "scaled_display_quantity": "1/2 quả vắt nước",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7784,6 +10200,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -7793,6 +10211,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -7802,6 +10222,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -7874,7 +10296,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -7902,6 +10327,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 220.0,
         "display_quantity": "2 quả bỏ ruột cắt lát",
+        "scaled_display_quantity": "2 quả bỏ ruột cắt lát",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -7911,6 +10338,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "200 g bóc vỏ",
+        "scaled_display_quantity": "200 g bóc vỏ",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -7920,6 +10349,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 60.0,
         "display_quantity": "1/2 củ",
+        "scaled_display_quantity": "1/2 củ",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -7929,6 +10360,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -7938,6 +10371,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -7947,6 +10382,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -8032,7 +10469,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8060,6 +10500,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 300.0,
         "display_quantity": "1/4 bắp cắt khúc",
+        "scaled_display_quantity": "1/4 bắp cắt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8069,6 +10511,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "150 g băm",
+        "scaled_display_quantity": "150 g băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8078,6 +10522,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 nhánh thái sợi",
+        "scaled_display_quantity": "1 nhánh thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8087,6 +10533,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8096,6 +10544,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8105,6 +10555,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -8178,7 +10630,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8206,6 +10661,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 280.0,
         "display_quantity": "8 lá bắp cải lớn",
+        "scaled_display_quantity": "8 lá bắp cải lớn",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8215,6 +10672,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "200 g băm",
+        "scaled_display_quantity": "200 g băm",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8224,6 +10683,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 80.0,
         "display_quantity": "80 g băm nhỏ",
+        "scaled_display_quantity": "80 g băm nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8233,6 +10694,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 50.0,
         "display_quantity": "1/3 củ băm nhỏ",
+        "scaled_display_quantity": "1/3 củ băm nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8242,6 +10705,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "3 nhánh chần buộc cuộn",
+        "scaled_display_quantity": "3 nhánh chần buộc cuộn",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8251,6 +10716,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -8260,6 +10727,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -8335,7 +10804,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8363,6 +10835,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "250 g cắt miếng",
+        "scaled_display_quantity": "250 g cắt miếng",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8372,6 +10846,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 160.0,
         "display_quantity": "1 quả cắt miếng",
+        "scaled_display_quantity": "1 quả cắt miếng",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8381,6 +10857,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 80.0,
         "display_quantity": "1/2 củ bổ múi",
+        "scaled_display_quantity": "1/2 củ bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8390,6 +10868,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8399,6 +10879,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8408,6 +10890,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -8417,6 +10901,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -8492,7 +10978,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8520,6 +11009,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "3 quả",
+        "scaled_display_quantity": "3 quả",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8529,6 +11020,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "1/2 quả thái hạt lựu",
+        "scaled_display_quantity": "1/2 quả thái hạt lựu",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8538,6 +11031,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 50.0,
         "display_quantity": "1/4 củ thái nhỏ",
+        "scaled_display_quantity": "1/4 củ thái nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8547,6 +11042,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 15.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8556,6 +11053,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8565,6 +11064,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -8650,7 +11151,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8678,6 +11182,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "350 g chặt khúc",
+        "scaled_display_quantity": "350 g chặt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8687,6 +11193,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "250 g cắt khối",
+        "scaled_display_quantity": "250 g cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8696,6 +11204,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "1 củ cắt khoanh",
+        "scaled_display_quantity": "1 củ cắt khoanh",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8705,6 +11215,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8714,6 +11226,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 6.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8723,6 +11237,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -8796,7 +11312,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8824,6 +11343,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "200 g tước xơ cắt khúc",
+        "scaled_display_quantity": "200 g tước xơ cắt khúc",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -8833,6 +11354,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 100.0,
         "display_quantity": "1 củ thái sợi dày",
+        "scaled_display_quantity": "1 củ thái sợi dày",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -8842,6 +11365,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "150 g thái mỏng",
+        "scaled_display_quantity": "150 g thái mỏng",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -8851,6 +11376,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -8860,6 +11387,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -8869,6 +11398,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -8878,6 +11409,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 3.0,
         "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -8965,7 +11498,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/173468/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -8993,6 +11529,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 250.0,
         "display_quantity": "2 củ cắt khối",
+        "scaled_display_quantity": "2 củ cắt khối",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -9002,6 +11540,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 120.0,
         "display_quantity": "1 củ cắt khoanh",
+        "scaled_display_quantity": "1 củ cắt khoanh",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -9011,6 +11551,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 150.0,
         "display_quantity": "150 g băm",
+        "scaled_display_quantity": "150 g băm",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -9020,6 +11562,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 15.0,
         "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -9029,6 +11573,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -9038,6 +11584,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       }
     ],
@@ -9123,7 +11671,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -9151,6 +11702,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 200.0,
         "display_quantity": "1 trái tách hạt",
+        "scaled_display_quantity": "1 trái tách hạt",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -9160,6 +11713,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 180.0,
         "display_quantity": "180 g luộc xé sợi",
+        "scaled_display_quantity": "180 g luộc xé sợi",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -9169,6 +11724,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 60.0,
         "display_quantity": "1 quả đánh tan",
+        "scaled_display_quantity": "1 quả đánh tan",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -9178,6 +11735,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 60.0,
         "display_quantity": "1/2 củ thái hạt lựu",
+        "scaled_display_quantity": "1/2 củ thái hạt lựu",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -9187,6 +11746,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 10.0,
         "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -9196,6 +11757,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 5.0,
         "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -9205,6 +11768,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 2.0,
         "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -9292,7 +11857,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/170931/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -9320,6 +11888,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 280.0,
         "display_quantity": "280 g làm sạch khứa vảy",
+        "scaled_display_quantity": "280 g làm sạch khứa vảy",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -9329,6 +11899,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 140.0,
         "display_quantity": "1 quả cắt miếng",
+        "scaled_display_quantity": "1 quả cắt miếng",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -9338,6 +11910,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 80.0,
         "display_quantity": "1/2 củ bổ múi",
+        "scaled_display_quantity": "1/2 củ bổ múi",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -9347,6 +11921,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "3 lát thái sợi",
+        "scaled_display_quantity": "3 lát thái sợi",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -9356,6 +11932,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -9365,6 +11943,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -9374,6 +11954,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       }
     ],
@@ -9449,7 +12031,10 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/172235/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
@@ -9477,6 +12062,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 350.0,
         "display_quantity": "2 quả lớn",
+        "scaled_display_quantity": "2 quả lớn",
+        "scaling_hint_vi": null,
         "sort_order": 1
       },
       {
@@ -9486,6 +12073,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 30.0,
         "display_quantity": "4 nhánh cắt nhỏ",
+        "scaled_display_quantity": "4 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
         "sort_order": 2
       },
       {
@@ -9495,6 +12084,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 25.0,
         "display_quantity": "25 g rang giã dập",
+        "scaled_display_quantity": "25 g rang giã dập",
+        "scaling_hint_vi": null,
         "sort_order": 3
       },
       {
@@ -9504,6 +12095,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 10.0,
         "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
         "sort_order": 4
       },
       {
@@ -9513,6 +12106,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": false,
         "grams": 6.0,
         "display_quantity": "1 quả băm",
+        "scaled_display_quantity": "1 quả băm",
+        "scaling_hint_vi": null,
         "sort_order": 5
       },
       {
@@ -9522,6 +12117,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 20.0,
         "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 6
       },
       {
@@ -9531,6 +12128,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 12.0,
         "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
         "sort_order": 7
       },
       {
@@ -9540,6 +12139,8 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "is_required": true,
         "grams": 8.0,
         "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
         "sort_order": 8
       }
     ],
@@ -9641,11 +12242,7091 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
         "https://fdc.nal.usda.gov/food-details/169655/nutrients"
       ],
       "scaling_factor": 1.0,
-      "scaling_warning_vi": null
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
     },
     "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
     "source_name": "FoodVision Editorial",
     "source_url": "https://foodvision.local/recipes/ca-tim-nuong-mo-hanh-dau-phong",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222246": {
+    "id": "22222222-2222-4222-8222-222222222246",
+    "slug": "ga-nuong-toi-ot-lo-nuong",
+    "name_vi": "Gà nướng tỏi ớt mật đường",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 25,
+    "total_minutes": 37,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt gà ướp tỏi ớt nước mắm nướng vàng óng trong lò nướng, da giòn thịt mọng.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "350 g đùi gà",
+        "scaled_display_quantity": "350 g đùi gà",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "4 tép băm",
+        "scaled_display_quantity": "4 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1 quả băm",
+        "scaled_display_quantity": "1 quả băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Khứa nhẹ thịt gà, ướp đều với tỏi băm, ớt, nước mắm, đường và dầu ăn trong 12 phút.",
+        "estimated_minutes": 12
+      },
+      {
+        "step_no": 2,
+        "instruction": "Nướng gà ở 200 độ C trong 25 phút đến khi chín vàng đều hai mặt.",
+        "estimated_minutes": 25
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 577.9,
+      "protein_g": 80.61,
+      "fat_g": 19.28,
+      "carb_g": 16.21,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/ga-nuong-toi-ot-lo-nuong",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222247": {
+    "id": "22222222-2222-4222-8222-222222222247",
+    "slug": "ga-ap-chao-bo-chanh-toi-eu",
+    "name_vi": "Gà áp chảo sốt bơ chanh tỏi kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 8,
+    "cook_minutes": 12,
+    "total_minutes": 20,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "description": "Ức gà áp chảo vàng mềm quyện sốt bơ lạt, cốt chanh tươi và tỏi thơm thanh lịch.",
+    "country_code": "FR",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 300.0,
+        "display_quantity": "300 g phi lê gà",
+        "scaled_display_quantity": "300 g phi lê gà",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g",
+        "scaled_display_quantity": "25 g",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "1/2 quả vắt cốt",
+        "scaled_display_quantity": "1/2 quả vắt cốt",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép đập dập",
+        "scaled_display_quantity": "3 tép đập dập",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Thấm khô phi lê gà, ướp muối và tiêu xay đều hai mặt.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Áp chảo gà chín vàng với bơ lạt và tỏi, rưới nước cốt chanh đun sánh nhẹ 2 phút.",
+        "estimated_minutes": 12
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Bơ lạt cung cấp năng lượng cô đặc và vitamin A hòa tan chất béo."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Chanh tươi giàu vitamin C và axit hữu cơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 569.65,
+      "protein_g": 68.86,
+      "fat_g": 28.31,
+      "carb_g": 7.9,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/ga-ap-chao-bo-chanh-toi-eu",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222248": {
+    "id": "22222222-2222-4222-8222-222222222248",
+    "slug": "canh-ga-bi-dao-nam-gung",
+    "name_vi": "Canh gà nấu bí đao nấm gừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 18,
+    "total_minutes": 28,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    "description": "Canh thịt gà nấu bí đao và nấm tươi thanh mát, ấm bụng nhờ lát gừng tươi.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "250 g chặt miếng",
+        "scaled_display_quantity": "250 g chặt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111323",
+        "name_vi": "Bí đao",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "1 khúc cắt lát",
+        "scaled_display_quantity": "1 khúc cắt lát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "100 g nấm tươi",
+        "scaled_display_quantity": "100 g nấm tươi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "3 lát",
+        "scaled_display_quantity": "3 lát",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 5.0,
+        "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Sơ chế thịt gà với chút muối, gọt vỏ cắt miếng bí đao và rửa sạch nấm.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun sôi gà với gừng 10 phút, thêm bí đao và nấm nấu chín mềm 8 phút, nêm muối mắm.",
+        "estimated_minutes": 18
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients"
+        ],
+        "note": "Gừng tươi giàu gingerol hỗ trợ tiêu hóa và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169395/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Bí đao thanh mát, nhiều nước, ít năng lượng và giàu chất xơ."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 369.14,
+      "protein_g": 61.15,
+      "fat_g": 7.49,
+      "carb_g": 13.71,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169395/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-ga-bi-dao-nam-gung",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222249": {
+    "id": "22222222-2222-4222-8222-222222222249",
+    "slug": "goi-ga-bap-cai-hanh-tay-chanh",
+    "name_vi": "Gỏi gà xé phay bắp cải hành tây",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 12,
+    "total_minutes": 24,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "description": "Gỏi gà xé phay trộn bắp cải bào mỏng, cà rốt, hành tây, đậu phộng và nước mắm chanh.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 280.0,
+        "display_quantity": "280 g luộc xé",
+        "scaled_display_quantity": "280 g luộc xé",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111208",
+        "name_vi": "Bắp cải",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "180 g bào mỏng",
+        "scaled_display_quantity": "180 g bào mỏng",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111204",
+        "name_vi": "Hành tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 60.0,
+        "display_quantity": "1/2 củ thái mỏng",
+        "scaled_display_quantity": "1/2 củ thái mỏng",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "1 quả vắt nước",
+        "scaled_display_quantity": "1 quả vắt nước",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111309",
+        "name_vi": "Lá chanh",
+        "category": "spice",
+        "is_required": false,
+        "grams": 5.0,
+        "display_quantity": "4 lá thái chỉ",
+        "scaled_display_quantity": "4 lá thái chỉ",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111327",
+        "name_vi": "Đậu phộng",
+        "category": "protein",
+        "is_required": false,
+        "grams": 20.0,
+        "display_quantity": "20 g rang giòn",
+        "scaled_display_quantity": "20 g rang giòn",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Luộc chín thịt gà trong 12 phút, để nguội xé miếng vừa ăn; bào mỏng bắp cải và hành tây ngâm đá.",
+        "estimated_minutes": 12
+      },
+      {
+        "step_no": 2,
+        "instruction": "Pha nước mắm đường cốt chanh trộn đều cùng gà, bắp cải, hành tây; rắc lá chanh và đậu phộng.",
+        "estimated_minutes": 12
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172232/nutrients"
+        ],
+        "note": "Hành tây giàu quercetin và hợp chất chống oxy hóa tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients"
+        ],
+        "note": "Bắp cải giàu chất xơ hòa tan, vitamin C và vitamin K."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "code": "HIGH_PROTEIN_PLANT",
+          "name_vi": "Giàu đạm thực vật",
+          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172430/nutrients"
+        ],
+        "note": "Đậu phộng giàu đạm thực vật và chất béo không bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 579.09,
+      "protein_g": 72.09,
+      "fat_g": 17.49,
+      "carb_g": 34.98,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172232/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/goi-ga-bap-cai-hanh-tay-chanh",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222250": {
+    "id": "22222222-2222-4222-8222-222222222250",
+    "slug": "ga-rim-mam-toi-hanh-tim",
+    "name_vi": "Gà rim nước mắm tỏi hành tím",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt gà rim mặn ngọt dậy mùi tỏi phi và hành tím đậm đà hao cơm.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 320.0,
+        "display_quantity": "320 g chặt miếng",
+        "scaled_display_quantity": "320 g chặt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "3 củ băm",
+        "scaled_display_quantity": "3 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "4 tép băm",
+        "scaled_display_quantity": "4 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 18.0,
+        "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Phi thơm hành tím và tỏi băm với dầu ăn, cho thịt gà vào đảo săn vàng.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Thêm nước mắm, đường rim lửa nhỏ 17 phút đến khi sốt keo bóng áo đều miếng gà, rắc tiêu.",
+        "estimated_minutes": 17
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 562.77,
+      "protein_g": 74.7,
+      "fat_g": 18.55,
+      "carb_g": 21.09,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/ga-rim-mam-toi-hanh-tim",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222251": {
+    "id": "22222222-2222-4222-8222-222222222251",
+    "slug": "thit-heo-chung-trung-nam-hap",
+    "name_vi": "Thịt heo băm chưng trứng nấm hấp",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "description": "Mâm thịt heo băm chưng trứng gà và nấm hương/nấm tươi hấp cách thủy mềm ngọt cho cả nhà.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111213",
+        "name_vi": "Thịt heo sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "220 g băm nhỏ",
+        "scaled_display_quantity": "220 g băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111102",
+        "name_vi": "Trứng gà",
+        "category": "protein",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "2 quả",
+        "scaled_display_quantity": "2 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 80.0,
+        "display_quantity": "80 g băm nhỏ",
+        "scaled_display_quantity": "80 g băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 10.0,
+        "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Trộn đều thịt heo băm với nấm băm, hành tím, 1 quả trứng, lòng trắng quả thứ 2, nước mắm và tiêu.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Hấp cách thủy 16 phút cho chín tới, phết lòng đỏ trứng lên mặt hấp thêm 4 phút và rắc hành lá.",
+        "estimated_minutes": 20
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt heo nạc giàu protein và vitamin nhóm B."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 527.52,
+      "protein_g": 65.9,
+      "fat_g": 24.24,
+      "carb_g": 8.37,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-heo-chung-trung-nam-hap",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222252": {
+    "id": "22222222-2222-4222-8222-222222222252",
+    "slug": "thit-heo-xao-gia-do-hanh-la",
+    "name_vi": "Thịt heo xào giá đỗ hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt heo thái mỏng xào lửa lớn với giá đỗ giòn ngọt và hành lá chỉ trong 12 phút.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111213",
+        "name_vi": "Thịt heo sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "180 g thái mỏng",
+        "scaled_display_quantity": "180 g thái mỏng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111325",
+        "name_vi": "Giá đỗ",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "220 g rửa sạch",
+        "scaled_display_quantity": "220 g rửa sạch",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "3 nhánh cắt khúc",
+        "scaled_display_quantity": "3 nhánh cắt khúc",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch giá đỗ để ráo, cắt khúc hành lá và thái mỏng thịt heo.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi tỏi xào chín thịt heo trên lửa lớn, cho giá đỗ và hành lá đảo nhanh 2 phút, nêm mắm tiêu.",
+        "estimated_minutes": 7
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169211/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+        ],
+        "note": "Giá đỗ giàu vitamin C, enzym thực vật và chất xơ."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt heo nạc giàu protein và vitamin nhóm B."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 443.22,
+      "protein_g": 47.02,
+      "fat_g": 20.75,
+      "carb_g": 19.85,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169211/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-heo-xao-gia-do-hanh-la",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222253": {
+    "id": "22222222-2222-4222-8222-222222222253",
+    "slug": "thit-heo-xao-muop-huong-nam",
+    "name_vi": "Thịt heo xào mướp hương nấm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "description": "Mướp hương ngọt mềm xào cùng thịt heo nạc và nấm tươi thơm dịu nhẹ nhàng.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111213",
+        "name_vi": "Thịt heo sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 160.0,
+        "display_quantity": "160 g thái lát",
+        "scaled_display_quantity": "160 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111326",
+        "name_vi": "Mướp hương",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 280.0,
+        "display_quantity": "2 quả cắt vát",
+        "scaled_display_quantity": "2 quả cắt vát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 80.0,
+        "display_quantity": "80 g thái lát",
+        "scaled_display_quantity": "80 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Gọt vỏ cắt vát mướp hương, rửa sạch nấm và thái lát thịt heo.",
+        "estimated_minutes": 7
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi hành tím xào săn thịt heo và nấm, cho mướp hương vào đảo chín tới 5 phút, nêm muối vừa ăn.",
+        "estimated_minutes": 8
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Mướp hương giàu nước, chất xơ và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167820/nutrients"
+        ],
+        "note": "Thịt heo nạc giàu protein và vitamin nhóm B."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 403.28,
+      "protein_g": 40.59,
+      "fat_g": 19.92,
+      "carb_g": 17.68,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-heo-xao-muop-huong-nam",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222254": {
+    "id": "22222222-2222-4222-8222-222222222254",
+    "slug": "canh-mong-toi-thit-heo-bam",
+    "name_vi": "Canh rau mồng tơi nấu thịt băm",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 9,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "description": "Bát canh mồng tơi xanh mướt nấu thịt heo băm thanh nhiệt chuẩn cơm nhà chỉ 15 phút.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111318",
+        "name_vi": "Rau mồng tơi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "1 bó nhặt lá",
+        "scaled_display_quantity": "1 bó nhặt lá",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111213",
+        "name_vi": "Thịt heo sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "120 g băm nhỏ",
+        "scaled_display_quantity": "120 g băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "1 củ băm",
+        "scaled_display_quantity": "1 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Nhặt rửa sạch lá và ngọn non rau mồng tơi; ướp thịt heo băm với chút hành tím và muối.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun sôi nước với thịt băm hớt bọt kỹ, thả rau mồng tơi vào sôi bùng 3 phút và nêm nước mắm.",
+        "estimated_minutes": 9
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168432/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Rau mồng tơi giàu chất nhầy tự nhiên, chất xơ và vitamin C."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt heo nạc giàu protein và vitamin nhóm B."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 223.4,
+      "protein_g": 30.3,
+      "fat_g": 7.46,
+      "carb_g": 9.45,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/168432/nutrients",
+        "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-mong-toi-thit-heo-bam",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222255": {
+    "id": "22222222-2222-4222-8222-222222222255",
+    "slug": "canh-cai-thia-thit-heo-gung",
+    "name_vi": "Canh cải thìa thịt heo nấu gừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 9,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "description": "Canh cải thìa giòn ngọt nấu thịt heo băm và vài sợi gừng ấm thanh vị.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111313",
+        "name_vi": "Cải thìa",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "3 cây tách bẹ",
+        "scaled_display_quantity": "3 cây tách bẹ",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111213",
+        "name_vi": "Thịt heo sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "120 g băm",
+        "scaled_display_quantity": "120 g băm",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "3 lát thái sợi",
+        "scaled_display_quantity": "3 lát thái sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch từng bẹ cải thìa để ráo, thái sợi gừng tươi.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Nấu sôi thịt băm với gừng 5 phút, thả cải thìa vào đun chín xanh 4 phút và nêm muối mắm.",
+        "estimated_minutes": 9
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients"
+        ],
+        "note": "Gừng tươi giàu gingerol hỗ trợ tiêu hóa và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Cải thìa giàu chất xơ, canxi thực vật và vitamin A, C."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt heo nạc giàu protein và vitamin nhóm B."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 213.3,
+      "protein_g": 29.98,
+      "fat_g": 7.35,
+      "carb_g": 7.16,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+        "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-cai-thia-thit-heo-gung",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222256": {
+    "id": "22222222-2222-4222-8222-222222222256",
+    "slug": "suon-heo-rim-me-chua-ngot",
+    "name_vi": "Sườn heo rim me chua ngọt",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 22,
+    "total_minutes": 32,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    "description": "Sườn heo non áp chảo vàng rim sốt cốt me chua ngọt sánh bóng đưa cơm.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111321",
+        "name_vi": "Sườn heo",
+        "category": "protein",
+        "is_required": true,
+        "grams": 380.0,
+        "display_quantity": "380 g chặt miếng",
+        "scaled_display_quantity": "380 g chặt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111320",
+        "name_vi": "Me chua",
+        "category": "spice",
+        "is_required": true,
+        "grams": 30.0,
+        "display_quantity": "30 g dầm lấy cốt",
+        "scaled_display_quantity": "30 g dầm lấy cốt",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": false,
+        "grams": 6.0,
+        "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Chần sơ sườn heo cho sạch, để ráo; dầm me chua với nước ấm lọc lấy cốt me.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Áp chảo vàng sườn với tỏi, đổ cốt me, nước mắm và đường rim lửa nhỏ 22 phút đến khi sệt bóng.",
+        "estimated_minutes": 22
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169918/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Me chua giàu polyphenol chống oxy hóa và chất xơ."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167847/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Sườn heo giàu đạm động vật, sắt và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1313.96,
+      "protein_g": 76.96,
+      "fat_g": 93.59,
+      "carb_g": 38.79,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167847/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169918/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/suon-heo-rim-me-chua-ngot",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222257": {
+    "id": "22222222-2222-4222-8222-222222222257",
+    "slug": "suon-heo-nuong-sa-ot-lo-nuong",
+    "name_vi": "Sườn heo nướng sả ớt thơm lừng",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 25,
+    "total_minutes": 37,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "description": "Sườn heo ướp sả băm, tỏi ớt và nước mắm nướng chín vàng trong lò nướng.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111321",
+        "name_vi": "Sườn heo",
+        "category": "protein",
+        "is_required": true,
+        "grams": 400.0,
+        "display_quantity": "400 g sườn non",
+        "scaled_display_quantity": "400 g sườn non",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111307",
+        "name_vi": "Sả",
+        "category": "spice",
+        "is_required": true,
+        "grams": 30.0,
+        "display_quantity": "2 cây băm nhỏ",
+        "scaled_display_quantity": "2 cây băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1 quả băm",
+        "scaled_display_quantity": "1 quả băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Ướp sườn non với sả băm, tỏi, ớt, nước mắm, đường và dầu ăn cho thấm vị.",
+        "estimated_minutes": 12
+      },
+      {
+        "step_no": 2,
+        "instruction": "Nướng sườn ở 195 độ C trong 25 phút, trở mặt giữa chừng cho vàng thơm đều.",
+        "estimated_minutes": 25
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Sả chứa tinh dầu citral và hợp chất thực vật thơm tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167847/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Sườn heo giàu đạm động vật, sắt và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1291.13,
+      "protein_g": 80.62,
+      "fat_g": 95.84,
+      "carb_g": 22.81,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167847/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/suon-heo-nuong-sa-ot-lo-nuong",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222258": {
+    "id": "22222222-2222-4222-8222-222222222258",
+    "slug": "thit-ba-chi-rang-chay-canh-sa-hanh",
+    "name_vi": "Thịt ba chỉ rang cháy cạnh sả hành",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt ba chỉ đảo xém cạnh tươm mỡ vàng óng, dậy hương sả băm và hành lá chuẩn vị Bắc.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111104",
+        "name_vi": "Thịt ba chỉ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 320.0,
+        "display_quantity": "320 g thái con chì",
+        "scaled_display_quantity": "320 g thái con chì",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111307",
+        "name_vi": "Sả",
+        "category": "spice",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1 cây băm",
+        "scaled_display_quantity": "1 cây băm",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "2 củ thái lát",
+        "scaled_display_quantity": "2 củ thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 15.0,
+        "display_quantity": "2 nhánh cắt nhỏ",
+        "scaled_display_quantity": "2 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Thái miếng vừa ăn thịt ba chỉ, băm nhỏ sả và thái lát hành tím.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Rang thịt ba chỉ lửa vừa 12 phút cho xém cạnh bớt mỡ, thêm hành sả, nước mắm đường đảo thêm 5 phút.",
+        "estimated_minutes": 17
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients"
+        ],
+        "note": "Sả chứa tinh dầu citral và hợp chất thực vật thơm tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+        ],
+        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt ba chỉ cung cấp đạm động vật và năng lượng chất béo."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1729.21,
+      "protein_g": 31.66,
+      "fat_g": 169.78,
+      "carb_g": 17.23,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-ba-chi-rang-chay-canh-sa-hanh",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222259": {
+    "id": "22222222-2222-4222-8222-222222222259",
+    "slug": "thit-ba-chi-luoc-cuon-dua-leo-xa-lach",
+    "name_vi": "Thịt ba chỉ luộc cuốn xà lách dưa leo",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 22,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt ba chỉ luộc chín mềm thái mỏng ăn kèm xà lách, dưa leo tươi giòn và nước mắm tỏi ớt.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111104",
+        "name_vi": "Thịt ba chỉ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "350 g nguyên khổ",
+        "scaled_display_quantity": "350 g nguyên khổ",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111306",
+        "name_vi": "Rau xà lách",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "1 cây rửa sạch",
+        "scaled_display_quantity": "1 cây rửa sạch",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111207",
+        "name_vi": "Dưa leo",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "2 quả thái lát",
+        "scaled_display_quantity": "2 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "3 lát đập dập",
+        "scaled_display_quantity": "3 lát đập dập",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": false,
+        "grams": 6.0,
+        "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 18.0,
+        "display_quantity": "1.5 muỗng canh",
+        "scaled_display_quantity": "1.5 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1/2 quả",
+        "scaled_display_quantity": "1/2 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 9
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch thịt ba chỉ, xà lách và dưa leo; pha nước mắm chấm tỏi ớt chanh đường.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Luộc thịt ba chỉ với gừng trong 22 phút đến khi chín mềm, để nguội bớt thái lát mỏng.",
+        "estimated_minutes": 22
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Gừng tươi giàu gingerol hỗ trợ tiêu hóa và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients"
+        ],
+        "note": "Xà lách bổ sung chất xơ và vitamin A."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt ba chỉ cung cấp đạm động vật và năng lượng chất béo."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1938.8,
+      "protein_g": 37.88,
+      "fat_g": 186.15,
+      "carb_g": 29.21,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-ba-chi-luoc-cuon-dua-leo-xa-lach",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222260": {
+    "id": "22222222-2222-4222-8222-222222222260",
+    "slug": "thit-bo-xao-dau-que-toi",
+    "name_vi": "Thịt bò xào đậu que tỏi thơm",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt bò mềm ngọt xào nhanh cùng đậu que xanh giòn và tỏi đập dập giàu chất xơ.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "200 g thái mỏng",
+        "scaled_display_quantity": "200 g thái mỏng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111322",
+        "name_vi": "Đậu que",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "250 g tước xơ cắt khúc",
+        "scaled_display_quantity": "250 g tước xơ cắt khúc",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Tước xơ cắt khúc đậu que trụng nhanh 2 phút cho xanh giòn; ướp thịt bò với tỏi và tiêu.",
+        "estimated_minutes": 7
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xào tái nhanh thịt bò lửa lớn rồi cho đậu que vào đảo đều 3 phút, nêm muối vừa ăn.",
+        "estimated_minutes": 8
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Đậu que giàu chất xơ, vitamin C và folate."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 640.48,
+      "protein_g": 43.55,
+      "fat_g": 42.68,
+      "carb_g": 22.67,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-bo-xao-dau-que-toi",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222261": {
+    "id": "22222222-2222-4222-8222-222222222261",
+    "slug": "thit-bo-xao-cai-thia-nam",
+    "name_vi": "Thịt bò xào cải thìa nấm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt bò mềm mọng kết hợp cải thìa xanh mướt và nấm tươi xào tỏi gừng.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "200 g thái lát",
+        "scaled_display_quantity": "200 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111313",
+        "name_vi": "Cải thìa",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "3 cây tách bẹ",
+        "scaled_display_quantity": "3 cây tách bẹ",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "100 g nấm tươi",
+        "scaled_display_quantity": "100 g nấm tươi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 6.0,
+        "display_quantity": "2 lát thái chỉ",
+        "scaled_display_quantity": "2 lát thái chỉ",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch cải thìa và nấm; ướp thịt bò với gừng và chút dầu ăn.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi thơm tỏi xào chín nấm và cải thìa, trút thịt bò vào đảo nhanh trên lửa lớn 2 phút.",
+        "estimated_minutes": 8
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Cải thìa giàu chất xơ, canxi thực vật và vitamin A, C."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 610.38,
+      "protein_g": 45.14,
+      "fat_g": 42.88,
+      "carb_g": 12.43,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/thit-bo-xao-cai-thia-nam",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222262": {
+    "id": "22222222-2222-4222-8222-222222222262",
+    "slug": "bo-luc-lac-khoai-tay-ot-chuong-eu",
+    "name_vi": "Bò lúc lắc khoai tây ớt chuông bơ tỏi",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 15,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt bò cắt vuông áp chảo bơ tỏi cháy cạnh cùng ớt chuông, hành tây và khoai tây chiên vàng.",
+    "country_code": "FR",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "250 g cắt khối vuông",
+        "scaled_display_quantity": "250 g cắt khối vuông",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111202",
+        "name_vi": "Khoai tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "2 củ cắt múi cau",
+        "scaled_display_quantity": "2 củ cắt múi cau",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111218",
+        "name_vi": "Ớt chuông",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "1 quả cắt vuông",
+        "scaled_display_quantity": "1 quả cắt vuông",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111204",
+        "name_vi": "Hành tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 80.0,
+        "display_quantity": "1/2 củ cắt vuông",
+        "scaled_display_quantity": "1/2 củ cắt vuông",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "20 g",
+        "scaled_display_quantity": "20 g",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép",
+        "scaled_display_quantity": "3 tép",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "2 muỗng canh",
+        "scaled_display_quantity": "2 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 9
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Cắt múi khoai tây chiên vàng giòn; cắt khối vuông thịt bò ướp muối tiêu, cắt vuông ớt chuông và hành tây.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Áp chảo bò lúc lắc lửa thật lớn với bơ lạt và tỏi 3 phút cùng ớt chuông, hành tây, dọn kèm khoai tây.",
+        "estimated_minutes": 15
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Ớt chuông rất giàu vitamin C và carotenoid chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Khoai tây cung cấp tinh bột phức và kali."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Muối ăn cung cấp natri điện giải (khuyến nghị dùng vừa phải)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1102.8,
+      "protein_g": 54.81,
+      "fat_g": 74.47,
+      "carb_g": 54.95,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/bo-luc-lac-khoai-tay-ot-chuong-eu",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222263": {
+    "id": "22222222-2222-4222-8222-222222222263",
+    "slug": "canh-thit-bo-ca-chua-hanh-tay",
+    "name_vi": "Canh thịt bò nấu cà chua hành tây",
+    "cuisine_code": "VN",
+    "prep_minutes": 6,
+    "cook_minutes": 10,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "description": "Canh thịt bò nấu cà chua chín đỏ và hành tây ngọt thanh, dễ ăn cho bữa cơm tối nhanh gọn.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "180 g thái mỏng",
+        "scaled_display_quantity": "180 g thái mỏng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111101",
+        "name_vi": "Cà chua",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "2 quả bổ múi",
+        "scaled_display_quantity": "2 quả bổ múi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111204",
+        "name_vi": "Hành tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 80.0,
+        "display_quantity": "1/2 củ thái múi",
+        "scaled_display_quantity": "1/2 củ thái múi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 6.0,
+        "display_quantity": "2 lát",
+        "scaled_display_quantity": "2 lát",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Bổ múi cà chua và hành tây, thái mỏng thịt bò ướp với vài sợi gừng.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xào mềm cà chua tạo màu, thêm nước sôi và hành tây đun 6 phút, thả thịt bò vào chín tới rồi tắt bếp.",
+        "estimated_minutes": 10
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients"
+        ],
+        "note": "Cà chua cung cấp lycopene và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 541.46,
+      "protein_g": 37.68,
+      "fat_g": 35.55,
+      "carb_g": 17.56,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-thit-bo-ca-chua-hanh-tay",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222264": {
+    "id": "22222222-2222-4222-8222-222222222264",
+    "slug": "mi-y-bo-bam-pho-mai-dut-lo-eu",
+    "name_vi": "Mì Ý sốt bò băm phô mai đút lò",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    "description": "Mì Ý quyện sốt cà chua thịt bò băm đậm đà phủ lớp phô mai Cheddar nướng chảy vàng thơm.",
+    "country_code": "IT",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111302",
+        "name_vi": "Mì Ý",
+        "category": "other",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "200 g mì Ý khô",
+        "scaled_display_quantity": "200 g mì Ý khô",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "180 g băm nhỏ",
+        "scaled_display_quantity": "180 g băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111101",
+        "name_vi": "Cà chua",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "3 quả băm nhỏ",
+        "scaled_display_quantity": "3 quả băm nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111304",
+        "name_vi": "Phô mai Cheddar",
+        "category": "other",
+        "is_required": true,
+        "grams": 60.0,
+        "display_quantity": "60 g bào sợi",
+        "scaled_display_quantity": "60 g bào sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111204",
+        "name_vi": "Hành tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 60.0,
+        "display_quantity": "1/2 củ băm",
+        "scaled_display_quantity": "1/2 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Luộc chín tới mì Ý; phi thơm hành tỏi xào thịt bò băm và cà chua thành sốt sánh.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Trộn mì với sốt bò băm vào khay, phủ phô mai Cheddar nướng 190 độ C trong 12 phút cho chảy vàng.",
+        "estimated_minutes": 20
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+        ],
+        "note": "Cà chua cung cấp lycopene và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169736/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Mì Ý cung cấp năng lượng tinh bột cho bữa chính."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Muối ăn cung cấp natri điện giải (khuyến nghị dùng vừa phải)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173414/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1541.3,
+      "protein_g": 78.45,
+      "fat_g": 60.45,
+      "carb_g": 167.58,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169736/nutrients",
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/mi-y-bo-bam-pho-mai-dut-lo-eu",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222265": {
+    "id": "22222222-2222-4222-8222-222222222265",
+    "slug": "salad-bo-ap-chao-xa-lach-dua-leo-us",
+    "name_vi": "Salad bò áp chảo xà lách dưa leo kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "description": "Thịt bò áp chảo thái lát trên nền xà lách, dưa leo, cà chua tươi giòn và sốt chanh tiêu.",
+    "country_code": "US",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111301",
+        "name_vi": "Thịt bò",
+        "category": "protein",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "200 g thăn bò",
+        "scaled_display_quantity": "200 g thăn bò",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111306",
+        "name_vi": "Rau xà lách",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "1 cây xà lách",
+        "scaled_display_quantity": "1 cây xà lách",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111207",
+        "name_vi": "Dưa leo",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "1 quả thái lát",
+        "scaled_display_quantity": "1 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111101",
+        "name_vi": "Cà chua",
+        "category": "vegetable",
+        "is_required": false,
+        "grams": 100.0,
+        "display_quantity": "1 quả bổ múi",
+        "scaled_display_quantity": "1 quả bổ múi",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1/2 quả vắt cốt",
+        "scaled_display_quantity": "1/2 quả vắt cốt",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch để ráo xà lách, dưa leo và cà chua; ướp thăn bò với muối tiêu.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Áp chảo thăn bò 5 phút rồi thái lát, xếp lên rau củ và rưới sốt chanh dầu tiêu.",
+        "estimated_minutes": 7
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Cà chua cung cấp lycopene và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Xà lách bổ sung chất xơ và vitamin A."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174032/nutrients"
+        ],
+        "note": "Thịt bò cung cấp đạm động vật, sắt heme và kẽm."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 609.6,
+      "protein_g": 42.05,
+      "fat_g": 42.66,
+      "carb_g": 15.94,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/salad-bo-ap-chao-xa-lach-dua-leo-us",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222266": {
+    "id": "22222222-2222-4222-8222-222222222266",
+    "slug": "tom-kho-thit-ba-chi-hanh-tim",
+    "name_vi": "Tôm kho thịt ba chỉ đậm đà",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 18,
+    "total_minutes": 28,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "description": "Tôm tươi kho cùng thịt ba chỉ xém cạnh lên màu óng ả, mặn ngọt hài hòa chuẩn cơm Việt.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111214",
+        "name_vi": "Tôm tươi",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "220 g cắt râu",
+        "scaled_display_quantity": "220 g cắt râu",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111104",
+        "name_vi": "Thịt ba chỉ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "180 g thái lát",
+        "scaled_display_quantity": "180 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "2 củ băm",
+        "scaled_display_quantity": "2 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Làm sạch tôm tươi, thái mỏng thịt ba chỉ và băm nhỏ hành tím.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đảo thịt ba chỉ ra bớt mỡ vàng cạnh, cho hành tím và tôm vào rim với nước mắm đường 15 phút.",
+        "estimated_minutes": 18
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+        ],
+        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+          "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Tôm tươi giàu đạm biển, selen và ít chất béo."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1186.61,
+      "protein_g": 62.72,
+      "fat_g": 96.65,
+      "carb_g": 16.06,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+        "https://fdc.nal.usda.gov/food-details/167814/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/tom-kho-thit-ba-chi-hanh-tim",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222267": {
+    "id": "22222222-2222-4222-8222-222222222267",
+    "slug": "canh-muop-huong-nau-tom-tuoi",
+    "name_vi": "Canh mướp hương nấu tôm tươi",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "description": "Canh mướp hương nấu tôm tươi bóc vỏ ngọt nước tự nhiên, hoàn thành chỉ trong 14 phút.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111214",
+        "name_vi": "Tôm tươi",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "150 g bóc vỏ giã dập",
+        "scaled_display_quantity": "150 g bóc vỏ giã dập",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111326",
+        "name_vi": "Mướp hương",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 300.0,
+        "display_quantity": "2 quả cắt miếng",
+        "scaled_display_quantity": "2 quả cắt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111310",
+        "name_vi": "Hành tím",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "1 củ băm",
+        "scaled_display_quantity": "1 củ băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 10.0,
+        "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Bóc vỏ tôm tươi đập dập nhẹ; gọt vỏ cắt vát mướp hương.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xào sơ tôm với hành tím rồi đổ nước sôi, thả mướp hương vào nấu chín tới 4 phút, nêm muối mắm.",
+        "estimated_minutes": 8
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170499/nutrients"
+        ],
+        "note": "Hành tím giàu flavonoid và hợp chất chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Mướp hương giàu nước, chất xơ và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Tôm tươi giàu đạm biển, selen và ít chất béo."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 200.7,
+      "protein_g": 34.59,
+      "fat_g": 1.39,
+      "carb_g": 15.76,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-muop-huong-nau-tom-tuoi",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222268": {
+    "id": "22222222-2222-4222-8222-222222222268",
+    "slug": "tom-chien-bo-toi-chanh-us",
+    "name_vi": "Tôm áp chảo bơ tỏi chanh kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+    "description": "Tôm tươi áp chảo bơ lạt tỏi băm thơm nức kèm cốt chanh tươi chỉ 12 phút.",
+    "country_code": "US",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111214",
+        "name_vi": "Tôm tươi",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 280.0,
+        "display_quantity": "280 g bóc vỏ",
+        "scaled_display_quantity": "280 g bóc vỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 30.0,
+        "display_quantity": "30 g",
+        "scaled_display_quantity": "30 g",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "4 tép băm",
+        "scaled_display_quantity": "4 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1/2 quả",
+        "scaled_display_quantity": "1/2 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Làm sạch tôm tươi thấm khô, ướp nhẹ với muối và tiêu xay.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun chảy bơ lạt phi thơm tỏi, áp chảo tôm 2 phút mỗi mặt đến khi hồng săn rồi vắt chanh.",
+        "estimated_minutes": 7
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Bơ lạt cung cấp năng lượng cô đặc và vitamin A hòa tan chất béo."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Chanh tươi giàu vitamin C và axit hữu cơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/175180/nutrients"
+        ],
+        "note": "Tôm tươi giàu đạm biển, selen và ít chất béo."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 486.47,
+      "protein_g": 57.84,
+      "fat_g": 25.94,
+      "carb_g": 8.36,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/tom-chien-bo-toi-chanh-us",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222269": {
+    "id": "22222222-2222-4222-8222-222222222269",
+    "slug": "muc-hap-gung-sa-chanh",
+    "name_vi": "Mực tươi hấp gừng sả chấm mắm chanh",
+    "cuisine_code": "VN",
+    "prep_minutes": 7,
+    "cook_minutes": 10,
+    "total_minutes": 17,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "description": "Mực tươi hấp cách thủy cùng sả cây và gừng thái chỉ giữ trọn vị ngọt giòn tự nhiên.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111315",
+        "name_vi": "Mực tươi",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 320.0,
+        "display_quantity": "320 g cắt khoanh",
+        "scaled_display_quantity": "320 g cắt khoanh",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1 nhánh thái sợi",
+        "scaled_display_quantity": "1 nhánh thái sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111307",
+        "name_vi": "Sả",
+        "category": "spice",
+        "is_required": true,
+        "grams": 30.0,
+        "display_quantity": "2 cây đập dập",
+        "scaled_display_quantity": "2 cây đập dập",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1/2 quả",
+        "scaled_display_quantity": "1/2 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": false,
+        "grams": 6.0,
+        "display_quantity": "1 quả",
+        "scaled_display_quantity": "1 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Làm sạch mực tươi cắt khoanh, xếp lên xửng lót sả đập dập và gừng thái sợi.",
+        "estimated_minutes": 7
+      },
+      {
+        "step_no": 2,
+        "instruction": "Hấp lửa lớn 8–10 phút vừa chín giòn, dùng nóng với nước mắm gừng ớt chanh.",
+        "estimated_minutes": 10
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Gừng tươi giàu gingerol hỗ trợ tiêu hóa và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients"
+        ],
+        "note": "Chanh tươi giàu vitamin C và axit hữu cơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174222/nutrients",
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Mực tươi giàu đạm biển nạc, vitamin B12 và khoáng chất."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 384.71,
+      "protein_g": 51.78,
+      "fat_g": 4.78,
+      "carb_g": 32.18,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174222/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168573/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/muc-hap-gung-sa-chanh",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222270": {
+    "id": "22222222-2222-4222-8222-222222222270",
+    "slug": "ca-nuong-bo-toi-chanh-lo-nuong-eu",
+    "name_vi": "Cá nướng bơ tỏi chanh kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 22,
+    "total_minutes": 32,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "description": "Cá nguyên con khứa mình ướp bơ lạt, tỏi và chanh vàng nướng thơm mềm không tanh.",
+    "country_code": "IT",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111215",
+        "name_vi": "Cá nguyên con",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 500.0,
+        "display_quantity": "1 con làm sạch",
+        "scaled_display_quantity": "1 con làm sạch",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g đun chảy",
+        "scaled_display_quantity": "25 g đun chảy",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 30.0,
+        "display_quantity": "1 quả thái lát",
+        "scaled_display_quantity": "1 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 5.0,
+        "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Làm sạch cá khứa chéo thân, xát muối tiêu rồi phết hỗn hợp bơ tỏi và xếp lát chanh.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Nướng cá ở 200 độ C trong 22 phút đến khi thịt cá chín trắng thơm lừng.",
+        "estimated_minutes": 22
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Bơ lạt cung cấp năng lượng cô đặc và vitamin A hòa tan chất béo."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Chanh tươi giàu vitamin C và axit hữu cơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/175159/nutrients"
+        ],
+        "note": "Cá nguyên con cung cấp đạm chất lượng cao và omega-3."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 691.15,
+      "protein_g": 101.79,
+      "fat_g": 28.96,
+      "carb_g": 8.42,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/175159/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/ca-nuong-bo-toi-chanh-lo-nuong-eu",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222271": {
+    "id": "22222222-2222-4222-8222-222222222271",
+    "slug": "sup-cua-dong-bap-ngot-trung",
+    "name_vi": "Súp cua đồng bắp ngọt vân trứng",
+    "cuisine_code": "VN",
+    "prep_minutes": 12,
+    "cook_minutes": 13,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "description": "Súp riêu cua đồng sánh nhẹ nấu cùng bắp ngọt, nấm tươi và vân trứng gà bổ dưỡng.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111316",
+        "name_vi": "Cua đồng",
+        "category": "seafood",
+        "is_required": true,
+        "grams": 280.0,
+        "display_quantity": "280 g cua đồng xay",
+        "scaled_display_quantity": "280 g cua đồng xay",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111219",
+        "name_vi": "Bắp ngọt",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "1 trái tách hạt",
+        "scaled_display_quantity": "1 trái tách hạt",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111102",
+        "name_vi": "Trứng gà",
+        "category": "protein",
+        "is_required": true,
+        "grams": 60.0,
+        "display_quantity": "1 quả đánh tan",
+        "scaled_display_quantity": "1 quả đánh tan",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": false,
+        "grams": 60.0,
+        "display_quantity": "60 g thái sợi",
+        "scaled_display_quantity": "60 g thái sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 10.0,
+        "display_quantity": "1 nhánh",
+        "scaled_display_quantity": "1 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Lọc kỹ cua đồng lấy nước cốt, tách hạt bắp ngọt và thái sợi nấm.",
+        "estimated_minutes": 12
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun nước cua nổi riêu, thêm bắp ngọt và nấm nấu 8 phút rồi khuấy nhẹ trứng đánh tan tạo vân.",
+        "estimated_minutes": 13
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tiêu xay chứa piperine chống oxy hóa và kích thích tiêu hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169998/nutrients"
+        ],
+        "note": "Bắp ngọt bổ sung chất xơ và năng lượng tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/174208/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171287/nutrients"
+        ],
+        "note": "Cua đồng giàu đạm động vật dễ hấp thu và canxi tự nhiên."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 469.22,
+      "protein_g": 65.25,
+      "fat_g": 10.09,
+      "carb_g": 32.56,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/174208/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/sup-cua-dong-bap-ngot-trung",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222272": {
+    "id": "22222222-2222-4222-8222-222222222272",
+    "slug": "dau-hu-kho-nam-ca-rot",
+    "name_vi": "Đậu hũ kho nấm cà rốt thanh đạm",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 15,
+    "total_minutes": 23,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    "description": "Đậu hũ chiên sơ kho thấm vị cùng nấm tươi và cà rốt ngọt tự nhiên cho bữa cơm nhẹ bụng.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111103",
+        "name_vi": "Đậu hũ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "2.5 bìa cắt miếng",
+        "scaled_display_quantity": "2.5 bìa cắt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 120.0,
+        "display_quantity": "120 g nấm tươi",
+        "scaled_display_quantity": "120 g nấm tươi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111203",
+        "name_vi": "Cà rốt",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "1 củ tỉa hoa",
+        "scaled_display_quantity": "1 củ tỉa hoa",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 6.0,
+        "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Áp chảo vàng nhẹ các mặt đậu hũ; cắt lát cà rốt và sơ chế nấm tươi.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Kho đậu hũ cùng nấm, cà rốt, muối và đường trên lửa nhỏ 15 phút cho thấm đều, rắc tiêu.",
+        "estimated_minutes": 15
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Cà rốt giàu beta-carotene hỗ trợ thị lực và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "code": "HIGH_PROTEIN_PLANT",
+          "name_vi": "Giàu đạm thực vật",
+          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172475/nutrients"
+        ],
+        "note": "Đậu hũ giàu đạm thực vật và canxi."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 395.56,
+      "protein_g": 25.27,
+      "fat_g": 24.69,
+      "carb_g": 26.33,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/172475/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/dau-hu-kho-nam-ca-rot",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222273": {
+    "id": "22222222-2222-4222-8222-222222222273",
+    "slug": "dau-hu-hap-nam-gung-hanh",
+    "name_vi": "Đậu hũ hấp nấm gừng hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 6,
+    "cook_minutes": 12,
+    "total_minutes": 18,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "description": "Đậu hũ mềm mịn hấp cách thủy với nấm tươi, gừng thái chỉ và hành lá ít dầu mỡ.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111103",
+        "name_vi": "Đậu hũ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "2 bìa cắt lát",
+        "scaled_display_quantity": "2 bìa cắt lát",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "100 g thái lát",
+        "scaled_display_quantity": "100 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111216",
+        "name_vi": "Gừng",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "3 lát thái sợi",
+        "scaled_display_quantity": "3 lát thái sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "2 nhánh",
+        "scaled_display_quantity": "2 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Xếp đậu hũ ra đĩa sâu lòng, rải nấm thái lát và gừng sợi lên trên, rắc nhẹ muối.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Hấp cách thủy 12 phút cho chín thơm rồi rắc hành lá và chút dầu nóng.",
+        "estimated_minutes": 12
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169231/nutrients"
+        ],
+        "note": "Gừng tươi giàu gingerol hỗ trợ tiêu hóa và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "code": "HIGH_PROTEIN_PLANT",
+          "name_vi": "Giàu đạm thực vật",
+          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172475/nutrients"
+        ],
+        "note": "Đậu hũ giàu đạm thực vật và canxi."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 295.52,
+      "protein_g": 23.75,
+      "fat_g": 20.39,
+      "carb_g": 10.81,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/172475/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/dau-hu-hap-nam-gung-hanh",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222274": {
+    "id": "22222222-2222-4222-8222-222222222274",
+    "slug": "dau-hu-xao-gia-do-hanh-la",
+    "name_vi": "Đậu hũ xào giá đỗ hành lá",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "description": "Đậu hũ vàng bùi xào nhanh với giá đỗ giòn mát và hành lá trong 12 phút.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111103",
+        "name_vi": "Đậu hũ",
+        "category": "protein",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "2 bìa cắt thanh",
+        "scaled_display_quantity": "2 bìa cắt thanh",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111325",
+        "name_vi": "Giá đỗ",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 220.0,
+        "display_quantity": "220 g giá đỗ",
+        "scaled_display_quantity": "220 g giá đỗ",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "3 nhánh",
+        "scaled_display_quantity": "3 nhánh",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 tép băm",
+        "scaled_display_quantity": "2 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Cắt thanh đậu hũ áp chảo sơ cho săn; rửa sạch giá đỗ và hành lá.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi thơm tỏi, cho giá đỗ, đậu hũ và hành lá vào đảo lửa lớn 3 phút, nêm muối vừa ăn.",
+        "estimated_minutes": 7
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169211/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Giá đỗ giàu vitamin C, enzym thực vật và chất xơ."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "code": "HIGH_PROTEIN_PLANT",
+          "name_vi": "Giàu đạm thực vật",
+          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172475/nutrients"
+        ],
+        "note": "Đậu hũ giàu đạm thực vật và canxi."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 342.4,
+      "protein_g": 23.72,
+      "fat_g": 22.03,
+      "carb_g": 20.92,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/172475/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169211/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/dau-hu-xao-gia-do-hanh-la",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222275": {
+    "id": "22222222-2222-4222-8222-222222222275",
+    "slug": "rau-muong-luoc-cham-mam-toi-ot",
+    "name_vi": "Rau muống luộc xanh mướt chấm mắm tỏi ớt",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "description": "Rau muống luộc chín xanh giòn chấm nước mắm cốt chanh tỏi ớt thanh đạm chuẩn cơm Việt.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111312",
+        "name_vi": "Rau muống",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "1 bó nhặt ngọn",
+        "scaled_display_quantity": "1 bó nhặt ngọn",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "1/2 quả",
+        "scaled_display_quantity": "1/2 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": false,
+        "grams": 6.0,
+        "display_quantity": "1 quả thái lát",
+        "scaled_display_quantity": "1 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 6.0,
+        "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Nhặt rửa sạch rau muống; băm nhỏ tỏi ớt pha cùng nước mắm, đường và cốt chanh.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun sôi bùng nước với chút muối, thả rau muống luộc lửa lớn 4 phút vớt ra đĩa.",
+        "estimated_minutes": 6
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169297/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Rau muống cung cấp chất xơ, vitamin A và sắt thực vật."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Nước mắm truyền thống cung cấp axit amin từ cá lên men."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 118.27,
+      "protein_g": 10.75,
+      "fat_g": 0.82,
+      "carb_g": 23.48,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169297/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/rau-muong-luoc-cham-mam-toi-ot",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222276": {
+    "id": "22222222-2222-4222-8222-222222222276",
+    "slug": "canh-rau-muong-nau-me-chua",
+    "name_vi": "Canh rau muống luộc dầm me chua",
+    "cuisine_code": "VN",
+    "prep_minutes": 8,
+    "cook_minutes": 8,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+    "description": "Rau muống luộc xanh mướt kèm nước canh dầm cốt me chua dịu giải nhiệt ngày nắng.",
+    "country_code": "VN",
+    "base_servings": 3,
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111312",
+        "name_vi": "Rau muống",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "1 bó rau muống",
+        "scaled_display_quantity": "1 bó rau muống",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111320",
+        "name_vi": "Me chua",
+        "category": "spice",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g me chua",
+        "scaled_display_quantity": "25 g me chua",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": false,
+        "grams": 8.0,
+        "display_quantity": "2 tép",
+        "scaled_display_quantity": "2 tép",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111107",
+        "name_vi": "Nước mắm",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Nhặt rửa sạch rau muống để ráo.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Luộc chín xanh rau muống vớt ra đĩa; dầm me chua lọc vào nồi nước luộc đun sôi lại và nêm muối mắm.",
+        "estimated_minutes": 8
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169918/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+        ],
+        "note": "Me chua giàu polyphenol chống oxy hóa và chất xơ."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169297/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Rau muống cung cấp chất xơ, vitamin A và sắt thực vật."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+        ],
+        "note": "Nước mắm truyền thống cung cấp axit amin từ cá lên men."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 140.97,
+      "protein_g": 10.71,
+      "fat_g": 0.89,
+      "carb_g": 29.55,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169297/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169918/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172235/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/canh-rau-muong-nau-me-chua",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222277": {
+    "id": "22222222-2222-4222-8222-222222222277",
+    "slug": "cai-thia-xao-nam-toi",
+    "name_vi": "Cải thìa xào nấm tươi sốt tỏi",
+    "cuisine_code": "VN",
+    "prep_minutes": 9,
+    "cook_minutes": 7,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "description": "Cải thìa giòn ngọt xào cùng nấm tươi và tỏi phi vàng óng giữ trọn vitamin.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111313",
+        "name_vi": "Cải thìa",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 300.0,
+        "display_quantity": "4 cây cải thìa",
+        "scaled_display_quantity": "4 cây cải thìa",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "150 g nấm tươi",
+        "scaled_display_quantity": "150 g nấm tươi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép băm",
+        "scaled_display_quantity": "3 tép băm",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Rửa sạch cải thìa chần sơ 1 phút; thái lát nấm tươi.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi thơm tỏi, xào chín nấm rồi cho cải thìa vào đảo đều 3 phút với muối vừa ăn.",
+        "estimated_minutes": 7
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Cải thìa giàu chất xơ, canxi thực vật và vitamin A, C."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 195.96,
+      "protein_g": 9.9,
+      "fat_g": 13.17,
+      "carb_g": 15.4,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/cai-thia-xao-nam-toi",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222278": {
+    "id": "22222222-2222-4222-8222-222222222278",
+    "slug": "sup-bi-do-bo-toi-kieu-au",
+    "name_vi": "Súp bí đỏ nghiền bơ tỏi kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 8,
+    "cook_minutes": 17,
+    "total_minutes": 25,
+    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "description": "Súp bí đỏ hầm mềm mịn quyện hương bơ lạt và hành tây ngọt dịu chuẩn vị Âu.",
+    "country_code": "FR",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111314",
+        "name_vi": "Bí đỏ",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "350 g gọt vỏ cắt miếng",
+        "scaled_display_quantity": "350 g gọt vỏ cắt miếng",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111204",
+        "name_vi": "Hành tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 80.0,
+        "display_quantity": "1/2 củ thái hạt lựu",
+        "scaled_display_quantity": "1/2 củ thái hạt lựu",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "20 g",
+        "scaled_display_quantity": "20 g",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "2 tép",
+        "scaled_display_quantity": "2 tép",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Gọt vỏ cắt miếng bí đỏ, thái nhỏ hành tây và tỏi.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xào thơm hành tỏi với bơ lạt, thêm bí đỏ và nước hầm mềm 15 phút rồi tán mịn, nêm muối tiêu.",
+        "estimated_minutes": 17
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/168448/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Bí đỏ giàu beta-carotene, chất xơ và kali."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Bơ lạt cung cấp năng lượng cô đặc và vitamin A hòa tan chất béo."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Muối ăn cung cấp natri điện giải (khuyến nghị dùng vừa phải)."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 283.34,
+      "protein_g": 5.27,
+      "fat_g": 16.76,
+      "carb_g": 34.16,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/168448/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/sup-bi-do-bo-toi-kieu-au",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222279": {
+    "id": "22222222-2222-4222-8222-222222222279",
+    "slug": "khoai-tay-dut-lo-bo-pho-mai-us",
+    "name_vi": "Khoai tây đút lò bơ phô mai Cheddar",
+    "cuisine_code": "US",
+    "prep_minutes": 8,
+    "cook_minutes": 22,
+    "total_minutes": 30,
+    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "description": "Khoai tây nướng mềm bùi phủ bơ lạt, phô mai Cheddar tan chảy và hành lá thơm béo.",
+    "country_code": "US",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111202",
+        "name_vi": "Khoai tây",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 350.0,
+        "display_quantity": "3 củ cắt lát dày",
+        "scaled_display_quantity": "3 củ cắt lát dày",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111304",
+        "name_vi": "Phô mai Cheddar",
+        "category": "other",
+        "is_required": true,
+        "grams": 70.0,
+        "display_quantity": "70 g bào sợi",
+        "scaled_display_quantity": "70 g bào sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g",
+        "scaled_display_quantity": "25 g",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": false,
+        "grams": 12.0,
+        "display_quantity": "2 nhánh cắt nhỏ",
+        "scaled_display_quantity": "2 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Gọt vỏ cắt lát khoai tây, trộn đều với bơ đun chảy, muối và tiêu xay.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xếp vào khay nướng 200 độ C trong 18 phút, phủ phô mai Cheddar nướng thêm 4 phút và rắc hành lá.",
+        "estimated_minutes": 22
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tiêu xay chứa piperine chống oxy hóa và kích thích tiêu hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Khoai tây cung cấp tinh bột phức và kali."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173414/nutrients"
+        ],
+        "note": "Phô mai Cheddar giàu đạm sữa và canxi."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 739.71,
+      "protein_g": 25.24,
+      "fat_g": 43.88,
+      "carb_g": 64.29,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/khoai-tay-dut-lo-bo-pho-mai-us",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222280": {
+    "id": "22222222-2222-4222-8222-222222222280",
+    "slug": "trung-cuon-nam-pho-mai-eu",
+    "name_vi": "Trứng omelette cuộn nấm phô mai kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    "description": "Trứng gà đánh bông áp chảo bơ lạt cuộn nhân nấm xào và phô mai Cheddar béo ngậy trong 10 phút.",
+    "country_code": "FR",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111102",
+        "name_vi": "Trứng gà",
+        "category": "protein",
+        "is_required": true,
+        "grams": 180.0,
+        "display_quantity": "3 quả",
+        "scaled_display_quantity": "3 quả",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "100 g thái lát",
+        "scaled_display_quantity": "100 g thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111304",
+        "name_vi": "Phô mai Cheddar",
+        "category": "other",
+        "is_required": true,
+        "grams": 40.0,
+        "display_quantity": "40 g bào sợi",
+        "scaled_display_quantity": "40 g bào sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "15 g",
+        "scaled_display_quantity": "15 g",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/3 muỗng cà phê",
+        "scaled_display_quantity": "1/3 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Thái lát mỏng nấm tươi; đánh đều 3 quả trứng gà với muối và tiêu.",
+        "estimated_minutes": 4
+      },
+      {
+        "step_no": 2,
+        "instruction": "Xào chín nấm với nửa lượng bơ, tráng trứng với phần bơ còn lại, rắc nấm và phô mai rồi gập đôi.",
+        "estimated_minutes": 6
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tiêu xay chứa piperine chống oxy hóa và kích thích tiêu hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Bơ lạt cung cấp năng lượng cô đặc và vitamin A hòa tan chất béo."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173414/nutrients"
+        ],
+        "note": "Trứng gà cung cấp protein hoàn chỉnh và choline."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 554.97,
+      "protein_g": 35.99,
+      "fat_g": 42.95,
+      "carb_g": 6.36,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/trung-cuon-nam-pho-mai-eu",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222281": {
+    "id": "22222222-2222-4222-8222-222222222281",
+    "slug": "bap-ngot-xao-bo-hanh-la",
+    "name_vi": "Bắp ngọt xào bơ hành lá thơm béo",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "description": "Hạt bắp ngọt tách tươi xào bơ lạt và hành lá chín vàng thơm nức chỉ trong 10 phút.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111219",
+        "name_vi": "Bắp ngọt",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 280.0,
+        "display_quantity": "2 trái tách hạt",
+        "scaled_display_quantity": "2 trái tách hạt",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g",
+        "scaled_display_quantity": "25 g",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111105",
+        "name_vi": "Hành lá",
+        "category": "spice",
+        "is_required": true,
+        "grams": 20.0,
+        "display_quantity": "3 nhánh cắt nhỏ",
+        "scaled_display_quantity": "3 nhánh cắt nhỏ",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "1 muỗng cà phê",
+        "scaled_display_quantity": "1 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Tách hạt bắp ngọt rửa nhanh để ráo, cắt nhỏ hành lá.",
+        "estimated_minutes": 4
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun chảy bơ lạt, cho bắp ngọt vào đảo đều 5 phút với chút muối đường rồi rắc hành lá.",
+        "estimated_minutes": 6
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Bắp ngọt bổ sung chất xơ và năng lượng tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Hành lá bổ sung vitamin K, vitamin C và chất xơ tự nhiên."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 441.93,
+      "protein_g": 9.73,
+      "fat_g": 24.1,
+      "carb_g": 57.84,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/bap-ngot-xao-bo-hanh-la",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222282": {
+    "id": "22222222-2222-4222-8222-222222222282",
+    "slug": "burger-ga-ap-chao-xa-lach-us",
+    "name_vi": "Burger gà áp chảo phô mai xà lách",
+    "cuisine_code": "US",
+    "prep_minutes": 8,
+    "cook_minutes": 12,
+    "total_minutes": 20,
+    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "description": "Bánh mì Burger kẹp phi lê gà áp chảo vàng mềm, phô mai Cheddar, xà lách và cà chua kiểu Mỹ.",
+    "country_code": "US",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111212",
+        "name_vi": "Thịt gà sống",
+        "category": "protein",
+        "is_required": true,
+        "grams": 240.0,
+        "display_quantity": "2 miếng phi lê gà",
+        "scaled_display_quantity": "2 miếng phi lê gà",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111305",
+        "name_vi": "Vỏ bánh Burger",
+        "category": "other",
+        "is_required": true,
+        "grams": 140.0,
+        "display_quantity": "2 vỏ bánh Burger",
+        "scaled_display_quantity": "2 vỏ bánh Burger",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111304",
+        "name_vi": "Phô mai Cheddar",
+        "category": "other",
+        "is_required": true,
+        "grams": 40.0,
+        "display_quantity": "2 lát",
+        "scaled_display_quantity": "2 lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111306",
+        "name_vi": "Rau xà lách",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 50.0,
+        "display_quantity": "4 lá",
+        "scaled_display_quantity": "4 lá",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111101",
+        "name_vi": "Cà chua",
+        "category": "vegetable",
+        "is_required": false,
+        "grams": 80.0,
+        "display_quantity": "1 quả thái lát",
+        "scaled_display_quantity": "1 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 10.0,
+        "display_quantity": "2 muỗng cà phê",
+        "scaled_display_quantity": "2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 8
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Ướp 2 miếng phi lê gà với muối tiêu; rửa sạch xà lách và thái lát cà chua.",
+        "estimated_minutes": 8
+      },
+      {
+        "step_no": 2,
+        "instruction": "Áp chảo chín vàng phi lê gà 10 phút, đặt lát phô mai cho chảy nhẹ rồi kẹp vào vỏ bánh Burger nướng ấm.",
+        "estimated_minutes": 12
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Cà chua cung cấp lycopene và vitamin C tự nhiên."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172684/nutrients",
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Vỏ bánh Burger cung cấp năng lượng tinh bột cho bữa ăn."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Xà lách bổ sung chất xơ và vitamin A."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173414/nutrients"
+        ],
+        "note": "Thịt gà sống giàu protein nạc, ít chất béo bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 955.12,
+      "protein_g": 78.71,
+      "fat_g": 35.86,
+      "carb_g": 76.62,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172684/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/burger-ga-ap-chao-xa-lach-us",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222283": {
+    "id": "22222222-2222-4222-8222-222222222283",
+    "slug": "dau-que-xao-toi-ot-chay",
+    "name_vi": "Đậu que xào tỏi ớt giòn xanh",
+    "cuisine_code": "VN",
+    "prep_minutes": 10,
+    "cook_minutes": 6,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "description": "Đậu que non xào lửa lớn với tỏi đập dập và lát ớt tươi giòn ngọt cho mâm cơm nhẹ nhàng.",
+    "country_code": "VN",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111322",
+        "name_vi": "Đậu que",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 300.0,
+        "display_quantity": "300 g đậu que",
+        "scaled_display_quantity": "300 g đậu que",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 15.0,
+        "display_quantity": "4 tép đập dập",
+        "scaled_display_quantity": "4 tép đập dập",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111206",
+        "name_vi": "Ớt",
+        "category": "spice",
+        "is_required": false,
+        "grams": 6.0,
+        "display_quantity": "1 quả thái lát",
+        "scaled_display_quantity": "1 quả thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111108",
+        "name_vi": "Dầu ăn",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "1 muỗng canh",
+        "scaled_display_quantity": "1 muỗng canh",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Tước xơ hai đầu đậu que, cắt vát vừa ăn và chần nhanh nước sôi 90 giây.",
+        "estimated_minutes": 5
+      },
+      {
+        "step_no": 2,
+        "instruction": "Phi thơm tỏi với dầu ăn, cho đậu que vào đảo nhanh tay lửa lớn 3 phút với muối và ớt.",
+        "estimated_minutes": 6
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/171028/nutrients"
+        ],
+        "note": "Dầu thực vật cung cấp năng lượng chất béo và vitamin E."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Đậu que giàu chất xơ, vitamin C và folate."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 223.83,
+      "protein_g": 6.56,
+      "fat_g": 12.76,
+      "carb_g": 26.4,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/dau-que-xao-toi-ot-chay",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222284": {
+    "id": "22222222-2222-4222-8222-222222222284",
+    "slug": "salad-bap-cai-ca-rot-chanh-us",
+    "name_vi": "Salad bắp cải cà rốt trộn chanh kiểu Mỹ",
+    "cuisine_code": "US",
+    "prep_minutes": 14,
+    "cook_minutes": 2,
+    "total_minutes": 16,
+    "cover_image_url": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+    "description": "Bắp cải và cà rốt bào sợi giòn mát trộn cốt chanh tươi, đường nhẹ và đậu phộng bùi.",
+    "country_code": "US",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111208",
+        "name_vi": "Bắp cải",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 250.0,
+        "display_quantity": "250 g bào sợi",
+        "scaled_display_quantity": "250 g bào sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111203",
+        "name_vi": "Cà rốt",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 100.0,
+        "display_quantity": "1 củ bào sợi",
+        "scaled_display_quantity": "1 củ bào sợi",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111311",
+        "name_vi": "Chanh tươi",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "1 quả vắt cốt",
+        "scaled_display_quantity": "1 quả vắt cốt",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111327",
+        "name_vi": "Đậu phộng",
+        "category": "protein",
+        "is_required": false,
+        "grams": 20.0,
+        "display_quantity": "20 g rang giòn",
+        "scaled_display_quantity": "20 g rang giòn",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 3.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111109",
+        "name_vi": "Đường",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 8.0,
+        "display_quantity": "1.5 muỗng cà phê",
+        "scaled_display_quantity": "1.5 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Bào sợi mảnh bắp cải và cà rốt, ngâm nước mát 5 phút rồi vẩy thật ráo.",
+        "estimated_minutes": 10
+      },
+      {
+        "step_no": 2,
+        "instruction": "Trộn đều bắp cải, cà rốt với nước cốt chanh, đường, muối và rắc đậu phộng rang lên trên.",
+        "estimated_minutes": 2
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/170393/nutrients"
+        ],
+        "note": "Cà rốt giàu beta-carotene hỗ trợ thị lực và chống oxy hóa."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+        ],
+        "note": "Đường cung cấp carbohydrate hấp thu nhanh (nên dùng điều độ)."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+          "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Bắp cải giàu chất xơ hòa tan, vitamin C và vitamin K."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "code": "HIGH_PROTEIN_PLANT",
+          "name_vi": "Giàu đạm thực vật",
+          "description": "Cung cấp protein thực vật lành mạnh từ họ đậu.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/172430/nutrients"
+        ],
+        "note": "Đậu phộng giàu đạm thực vật và chất béo không bão hòa."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 255.36,
+      "protein_g": 9.46,
+      "fat_g": 10.39,
+      "carb_g": 37.94,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+        "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/salad-bap-cai-ca-rot-chanh-us",
+    "content_license": "CC-BY-4.0"
+  },
+  "22222222-2222-4222-8222-222222222285": {
+    "id": "22222222-2222-4222-8222-222222222285",
+    "slug": "mi-y-bo-toi-nam-pho-mai-eu",
+    "name_vi": "Mì Ý sốt bơ tỏi nấm phô mai kiểu Âu",
+    "cuisine_code": "EU",
+    "prep_minutes": 6,
+    "cook_minutes": 12,
+    "total_minutes": 18,
+    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "description": "Mì Ý áp chảo sốt bơ lạt tỏi thơm quyện nấm tươi và phô mai Cheddar béo ngậy trong 18 phút.",
+    "country_code": "IT",
+    "base_servings": 2,
+    "servings": 2,
+    "ingredients": [
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111302",
+        "name_vi": "Mì Ý",
+        "category": "other",
+        "is_required": true,
+        "grams": 200.0,
+        "display_quantity": "200 g mì Ý",
+        "scaled_display_quantity": "200 g mì Ý",
+        "scaling_hint_vi": null,
+        "sort_order": 1
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111210",
+        "name_vi": "Nấm",
+        "category": "vegetable",
+        "is_required": true,
+        "grams": 150.0,
+        "display_quantity": "150 g nấm thái lát",
+        "scaled_display_quantity": "150 g nấm thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 2
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111303",
+        "name_vi": "Bơ lạt",
+        "category": "other",
+        "is_required": true,
+        "grams": 25.0,
+        "display_quantity": "25 g",
+        "scaled_display_quantity": "25 g",
+        "scaling_hint_vi": null,
+        "sort_order": 3
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111304",
+        "name_vi": "Phô mai Cheddar",
+        "category": "other",
+        "is_required": true,
+        "grams": 45.0,
+        "display_quantity": "45 g bào mịn",
+        "scaled_display_quantity": "45 g bào mịn",
+        "scaling_hint_vi": null,
+        "sort_order": 4
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111205",
+        "name_vi": "Tỏi",
+        "category": "spice",
+        "is_required": true,
+        "grams": 12.0,
+        "display_quantity": "3 tép thái lát",
+        "scaled_display_quantity": "3 tép thái lát",
+        "scaling_hint_vi": null,
+        "sort_order": 5
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111106",
+        "name_vi": "Muối",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 4.0,
+        "display_quantity": "3/4 muỗng cà phê",
+        "scaled_display_quantity": "3/4 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 6
+      },
+      {
+        "ingredient_id": "11111111-1111-4111-8111-111111111110",
+        "name_vi": "Tiêu xay",
+        "category": "pantry",
+        "is_required": true,
+        "grams": 2.0,
+        "display_quantity": "1/2 muỗng cà phê",
+        "scaled_display_quantity": "1/2 muỗng cà phê",
+        "scaling_hint_vi": null,
+        "sort_order": 7
+      }
+    ],
+    "steps": [
+      {
+        "step_no": 1,
+        "instruction": "Luộc mì Ý trong nước sôi có muối khoảng 8 phút cho vừa chín tới, giữ lại 4 muỗng nước luộc mì.",
+        "estimated_minutes": 6
+      },
+      {
+        "step_no": 2,
+        "instruction": "Đun chảy bơ lạt xào thơm tỏi và nấm, cho mì cùng nước luộc mì và phô mai vào đảo sánh mượt.",
+        "estimated_minutes": 12
+      }
+    ],
+    "nutrition_evidence": [
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "code": "ANTIOXIDANT_LYCOPENE",
+          "name_vi": "Giàu chất chống oxy hóa",
+          "description": "Chứa hợp chất thực vật như lycopene và beta-carotene.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+          "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+        ],
+        "note": "Tỏi chứa allicin và hợp chất lưu huỳnh có lợi cho miễn dịch."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "code": "COMPLEX_CARB_ENERGY",
+          "name_vi": "Nguồn tinh bột cung cấp năng lượng",
+          "description": "Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169736/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+        ],
+        "note": "Mì Ý cung cấp năng lượng tinh bột cho bữa chính."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "code": "HIGH_FIBER_VITAMIN",
+          "name_vi": "Giàu chất xơ và vitamin",
+          "description": "Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+          "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+        ],
+        "note": "Nấm giàu chất xơ, vitamin nhóm B và khoáng chất selen."
+      },
+      {
+        "tag": {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "code": "HIGH_PROTEIN_ANIMAL",
+          "name_vi": "Giàu đạm động vật",
+          "description": "Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+          "is_active": true
+        },
+        "source_urls": [
+          "https://fdc.nal.usda.gov/food-details/173414/nutrients"
+        ],
+        "note": "Phô mai Cheddar giàu đạm sữa và canxi."
+      }
+    ],
+    "usda_nutrition": {
+      "kcal": 1158.5,
+      "protein_g": 43.1,
+      "fat_g": 38.85,
+      "carb_g": 160.07,
+      "source_urls": [
+        "https://fdc.nal.usda.gov/food-details/169736/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+        "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+        "https://fdc.nal.usda.gov/food-details/170931/nutrients"
+      ],
+      "scaling_factor": 1.0,
+      "scaling_warning_vi": null,
+      "usda_coverage_ratio": 1.0,
+      "excluded_optional_notes_vi": [],
+      "raw_portion_note_vi": "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+    },
+    "nutrition_disclaimer_vi": "Thông tin dinh dưỡng chỉ mang tính tham khảo ở mức nguyên liệu/công thức chuẩn, kết quả thực tế phụ thuộc khối lượng và cách chế biến. Hệ thống không thay thế tư vấn y tế, dinh dưỡng lâm sàng và không cam kết miễn trừ dị ứng tuyệt đối.",
+    "source_name": "FoodVision Editorial",
+    "source_url": "https://foodvision.local/recipes/mi-y-bo-toi-nam-pho-mai-eu",
     "content_license": "CC-BY-4.0"
   }
 };

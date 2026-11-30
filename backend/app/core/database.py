@@ -1073,10 +1073,15 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             where_clauses.append("(r.prep_minutes + r.cook_minutes) <= %s")
             params.append(max_total_minutes)
         if q and q.strip():
+            from app.services.vietnamese_search import normalize_telex_typos
+
             nq = norm_vi(q)
+            tq = normalize_telex_typos(q) or nq
             where_clauses.append(
                 "("
                 "public.norm_vi(r.name_vi) LIKE '%%' || %s || '%%' "
+                "OR public.norm_vi(r.name_vi) LIKE '%%' || %s || '%%' "
+                "OR public.norm_vi(r.name_vi) %% %s "
                 "OR public.norm_vi(r.name_vi) %% %s "
                 "OR EXISTS ("
                 "  SELECT 1 FROM public.recipe_ingredients ri "
@@ -1084,12 +1089,14 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
                 "  LEFT JOIN public.ingredient_aliases a ON a.ingredient_id = i.id "
                 "  WHERE ri.recipe_id = r.id AND ("
                 "    public.norm_vi(i.name_vi) LIKE '%%' || %s || '%%' "
+                "    OR public.norm_vi(i.name_vi) LIKE '%%' || %s || '%%' "
+                "    OR a.normalized_alias LIKE '%%' || %s || '%%' "
                 "    OR a.normalized_alias LIKE '%%' || %s || '%%'"
                 "  )"
                 ")"
                 ")"
             )
-            params.extend([nq, nq, nq, nq])
+            params.extend([nq, tq, nq, tq, nq, tq, nq, tq])
 
         where_sql = " AND ".join(where_clauses)
         with self._connect() as conn, conn.cursor() as cur:
