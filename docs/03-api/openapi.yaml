@@ -1537,6 +1537,153 @@ paths:
       security:
       - bearerAuth: []
       operationId: deleteScanSession
+  /ai/vlm-suggest:
+    post:
+      tags:
+      - AI
+      summary: Đề xuất nguyên liệu đóng KB qua CLIP/VLM Fallback (Admin / Non-Prod)
+      description: Endpoint chuẩn đoán và kiểm thử nhánh dự phòng CLIP/VLM trên tập đóng Knowledge Base (không cho phép trả nhãn ngoài KB, luôn yêu cầu HITL).
+      security:
+      - bearerAuth: []
+      operationId: suggestIngredientsWithVlm
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Kết quả đề xuất ứng viên đóng KB
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Chưa xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền Admin hoặc bị tắt trên production
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: Hết thời gian suy luận
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /personalization/feedback:
+    post:
+      tags:
+      - Personalization
+      summary: Ghi nhận phản hồi cá nhân hóa 18 chiều cho người dùng hiện tại (TP 08)
+      security:
+      - bearerAuth: []
+      operationId: submitPersonalizationFeedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Đã cập nhật trạng thái mô hình LR cá nhân
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Chưa xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /personalization/state:
+    get:
+      tags:
+      - Personalization
+      summary: Xem trạng thái mô hình Hồi quy Logistic 18 chiều của người dùng hiện tại (TP 08)
+      security:
+      - bearerAuth: []
+      operationId: getPersonalizationState
+      responses:
+        '200':
+          description: Trạng thái cá nhân hóa hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Chưa xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+      - Personalization
+      summary: Đặt lại hoặc tắt mô hình cá nhân hóa của người dùng hiện tại (TP 08)
+      security:
+      - bearerAuth: []
+      operationId: resetPersonalizationState
+      responses:
+        '200':
+          description: Đã đặt lại trạng thái cá nhân hóa
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Chưa xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /personalization/demo-seed:
+    post:
+      tags:
+      - Personalization
+      summary: Khởi tạo dữ liệu phản hồi mẫu để minh họa cá nhân hóa LR trên môi trường dev
+      security:
+      - bearerAuth: []
+      operationId: seedDemoPersonalization
+      responses:
+        '200':
+          description: Đã tạo dữ liệu mẫu thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Chưa xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Bị vô hiệu hóa trên production
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -1960,6 +2107,11 @@ components:
           items: *id002
           uniqueItems: true
           default: []
+        missing_ingredient_ids:
+          type: array
+          items: *id002
+          uniqueItems: true
+          default: []
         desired_hours:
           type: number
           exclusiveMinimum: 0
@@ -1969,6 +2121,27 @@ components:
           items: *id002
           uniqueItems: true
           default: []
+        excluded_allergen_ids:
+          type: array
+          items:
+            type: string
+            enum:
+            - egg
+            - soy
+            - fish
+            - shellfish
+            - milk
+            - gluten
+            - peanut
+          uniqueItems: true
+          default: []
+        available_equipment:
+          anyOf:
+          - type: array
+            items: *id001
+            uniqueItems: true
+          - type: 'null'
+          default: null
         kitchen_spice_ids:
           anyOf:
           - type: array
@@ -2002,6 +2175,9 @@ components:
             - US
         include_missing: *id003
         diversify:
+          type: boolean
+          default: false
+        allow_substitutions:
           type: boolean
           default: false
         limit:
@@ -2066,6 +2242,45 @@ components:
       - G
       - T
       - P
+    PersonalizationBreakdown:
+      type: object
+      properties:
+        lambda_pers:
+          type: number
+          minimum: 0
+          maximum: 1
+        lr_probability:
+          type: number
+          minimum: 0
+          maximum: 1
+        lr_delta:
+          type: number
+          minimum: -100
+          maximum: 100
+      additionalProperties: false
+      required:
+      - lambda_pers
+      - lr_probability
+      - lr_delta
+    BlockedSummary:
+      type: object
+      properties:
+        total_blocked:
+          type: integer
+          minimum: 0
+        allergen:
+          type: integer
+          minimum: 0
+        equipment:
+          type: integer
+          minimum: 0
+        time:
+          type: integer
+          minimum: 0
+        cuisine:
+          type: integer
+          minimum: 0
+      additionalProperties: false
     RecommendationItem:
       type: object
       properties:
@@ -2086,6 +2301,12 @@ components:
           type: number
           minimum: 0
           maximum: 100
+        base_score:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
         matched_ingredient_ids:
           type: array
           items: *id002
@@ -2099,6 +2320,14 @@ components:
           $ref: '#/components/schemas/ScoreBreakdown'
         score_contributions:
           $ref: '#/components/schemas/ScoreContributions'
+        personalization_breakdown:
+          anyOf:
+          - $ref: '#/components/schemas/PersonalizationBreakdown'
+          - type: 'null'
+        substitution_notes:
+          type: array
+          items: *id001
+          default: []
         explanation_vi: *id001
       additionalProperties: false
       required:
@@ -2125,6 +2354,10 @@ components:
           type: integer
           minimum: 1
           maximum: 50
+        blocked_summary:
+          anyOf:
+          - $ref: '#/components/schemas/BlockedSummary'
+          - type: 'null'
       additionalProperties: false
       required:
       - items

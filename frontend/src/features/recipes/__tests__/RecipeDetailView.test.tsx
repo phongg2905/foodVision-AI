@@ -1,6 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as recipesApi from '../../../shared/api/recipesApi';
+import { MOCK_RECIPE_DETAILS } from '../../../shared/api/mockData';
 import { RecipeDetailView } from '../RecipeDetailView';
 
 const EXPECTED_DISCLAIMER =
@@ -74,8 +76,17 @@ describe('RecipeDetailView (FR-02, FR-08, BR-03, BR-05, TC-03, TC-15, DEF-09, F5
       ).toBeInTheDocument();
     });
 
-    const sourceLink = screen.getByRole('link', { name: /Tham khảo #1/i });
-    expect(sourceLink).toHaveAttribute('href', 'https://fdc.nal.usda.gov/');
+    // CONFLICT-RESOLVED: After expanding Tier-1 nutrition tags to 53/53 KB ingredients,
+    // recipe 2201 renders multiple verified tags with specific USDA FDC URLs; scope to the target tag card.
+    const highProteinCard = screen.getByTestId(
+      'nutrition-tag-HIGH_PROTEIN_PLANT'
+    );
+    const sourceLink = within(highProteinCard).getByRole('link', {
+      name: /Tham khảo #1/i,
+    });
+    expect(sourceLink.getAttribute('href')).toMatch(
+      /^https:\/\/fdc\.nal\.usda\.gov\//
+    );
     expect(sourceLink).toHaveAttribute('target', '_blank');
 
     const nutritionSection = screen.getByTestId('nutrition-evidence-section');
@@ -84,7 +95,14 @@ describe('RecipeDetailView (FR-02, FR-08, BR-03, BR-05, TC-03, TC-15, DEF-09, F5
       EXPECTED_DISCLAIMER
     );
 
-    // Chuyển sang món chưa có nhãn dinh dưỡng định tính (Bắp ngọt áp chảo bơ tỏi kiểu Mỹ - 2219)
+    // CONFLICT-RESOLVED: Since 100% of active KB recipes now carry verified Tier-1 tags,
+    // verify the empty-tag fallback UI explicitly via a mocked empty-tag response.
+    const base2219 = MOCK_RECIPE_DETAILS['22222222-2222-4222-8222-222222222219'];
+    vi.spyOn(recipesApi, 'getRecipeById').mockResolvedValueOnce({
+      ...base2219,
+      nutrition_evidence: [],
+    });
+
     rerender(
       <RecipeDetailView
         recipeId="22222222-2222-4222-8222-222222222219"
@@ -141,7 +159,15 @@ describe('RecipeDetailView (FR-02, FR-08, BR-03, BR-05, TC-03, TC-15, DEF-09, F5
       'không tăng/giảm tuyến tính hoàn toàn'
     );
 
-    // Chuyển sang công thức chưa có dữ liệu USDA (Mì Ý sốt cà chua thịt băm - 2205) -> ẩn hoàn toàn khối USDA (ADR-004)
+    // CONFLICT-RESOLVED: All 53/53 KB ingredients now have USDA Tier-2 nutrition profiles
+    // (including 2205); verify ADR-004 null-hiding UI guard explicitly via mocked usda_nutrition: null.
+    const base2205 = MOCK_RECIPE_DETAILS['22222222-2222-4222-8222-222222222205'];
+    expect(base2205.usda_nutrition).not.toBeNull();
+    vi.spyOn(recipesApi, 'getRecipeById').mockResolvedValueOnce({
+      ...base2205,
+      usda_nutrition: null,
+    });
+
     rerender(
       <RecipeDetailView
         recipeId="22222222-2222-4222-8222-222222222205"

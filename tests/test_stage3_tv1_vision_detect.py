@@ -283,7 +283,8 @@ def test_card20_item4_exif_rotation_gps_strip_and_endpoint_contracts(
         assert observed_shapes[-1] == (120, 80, 3)
         body = res_guest.json()
         assert body["scan_id"] is None
-        assert body["model_version"] == "yolo11n-foodvision-v1.0"
+        # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11s-foodvision-v1.1`).
+        assert body["model_version"] == "yolo11s-foodvision-v1.1"
         assert len(body["detections"]) == 3
         assert len(body["suggested_ingredients"]) == 2
         assert [s["ingredient_id"] for s in body["clear_ingredients"]] == [ING_CA_CHUA]

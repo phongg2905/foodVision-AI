@@ -215,14 +215,35 @@ def build_default_nutrition_tags() -> list[NutritionTagRecord]:
             id="33333333-3333-4333-8333-333333333301",
             code="HIGH_PROTEIN_PLANT",
             name_vi="Giàu đạm thực vật",
-            description="Cung cấp protein thực vật lành mạnh từ đậu nành.",
+            description="Cung cấp protein thực vật lành mạnh từ họ đậu.",
             is_active=True,
         ),
         NutritionTagRecord(
             id="33333333-3333-4333-8333-333333333302",
-            code="LYCOPENE_ANTIOXIDANT",
+            code="HIGH_PROTEIN_ANIMAL",
+            name_vi="Giàu đạm động vật",
+            description="Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333303",
+            code="HIGH_FIBER_VITAMIN",
+            name_vi="Giàu chất xơ và vitamin",
+            description="Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333304",
+            code="ANTIOXIDANT_LYCOPENE",
             name_vi="Giàu chất chống oxy hóa",
-            description="Cung cấp lycopene và vitamin tự nhiên từ rau quả tươi.",
+            description="Chứa hợp chất thực vật như lycopene và beta-carotene.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333305",
+            code="COMPLEX_CARB_ENERGY",
+            name_vi="Nguồn tinh bột cung cấp năng lượng",
+            description="Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
             is_active=True,
         ),
         NutritionTagRecord(
@@ -253,18 +274,20 @@ class InMemoryAdminMixin:
     _audit_logs: list[AuditLogRecord]
 
     def _init_admin_state(self) -> None:
+        from app.core.seed_kb_extended import ALL_NUTRITION_TAG_LINKS
+
         self._profiles = {DEFAULT_ADMIN_ID: "admin"}
         self._nutrition_tags = {t.id: t for t in build_default_nutrition_tags()}
-        self._ingredient_nutrition_tags = {
-            "11111111-1111-4111-8111-111111111103": [
+        self._ingredient_nutrition_tags = {}
+        for ing_id, tag_id, src_url, note in ALL_NUTRITION_TAG_LINKS:
+            self._ingredient_nutrition_tags.setdefault(ing_id, []).append(
                 IngredientTagLinkRecord(
-                    ingredient_id="11111111-1111-4111-8111-111111111103",
-                    nutrition_tag_id="33333333-3333-4333-8333-333333333301",
-                    source_url="https://fdc.nal.usda.gov/",
-                    note="Đậu hũ cung cấp đạm thực vật.",
+                    ingredient_id=ing_id,
+                    nutrition_tag_id=tag_id,
+                    source_url=src_url,
+                    note=note,
                 )
-            ]
-        }
+            )
         self._ai_models = {}
         self._ai_labels = {}
         self._audit_logs = []

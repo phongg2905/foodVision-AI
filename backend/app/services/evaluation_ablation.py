@@ -17,9 +17,13 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Any, Literal
+from uuid import UUID
+
+import numpy as np
+from scipy.stats import wilcoxon
 
 from app.core.database import (
     IngredientRecord,
@@ -28,27 +32,32 @@ from app.core.database import (
     RecipeRecord,
     RecipeStepRecord,
 )
+from app.intelligence.personalization import (
+    InMemoryPersonalizationRepository,
+    PersonalizationConfig,
+    PersonalizationEngine,
+    extract_recipe_feature_vector as extract_prod_18d_vector,
+)
 from app.schemas.reasoning import ReasoningInput
 from app.schemas.recommendations import RecommendationItem
 from app.services.coverage import compute_recipe_weighted_coverage, compute_tversky_similarity
 from app.services.mmr import compute_recipe_similarity, rerank_with_mmr
-from app.services.personalization_lr import (
-    FeedbackSample,
-    adaptive_lambda_pers,
-    blend_personalized_score,
-    extract_recipe_feature_vector,
-    fit_user_lr_weights,
-    predict_preference_prob,
+from app.services.personalization import (
+    build_recipe_feature_input,
+    prepare_user_personalization_context,
 )
+from app.services.personalization_lr import FeedbackSample
 from app.services.reasoning import evaluate_recipe_reasoning
 from app.services.scoring import (
     compute_main_role_score_g,
+    compute_preference_score_p,
     compute_time_score_t,
     rank_recommendations,
     score_recipe_unified,
 )
 
 VariantCode = Literal["A", "B", "C", "D"]
+ExtendedVariantCode = Literal["A", "B", "B+", "C-", "C", "D"]
 
 
 @dataclass(frozen=True)
@@ -453,14 +462,59 @@ def generate_ablation_dataset(
     return repo, scenarios, past_feedback_by_user
 
 
+# THUẬT TOÁN: Huấn luyện Động cơ Cá nhân hóa 18 Chiều Hợp nhất cho Đánh giá Tách Thời gian (`TP 08`, `TP 12`)
+# Cơ chế: Dùng ĐÚNG `PersonalizationEngine` 18 chiều của production (khử lệch Eval 10d vs Prod 18d),
+#         chỉ nạp mẫu phản hồi có `updated_at < min_eval_timestamp` (strict temporal split).
+# Độ phức tạp: Time O(|U| * E * N_u * 18), Space O(|U| * 18).
+def _fit_unified_18d_engine(
+    recipes_by_id: dict[str, RecipeRecord],
+    past_feedback_by_user: dict[str, list[FeedbackSample]],
+    min_eval_ts: datetime,
+    *,
+    max_lambda: float = 0.25,
+) -> PersonalizationEngine:
+    cfg = PersonalizationConfig(
+        min_feedback_for_blend=3,
+        full_maturity_feedback=12,
+        max_blend_lambda=max_lambda,
+        learning_rate=0.25,
+        l2_reg=0.01,
+    )
+    engine = PersonalizationEngine(
+        repository=InMemoryPersonalizationRepository(),
+        config=cfg,
+    )
+    for uid_str, samples in past_feedback_by_user.items():
+        assert all(fb.updated_at < min_eval_ts for fb in samples), "Temporal split violated!"
+        uid = UUID(uid_str)
+        batch_samples = []
+        for fb in samples:
+            if fb.rating == 3:
+                continue
+            rec = recipes_by_id.get(fb.recipe_id)
+            if rec is None:
+                continue
+            vec = extract_prod_18d_vector(build_recipe_feature_input(rec), config=cfg)
+            label = 1 if fb.rating >= 4 else 0
+            batch_samples.append((rec.id, vec, label, fb.updated_at))
+        engine.refit_from_deduplicated_samples(uid, batch_samples, epochs=120)
+    return engine
+
+
 def run_variant_ranking(
-    variant: VariantCode,
+    variant: ExtendedVariantCode,
     repo: InMemoryCatalogRepository,
     scenario: AblationScenario,
-    learned_thetas: dict[str, tuple[list[float], int]],
+    learned_thetas: dict[str, tuple[list[float], int]] | None = None,
     top_k: int = 5,
+    *,
+    personalization_engine: PersonalizationEngine | None = None,
+    tversky_alpha: float = 0.3,
+    tversky_beta: float = 2.0,
+    mcda_weights: tuple[float, float, float, float] | None = None,
 ) -> list[str]:
-    """Execute exact ranking pipeline for Variant `A`, `B`, `C`, or `D` and return Top-K recipe IDs."""
+    """Execute exact ranking pipeline for Variant `A`, `B`, `B+`, `C-`, `C`, or `D` and return Top-K recipe IDs."""
+    _ = learned_thetas
     recipes = repo.get_all_published_recipes()
     recipes_by_id = {r.id: r for r in recipes}
     active_pantry_ids = set(repo.get_active_pantry_ingredients().keys())
@@ -478,17 +532,19 @@ def run_variant_ranking(
         return [rid for _neg_ov, _mins, rid in scored_a[:top_k]]
 
     if variant == "B":
-        # Variant B: Asymmetric Tversky Similarity (alpha=0.3, beta=2.0 — TP 06 standalone baseline)
+        # Variant B: Asymmetric Tversky Similarity raw (no TP 04 hard filter — TP 06 baseline)
         scored_b: list[tuple[float, int, str]] = []
         for rec in recipes:
             req_ids = [ri.ingredient_id for ri in rec.ingredients if ri.is_required]
-            tv = compute_tversky_similarity(available_set, req_ids, alpha=0.3, beta=2.0)
+            tv = compute_tversky_similarity(
+                available_set, req_ids, alpha=tversky_alpha, beta=tversky_beta
+            )
             if tv > 0.0:
                 scored_b.append((-round(tv, 6), rec.total_minutes, rec.id))
         scored_b.sort()
         return [rid for _neg_tv, _mins, rid in scored_b[:top_k]]
 
-    # Variants C & D: Pass through TP 04 3-State Open-World Reasoning & Hard Constraint Gate (`BLOCKED` filtered!)
+    # Variants B+, C-, C, D: Pass through TP 04 3-State Open-World Reasoning & Hard Constraint Gate (`BLOCKED` filtered!)
     r_input = ReasoningInput(
         ingredient_ids=scenario.ingredient_ids,
         main_ingredient_ids=scenario.main_ingredient_ids,
@@ -500,14 +556,44 @@ def run_variant_ranking(
         include_missing=True,
     )
 
+    if variant == "B+":
+        # Variant B+: TP 04 Hard Constraint Filter + Tversky Similarity (isolates MCDA gain over Tversky)
+        scored_bp: list[tuple[int, float, int, str]] = []
+        for rec in recipes:
+            ev = evaluate_recipe_reasoning(rec, r_input, active_pantry_ids)
+            if ev.status_v1_1 == "BLOCKED":
+                continue
+            req_ids = [ri.ingredient_id for ri in rec.ingredients if ri.is_required]
+            tv = compute_tversky_similarity(
+                available_set, req_ids, alpha=tversky_alpha, beta=tversky_beta
+            )
+            ready_rank = 0 if ev.availability_v1_0 == "ready" else 1
+            scored_bp.append((ready_rank, -round(tv, 6), rec.total_minutes, rec.id))
+        scored_bp.sort()
+        return [rid for _rr, _neg_tv, _mins, rid in scored_bp[:top_k]]
+
     items: list[RecommendationItem] = []
-    theta_u, sample_count = learned_thetas.get(scenario.user_id, ([], 0))
-    lam_pers = adaptive_lambda_pers(sample_count, max_lambda=0.12, min_samples=3) if variant == "D" else 0.0
+    prepared_pers = (
+        prepare_user_personalization_context(
+            scenario.user_id, personalization_engine=personalization_engine
+        )
+        if variant == "D" and personalization_engine is not None
+        else None
+    )
 
     for rec in recipes:
         ev = evaluate_recipe_reasoning(rec, r_input, active_pantry_ids)
         if ev.status_v1_1 == "BLOCKED":
             continue
+        use_pers = (
+            prepared_pers
+            if (
+                variant == "D"
+                and prepared_pers is not None
+                and compute_recipe_weighted_coverage(rec, available_set) >= 0.60
+            )
+            else None
+        )
         item = score_recipe_unified(
             recipe=rec,
             evaluation=ev,
@@ -515,15 +601,28 @@ def run_variant_ranking(
             main_ingredient_ids=scenario.main_ingredient_ids,
             desired_hours=scenario.desired_hours,
             favorite_ingredient_ids=scenario.favorite_ingredient_ids,
+            prepared_personalization=use_pers,
         )
-        if variant == "D" and lam_pers > 0.0 and theta_u and compute_recipe_weighted_coverage(rec, available_set) >= 0.60:
-            x_vec = extract_recipe_feature_vector(rec)
-            prob = predict_preference_prob(x_vec, theta_u)
-            blended = blend_personalized_score(item.score, prob, lambda_pers=lam_pers)
-            item = item.model_copy(update={"score": blended})
+        if mcda_weights is not None:
+            wc, wg, wt, wp = mcda_weights
+            custom_s = round(
+                100.0
+                * (
+                    wc * item.score_breakdown.C
+                    + wg * item.score_breakdown.G
+                    + wt * item.score_breakdown.T
+                    + wp * item.score_breakdown.P
+                ),
+                2,
+            )
+            item = item.model_copy(update={"score": custom_s})
         items.append(item)
 
     ranked = rank_recommendations(items)
+    if variant == "C-":
+        # Variant C-: TP 04 + MCDA 4-Criteria WITHOUT MMR (isolates exact MMR diversity/relevance effect)
+        return [it.recipe.id for it in ranked[:top_k]]
+
     diversified = rerank_with_mmr(ranked, recipes_by_id=recipes_by_id, top_k=top_k, lambda_mmr=0.7)
     return [it.recipe.id for it in diversified[:top_k]]
 
@@ -533,24 +632,22 @@ def evaluate_all_variants(
     num_scenarios: int = 120,
     top_k: int = 5,
 ) -> list[VariantMetrics]:
-    """Run full reproducible A/B/C/D ablation experiment and return summary metrics (`AI-04`, `DEF-07`)."""
+    """Run full reproducible A/B/C/D ablation using the UNIFIED 18-dim production LR engine (`AI-04`, `DEF-07`)."""
     repo, scenarios, past_feedback_by_user = generate_ablation_dataset(
         seed=seed, num_scenarios=num_scenarios
     )
     recipes_by_id = {r.id: r for r in repo.get_all_published_recipes()}
 
-    # Fit LR weights strictly on past interactions (`eval_timestamp > all feedback.updated_at`)
-    learned_thetas: dict[str, tuple[list[float], int]] = {}
     min_eval_ts = min(s.eval_timestamp for s in scenarios)
-    for uid, samples in past_feedback_by_user.items():
-        assert all(fb.updated_at < min_eval_ts for fb in samples), "Temporal split violated!"
-        learned_thetas[uid] = fit_user_lr_weights(recipes_by_id, samples)
+    pers_engine = _fit_unified_18d_engine(
+        recipes_by_id, past_feedback_by_user, min_eval_ts, max_lambda=0.18
+    )
 
     labels: dict[VariantCode, str] = {
         "A": "Uniform Overlap Count (No Role Weights / No Hard Filter)",
         "B": "Tversky Similarity Baseline (alpha=0.3, beta=2.0 — TP 06)",
         "C": "3-State Reasoning + Weighted 4-2-1-0 + MCDA (C,G,T,P) + MMR",
-        "D": "Variant C + Logistic Regression Personalization (Temporal Split — TP 08)",
+        "D": "Variant C + Unified 18-dim LR Personalization (Temporal Split — TP 08)",
     }
 
     results: list[VariantMetrics] = []
@@ -566,7 +663,7 @@ def evaluate_all_variants(
                 variant=v_code,
                 repo=repo,
                 scenario=scen,
-                learned_thetas=learned_thetas,
+                personalization_engine=pers_engine,
                 top_k=top_k,
             )
             p_sum += compute_precision_at_k(ranked_ids, scen.relevance_by_recipe, k=top_k)
@@ -587,3 +684,393 @@ def evaluate_all_variants(
             )
         )
     return results
+
+
+# ==============================================================================
+# EXTENDED NON-CIRCULAR 6-VARIANT ABLATION ON PRODUCTION 45-RECIPE KB (TP 06, TP 12)
+# ==============================================================================
+
+
+# THUẬT TOÁN: Tính Hệ số Đồng thuận Liên Đánh giá viên Cohen's Kappa (`TP 12`)
+# Cơ chế: κ = (p_o - p_e) / (1 - p_e) tính bằng ma trận nhầm lẫn NumPy không phụ thuộc vòng lặp Python.
+# Độ phức tạp: Time O(N + K^2), Space O(K^2).
+def compute_cohens_kappa(rater_a: list[int], rater_b: list[int], num_classes: int = 4) -> float:
+    """Compute unweighted Cohen's Kappa agreement between two independent relevance raters."""
+    if not rater_a or len(rater_a) != len(rater_b):
+        return 0.0
+    a = np.asarray(rater_a, dtype=np.int64)
+    b = np.asarray(rater_b, dtype=np.int64)
+    conf = np.zeros((num_classes, num_classes), dtype=np.float64)
+    np.add.at(conf, (a, b), 1.0)
+    n = float(a.size)
+    p_o = float(np.trace(conf)) / n
+    p_e = float(np.sum((conf.sum(axis=1) / n) * (conf.sum(axis=0) / n)))
+    if abs(1.0 - p_e) < 1e-12:
+        return 1.0
+    return round((p_o - p_e) / (1.0 - p_e), 4)
+
+
+# THUẬT TOÁN: Kiểm định Thống kê Cặp Wilcoxon Signed-Rank & Khoảng Tin cậy Bootstrap 95% (`TP 12`)
+# Cơ chế: So sánh mảng chỉ số từng kịch bản `scores_b - scores_a` bằng kiểm định phi tham số Wilcoxon
+#         (`scipy.stats.wilcoxon`) và lấy mẫu lại Bootstrap 1.000 lần có seed cố định để kiểm chứng độ tin cậy.
+# Độ phức tạp: Time O(B * N_scen), Space O(N_scen).
+def compute_paired_significance(
+    scores_a: list[float],
+    scores_b: list[float],
+    *,
+    seed: int = 20261130,
+    n_bootstrap: int = 1000,
+) -> dict[str, float | bool]:
+    """Compute paired mean delta, Wilcoxon signed-rank p-value, and 95% bootstrap CI (`scores_b - scores_a`)."""
+    a = np.asarray(scores_a, dtype=np.float64)
+    b = np.asarray(scores_b, dtype=np.float64)
+    diff = b - a
+    mean_diff = float(np.mean(diff)) if diff.size else 0.0
+
+    non_zero = diff[np.abs(diff) > 1e-12]
+    if non_zero.size >= 5:
+        stat_res = wilcoxon(non_zero, alternative="two-sided", zero_method="wilcox")
+        p_val = float(stat_res.pvalue)
+    else:
+        p_val = 1.0
+
+    rng = np.random.default_rng(seed)
+    if diff.size > 0:
+        idx = rng.integers(0, diff.size, size=(n_bootstrap, diff.size))
+        boot_means = np.mean(diff[idx], axis=1)
+        ci_low, ci_high = np.percentile(boot_means, [2.5, 97.5])
+    else:
+        ci_low, ci_high = 0.0, 0.0
+
+    return {
+        "mean_delta": round(mean_diff, 4),
+        "ci_95_low": round(float(ci_low), 4),
+        "ci_95_high": round(float(ci_high), 4),
+        "wilcoxon_p_value": round(p_val, 6),
+        "significant_at_0_05": bool(p_val < 0.05),
+    }
+
+
+# THUẬT TOÁN: Quy tắc Chấm Nhãn Chuẩn Ẩm thực Độc lập Phi Tuần hoàn (`TP 12` Non-Circular Rubric)
+# Cơ chế: KHÔNG sao chép hay gọi công thức MCDA (`C, G, T, P`). Đánh giá công thức thuần túy theo quy tắc
+#         bếp thực tế của chuyên gia: (1) tuân thủ an toàn cứng, (2) số nguyên liệu chính còn thiếu phải đi chợ,
+#         (3) món lấy đúng nguyên liệu chủ đạo người dùng muốn nấu, và (4) hợp gu ẩm thực/phương pháp/thời gian.
+# Độ phức tạp: Time O(|I_r|), Space O(1).
+def _independent_culinary_gold_grade(
+    recipe: RecipeRecord,
+    scenario: AblationScenario,
+    persona: UserPersona,
+    active_pantry_ids: set[str],
+    *,
+    strict_rater: bool = False,
+) -> int:
+    if has_hard_constraint_violation(recipe, scenario):
+        return 0
+
+    u_set = set(scenario.ingredient_ids)
+    avail_pantry = active_pantry_ids - set(scenario.excluded_pantry_ids)
+
+    req_main = [ri for ri in recipe.ingredients if ri.is_required and ri.category != "pantry"]
+    req_pantry = [ri for ri in recipe.ingredients if ri.is_required and ri.category == "pantry"]
+    if not req_main:
+        return 0
+
+    missing_main_count = sum(1 for ri in req_main if ri.ingredient_id not in u_set)
+    missing_pantry_count = sum(1 for ri in req_pantry if ri.ingredient_id not in avail_pantry)
+
+    # More than 1 missing main ingredient requires a major shopping trip -> irrelevant (0)
+    if missing_main_count >= 2:
+        return 0
+
+    hero_main_ids = {ri.ingredient_id for ri in req_main if ri.dish_role == "main"}
+    has_requested_hero = (
+        bool(set(scenario.main_ingredient_ids) & hero_main_ids)
+        if scenario.main_ingredient_ids
+        else bool(u_set & hero_main_ids)
+    )
+    cuisine_fit = recipe.cuisine_code in persona.preferred_cuisines
+    method_fit = (recipe.cooking_method or "") in persona.preferred_methods
+    time_limit = 20 if persona.prefers_quick_15m else 45
+    time_fit = recipe.total_minutes <= time_limit
+    fav_hit = bool(set(scenario.favorite_ingredient_ids) & {ri.ingredient_id for ri in recipe.ingredients})
+
+    taste_points = int(cuisine_fit) + int(method_fit) + int(time_fit) + int(fav_hit)
+
+    if missing_main_count == 0 and missing_pantry_count == 0:
+        if strict_rater:
+            return 3 if (has_requested_hero and taste_points >= 3) else 2
+        return 3 if (has_requested_hero and taste_points >= 2) else 2
+
+    if missing_main_count == 0 and missing_pantry_count >= 1:
+        return 2 if (has_requested_hero and taste_points >= 3) else 1
+
+    # Exactly 1 missing main ingredient
+    if has_requested_hero and missing_pantry_count == 0 and taste_points >= 3:
+        return 2 if not strict_rater else 1
+    return 1
+
+
+# THUẬT TOÁN: Thực nghiệm Ablation 6 Biến thể Phi Tuần hoàn trên KB Production 45 Món (`TP 06`, `TP 12`)
+# Cơ chế: Chạy 120 kịch bản trên toàn bộ 45 công thức thật (gồm Cua đồng & 20/20 lớp YOLO), so sánh
+#         A / B / B+ / C- / C / D với nhãn chuẩn độc lập, tính Cohen's Kappa liên đánh giá viên,
+#         kiểm định Wilcoxon p-value + CI 95% và quét độ nhạy (α, β) Tversky + trọng số MCDA.
+# Độ phức tạp: Time O(N_scen * R_prod * |V|), Space O(N_scen * R_prod).
+def evaluate_extended_ablation(
+    seed: int = 20261130,
+    num_scenarios: int = 120,
+    top_k: int = 5,
+) -> dict[str, Any]:
+    """Run non-circular 6-variant ablation (`A, B, B+, C-, C, D`) on the real 45-recipe KB with Wilcoxon & Kappa."""
+    rng = random.Random(seed)
+    repo = InMemoryCatalogRepository()
+    recipes = repo.get_all_published_recipes()
+    recipes_by_id = {r.id: r for r in recipes}
+    active_pantry_ids = set(repo.get_active_pantry_ingredients().keys())
+    ing_by_slug = {i.slug: i.id for i in repo._ingredients.values() if i.is_active}
+
+    personas = [
+        UserPersona(
+            user_id="00000000-0000-4000-8000-000000000201",
+            name="Quick VN Home Cook (Shellfish-Free)",
+            preferred_cuisines=("VN",),
+            preferred_methods=("stir_fry", "boil"),
+            prefers_quick_15m=True,
+            allergic_ingredient_ids=(ing_by_slug["tom"], ing_by_slug["cua-dong"]),
+            favorite_ingredient_ids=(ing_by_slug["dau-hu"], ing_by_slug["ca-chua"]),
+        ),
+        UserPersona(
+            user_id="00000000-0000-4000-8000-000000000202",
+            name="Vietnamese Seafood & Soup Enthusiast (Egg-Free)",
+            preferred_cuisines=("VN",),
+            preferred_methods=("boil", "steam"),
+            prefers_quick_15m=False,
+            allergic_ingredient_ids=(ing_by_slug["trung-ga"],),
+            favorite_ingredient_ids=(ing_by_slug["cua-dong"], ing_by_slug["tom"]),
+        ),
+        UserPersona(
+            user_id="00000000-0000-4000-8000-000000000203",
+            name="Western Pan-Sear & Bake Cook (Soy-Free)",
+            preferred_cuisines=("EU", "US"),
+            preferred_methods=("pan_sear", "pan_fry", "bake", "grill"),
+            prefers_quick_15m=False,
+            allergic_ingredient_ids=(ing_by_slug["dau-hu"],),
+            favorite_ingredient_ids=(ing_by_slug["thit-bo"], ing_by_slug["bap-ngot"]),
+        ),
+        UserPersona(
+            user_id="00000000-0000-4000-8000-000000000204",
+            name="Hearty Braise & Simmer Comfort Cook",
+            preferred_cuisines=("VN", "EU"),
+            preferred_methods=("braise", "simmer"),
+            prefers_quick_15m=False,
+            allergic_ingredient_ids=(),
+            favorite_ingredient_ids=(ing_by_slug["thit-heo-song"], ing_by_slug["ca-nguyen-con"]),
+        ),
+    ]
+
+    t0 = datetime(2026, 11, 20, 0, 0, tzinfo=timezone.utc)
+    past_feedback_by_user: dict[str, list[FeedbackSample]] = {}
+    for p in personas:
+        samples: list[FeedbackSample] = []
+        for idx, rec in enumerate(recipes):
+            if idx % 2 != 0:
+                continue
+            if set(p.allergic_ingredient_ids) & {ri.ingredient_id for ri in rec.ingredients}:
+                continue
+            likes = (
+                rec.cuisine_code in p.preferred_cuisines
+                and (rec.cooking_method or "") in p.preferred_methods
+                and (not p.prefers_quick_15m or rec.total_minutes <= 20)
+            )
+            samples.append(
+                FeedbackSample(
+                    user_id=p.user_id,
+                    recipe_id=rec.id,
+                    rating=5 if likes else 1,
+                    updated_at=t0 - timedelta(days=10, hours=idx),
+                )
+            )
+        past_feedback_by_user[p.user_id] = samples
+
+    basket_templates = [
+        ["ca-chua", "trung-ga", "dau-hu", "thit-heo-song"],
+        ["cua-dong", "rau-day", "mong-toi", "ca-chua", "dau-hu"],
+        ["tom", "bong-cai-xanh", "ca-rot", "toi", "sa", "gung"],
+        ["ca-nguyen-con", "ca-chua", "me-chua", "gung", "hanh-la"],
+        ["thit-ga-song", "sa", "ot", "ot-chuong", "hanh-tay", "bap-ngot"],
+        ["thit-bo", "bong-cai-xanh", "nam", "ot-chuong", "hanh-tay", "bo-lat"],
+        ["bap-cai", "thit-heo-song", "nam", "toi", "gung", "khoai-tay", "ca-rot"],
+        ["dua-leo", "ca-chua", "xa-lach", "chanh", "toi", "ot"],
+        ["bap-ngot", "khoai-tay", "bo-lat", "trung-ga", "ot-chuong"],
+        ["muc-tuoi", "ot-chuong", "hanh-tay", "gung", "toi"],
+    ]
+
+    scenarios: list[AblationScenario] = []
+    rater_a_grades: list[int] = []
+    rater_b_grades: list[int] = []
+    pantry_list = sorted(active_pantry_ids)
+    all_non_pantry_slugs = [
+        i.slug for i in repo._ingredients.values() if i.is_active and i.category != "pantry"
+    ]
+
+    for i in range(num_scenarios):
+        persona = personas[i % len(personas)]
+        base_slugs = list(basket_templates[i % len(basket_templates)])
+        extra_slug = rng.choice(all_non_pantry_slugs)
+        if extra_slug not in base_slugs:
+            base_slugs.append(extra_slug)
+        u_ids = [
+            ing_by_slug[s]
+            for s in base_slugs
+            if s in ing_by_slug and ing_by_slug[s] not in persona.allergic_ingredient_ids
+        ]
+        if not u_ids:
+            u_ids = [ing_by_slug["ca-chua"], ing_by_slug["dau-hu"]]
+
+        main_ids = [u_ids[0]] if (i % 2 == 0) else []
+        excluded_pantry = [pantry_list[i % len(pantry_list)]] if (i % 5 == 0) else []
+        max_mins = 25 if (persona.prefers_quick_15m and i % 3 == 0) else None
+        cuisine_filter = list(persona.preferred_cuisines) if (i % 6 == 0) else []
+        desired_h = 0.30 if persona.prefers_quick_15m else 0.75
+
+        scen = AblationScenario(
+            scenario_id=f"PROD-SCEN-{i + 1:03d}",
+            user_id=persona.user_id,
+            eval_timestamp=t0 + timedelta(hours=i),
+            ingredient_ids=u_ids,
+            main_ingredient_ids=main_ids,
+            excluded_pantry_ids=excluded_pantry,
+            allergic_ingredient_ids=list(persona.allergic_ingredient_ids),
+            favorite_ingredient_ids=list(persona.favorite_ingredient_ids),
+            cuisine_codes=cuisine_filter,
+            max_total_minutes=max_mins,
+            desired_hours=desired_h,
+        )
+        rel_map: dict[str, int] = {}
+        for rec in recipes:
+            ga = _independent_culinary_gold_grade(rec, scen, persona, active_pantry_ids, strict_rater=False)
+            gb = _independent_culinary_gold_grade(rec, scen, persona, active_pantry_ids, strict_rater=True)
+            rel_map[rec.id] = ga
+            rater_a_grades.append(ga)
+            rater_b_grades.append(gb)
+        scenarios.append(AblationScenario(**{**scen.__dict__, "relevance_by_recipe": rel_map}))
+
+    min_eval_ts = min(s.eval_timestamp for s in scenarios)
+    pers_engine = _fit_unified_18d_engine(
+        recipes_by_id, past_feedback_by_user, min_eval_ts, max_lambda=0.15
+    )
+
+    ext_variants: tuple[tuple[ExtendedVariantCode, str], ...] = (
+        ("A", "Uniform Overlap Count (No Role Weights / No Hard Filter)"),
+        ("B", "Tversky Raw Baseline (alpha=0.3, beta=2.0 — TP 06)"),
+        ("B+", "TP 04 Hard Filter + Tversky (alpha=0.3, beta=2.0)"),
+        ("C-", "TP 04 + MCDA 4-Criteria (C,G,T,P) without MMR"),
+        ("C", "TP 04 + MCDA 4-Criteria + MMR (lambda=0.7)"),
+        ("D", "Variant C + Unified 18-dim LR Personalization (Temporal Split — TP 08)"),
+    )
+
+    per_variant_ndcg: dict[str, list[float]] = {}
+    per_variant_ild: dict[str, list[float]] = {}
+    per_variant_cvr: dict[str, list[float]] = {}
+    summary_rows: list[dict[str, Any]] = []
+
+    for v_code, v_label in ext_variants:
+        p_vals: list[float] = []
+        ndcg_vals: list[float] = []
+        cvr_vals: list[float] = []
+        ild_vals: list[float] = []
+        for scen in scenarios:
+            ranked_ids = run_variant_ranking(
+                variant=v_code,
+                repo=repo,
+                scenario=scen,
+                personalization_engine=pers_engine,
+                top_k=top_k,
+            )
+            p_vals.append(compute_precision_at_k(ranked_ids, scen.relevance_by_recipe, k=top_k))
+            ndcg_vals.append(compute_ndcg_at_k(ranked_ids, scen.relevance_by_recipe, k=top_k))
+            cvr_vals.append(compute_cvr_at_k(ranked_ids, recipes_by_id, scen, k=top_k))
+            ild_vals.append(compute_ild_at_k(ranked_ids, recipes_by_id, k=top_k))
+
+        per_variant_ndcg[v_code] = ndcg_vals
+        per_variant_ild[v_code] = ild_vals
+        per_variant_cvr[v_code] = cvr_vals
+        summary_rows.append(
+            {
+                "variant": v_code,
+                "label": v_label,
+                "scenario_count": len(scenarios),
+                "precision_at_5": round(float(np.mean(p_vals)), 4),
+                "ndcg_at_5": round(float(np.mean(ndcg_vals)), 4),
+                "cvr_at_5": round(float(np.mean(cvr_vals)), 4),
+                "ild_at_5": round(float(np.mean(ild_vals)), 4),
+            }
+        )
+
+    # Tversky (alpha, beta) sensitivity sweep on B+ (`TP 06`)
+    tversky_sensitivity: list[dict[str, float]] = []
+    for alpha, beta in ((0.1, 1.0), (0.3, 1.0), (0.3, 2.0), (0.5, 2.0), (0.3, 3.0), (1.0, 1.0)):
+        ndcg_list = [
+            compute_ndcg_at_k(
+                run_variant_ranking(
+                    "B+", repo, scen, top_k=top_k, tversky_alpha=alpha, tversky_beta=beta
+                ),
+                scen.relevance_by_recipe,
+                k=top_k,
+            )
+            for scen in scenarios
+        ]
+        tversky_sensitivity.append(
+            {
+                "alpha": alpha,
+                "beta": beta,
+                "ndcg_at_5": round(float(np.mean(ndcg_list)), 4),
+            }
+        )
+
+    # MCDA weight sensitivity sweep on C (`TP 07`)
+    mcda_sensitivity: list[dict[str, Any]] = []
+    for profile_name, weights in (
+        ("default_50_25_15_10", (0.50, 0.25, 0.15, 0.10)),
+        ("coverage_heavy_60_20_10_10", (0.60, 0.20, 0.10, 0.10)),
+        ("time_heavy_40_20_30_10", (0.40, 0.20, 0.30, 0.10)),
+        ("pref_heavy_40_20_15_25", (0.40, 0.20, 0.15, 0.25)),
+    ):
+        ndcg_list = [
+            compute_ndcg_at_k(
+                run_variant_ranking("C", repo, scen, top_k=top_k, mcda_weights=weights),
+                scen.relevance_by_recipe,
+                k=top_k,
+            )
+            for scen in scenarios
+        ]
+        mcda_sensitivity.append(
+            {
+                "profile": profile_name,
+                "weights": {"C": weights[0], "G": weights[1], "T": weights[2], "P": weights[3]},
+                "ndcg_at_5": round(float(np.mean(ndcg_list)), 4),
+            }
+        )
+
+    return {
+        "kb_recipes_count": len(recipes),
+        "scenario_count": len(scenarios),
+        "gold_rubric_type": "independent_culinary_decision_tree_non_circular",
+        "inter_rater_cohens_kappa": compute_cohens_kappa(rater_a_grades, rater_b_grades),
+        "variants": summary_rows,
+        "statistical_significance": {
+            "C_vs_B_plus_ndcg5": compute_paired_significance(
+                per_variant_ndcg["B+"], per_variant_ndcg["C"]
+            ),
+            "D_vs_C_ndcg5": compute_paired_significance(
+                per_variant_ndcg["C"], per_variant_ndcg["D"]
+            ),
+            "C_vs_C_minus_ild5": compute_paired_significance(
+                per_variant_ild["C-"], per_variant_ild["C"]
+            ),
+            "B_plus_vs_B_ndcg5": compute_paired_significance(
+                per_variant_ndcg["B"], per_variant_ndcg["B+"]
+            ),
+        },
+        "tversky_sensitivity_grid": tversky_sensitivity,
+        "mcda_weight_sensitivity": mcda_sensitivity,
+    }

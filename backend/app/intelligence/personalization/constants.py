@@ -38,6 +38,7 @@ _COOKING_METHOD_BUCKETS: dict[str, str] = {
     "sup": "method_canh",
     "soup": "method_canh",
     "ham": "method_canh",
+    "simmer": "method_canh",
     "lau": "method_canh",
     "xao": "method_xao",
     "ap chao": "method_xao",
@@ -52,6 +53,10 @@ _COOKING_METHOD_BUCKETS: dict[str, str] = {
     "chien": "method_chien",
     "ran": "method_chien",
     "fry": "method_chien",
+    "pan_fry": "method_chien",
+    "pan fry": "method_chien",
+    "pan_sear": "method_chien",
+    "pan sear": "method_chien",
     "deep fry": "method_chien",
     "deep_fry": "method_chien",
     "nuong": "method_nuong",
@@ -67,6 +72,7 @@ _COOKING_METHOD_BUCKETS: dict[str, str] = {
     "salad": "method_tron_salad",
     "goi": "method_tron_salad",
     "tron": "method_tron_salad",
+    "mix": "method_tron_salad",
 }
 
 _DIFFICULTY_LEVEL_MAP: dict[str, float] = {

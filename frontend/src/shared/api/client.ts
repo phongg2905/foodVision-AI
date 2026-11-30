@@ -1,6 +1,47 @@
 import { ErrorResponse } from './types';
 
 const DEFAULT_BASE_URL = '/api/v1';
+const AUTH_TOKEN_STORAGE_KEY = 'foodvision_auth_token_v1';
+
+let inMemoryAuthToken: string | null = null;
+
+export function setAuthAccessToken(token: string | null): void {
+  inMemoryAuthToken = token;
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.sessionStorage?.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage?.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+}
+
+export function getAuthAccessToken(): string | null {
+  if (inMemoryAuthToken) return inMemoryAuthToken;
+  if (typeof window === 'undefined') return null;
+  try {
+    const stored = window.sessionStorage?.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (stored) {
+      inMemoryAuthToken = stored;
+      return stored;
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+  return null;
+}
+
+function withAuthHeaders(base: Record<string, string>): Record<string, string> {
+  const token = getAuthAccessToken();
+  if (!token) return base;
+  return {
+    ...base,
+    Authorization: `Bearer ${token}`,
+  };
+}
 
 export function getApiBaseUrl(): string {
   const configured = import.meta.env?.VITE_API_BASE_URL;
@@ -114,9 +155,9 @@ export async function apiGetWithFallback<T>(
     url,
     {
       method: 'GET',
-      headers: {
+      headers: withAuthHeaders({
         Accept: 'application/json',
-      },
+      }),
       signal,
     },
     fallbackFn
@@ -138,15 +179,102 @@ export async function apiPostWithFallback<TBody, TRes>(
     url,
     {
       method: 'POST',
-      headers: {
+      headers: withAuthHeaders({
         Accept: 'application/json',
         'Content-Type': 'application/json',
-      },
+      }),
       body: JSON.stringify(body),
       signal,
     },
     fallbackFn
   );
+}
+
+export async function apiPutWithFallback<TBody, TRes>(
+  path: string,
+  body: TBody,
+  fallbackFn: () => TRes,
+  signal?: AbortSignal
+): Promise<TRes> {
+  const url = `${getApiBaseUrl()}${path}`;
+  return executeJsonRequestWithFallback<TRes>(
+    url,
+    {
+      method: 'PUT',
+      headers: withAuthHeaders({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      }),
+      body: JSON.stringify(body),
+      signal,
+    },
+    fallbackFn
+  );
+}
+
+export async function apiPatchWithFallback<TBody, TRes>(
+  path: string,
+  body: TBody,
+  fallbackFn: () => TRes,
+  signal?: AbortSignal
+): Promise<TRes> {
+  const url = `${getApiBaseUrl()}${path}`;
+  return executeJsonRequestWithFallback<TRes>(
+    url,
+    {
+      method: 'PATCH',
+      headers: withAuthHeaders({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      }),
+      body: JSON.stringify(body),
+      signal,
+    },
+    fallbackFn
+  );
+}
+
+export async function apiDeleteWithFallback<TRes = void>(
+  path: string,
+  fallbackFn: () => TRes,
+  signal?: AbortSignal
+): Promise<TRes> {
+  if (isForceMockMode()) {
+    return fallbackFn();
+  }
+  const url = `${getApiBaseUrl()}${path}`;
+  try {
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: withAuthHeaders({ Accept: 'application/json' }),
+      signal,
+    });
+    if (response.status === 204) {
+      return undefined as TRes;
+    }
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      if (response.ok) return undefined as TRes;
+      throw new ApiClientError(
+        response.status,
+        'NON_JSON_RESPONSE',
+        'Phản hồi từ máy chủ không đúng định dạng JSON.'
+      );
+    }
+    if (!response.ok) {
+      const errorBody = (await response.json()) as Partial<ErrorResponse>;
+      throw parseErrorEnvelope(response.status, errorBody);
+    }
+    return (await response.json()) as TRes;
+  } catch (err) {
+    if (isAbortError(err) || err instanceof ApiClientError) {
+      throw err;
+    }
+    if (err instanceof TypeError && isFallbackAllowed()) {
+      return fallbackFn();
+    }
+    throw err;
+  }
 }
 
 /**
@@ -168,9 +296,9 @@ export async function apiPostMultipartWithFallback<TRes>(
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: {
+      headers: withAuthHeaders({
         Accept: 'application/json',
-      },
+      }),
       body: formData,
       signal,
     });

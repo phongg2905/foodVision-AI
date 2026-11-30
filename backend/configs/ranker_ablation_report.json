@@ -1,0 +1,228 @@
+{
+  "environment": {
+    "python_version": "3.13.5",
+    "os": "Windows 11"
+  },
+  "legacy_4_variant_unified_18d": [
+    {
+      "variant": "A",
+      "label": "Uniform Overlap Count (No Role Weights / No Hard Filter)",
+      "scenario_count": 120,
+      "precision_at_5": 0.52,
+      "ndcg_at_5": 0.6462,
+      "cvr_at_5": 0.1867,
+      "ild_at_5": 0.7246
+    },
+    {
+      "variant": "B",
+      "label": "Tversky Similarity Baseline (alpha=0.3, beta=2.0 — TP 06)",
+      "scenario_count": 120,
+      "precision_at_5": 0.645,
+      "ndcg_at_5": 0.7664,
+      "cvr_at_5": 0.1867,
+      "ild_at_5": 0.6802
+    },
+    {
+      "variant": "C",
+      "label": "3-State Reasoning + Weighted 4-2-1-0 + MCDA (C,G,T,P) + MMR",
+      "scenario_count": 120,
+      "precision_at_5": 0.7817,
+      "ndcg_at_5": 0.9162,
+      "cvr_at_5": 0.0,
+      "ild_at_5": 0.7066
+    },
+    {
+      "variant": "D",
+      "label": "Variant C + Unified 18-dim LR Personalization (Temporal Split — TP 08)",
+      "scenario_count": 120,
+      "precision_at_5": 0.7767,
+      "ndcg_at_5": 0.9426,
+      "cvr_at_5": 0.0,
+      "ild_at_5": 0.7167
+    }
+  ],
+  "extended_6_variant_non_circular_production_kb": {
+    "kb_recipes_count": 45,
+    "scenario_count": 120,
+    "gold_rubric_type": "independent_culinary_decision_tree_non_circular",
+    "inter_rater_cohens_kappa": 0.9022,
+    "variants": [
+      {
+        "variant": "A",
+        "label": "Uniform Overlap Count (No Role Weights / No Hard Filter)",
+        "scenario_count": 120,
+        "precision_at_5": 0.25,
+        "ndcg_at_5": 0.5922,
+        "cvr_at_5": 0.1933,
+        "ild_at_5": 0.6563
+      },
+      {
+        "variant": "B",
+        "label": "Tversky Raw Baseline (alpha=0.3, beta=2.0 — TP 06)",
+        "scenario_count": 120,
+        "precision_at_5": 0.3517,
+        "ndcg_at_5": 0.8131,
+        "cvr_at_5": 0.1633,
+        "ild_at_5": 0.6454
+      },
+      {
+        "variant": "B+",
+        "label": "TP 04 Hard Filter + Tversky (alpha=0.3, beta=2.0)",
+        "scenario_count": 120,
+        "precision_at_5": 0.36,
+        "ndcg_at_5": 0.8812,
+        "cvr_at_5": 0.0,
+        "ild_at_5": 0.6453
+      },
+      {
+        "variant": "C-",
+        "label": "TP 04 + MCDA 4-Criteria (C,G,T,P) without MMR",
+        "scenario_count": 120,
+        "precision_at_5": 0.38,
+        "ndcg_at_5": 0.8744,
+        "cvr_at_5": 0.0,
+        "ild_at_5": 0.6634
+      },
+      {
+        "variant": "C",
+        "label": "TP 04 + MCDA 4-Criteria + MMR (lambda=0.7)",
+        "scenario_count": 120,
+        "precision_at_5": 0.37,
+        "ndcg_at_5": 0.8609,
+        "cvr_at_5": 0.0,
+        "ild_at_5": 0.7473
+      },
+      {
+        "variant": "D",
+        "label": "Variant C + Unified 18-dim LR Personalization (Temporal Split — TP 08)",
+        "scenario_count": 120,
+        "precision_at_5": 0.3717,
+        "ndcg_at_5": 0.8542,
+        "cvr_at_5": 0.0,
+        "ild_at_5": 0.7626
+      }
+    ],
+    "statistical_significance": {
+      "C_vs_B_plus_ndcg5": {
+        "mean_delta": -0.0203,
+        "ci_95_low": -0.0521,
+        "ci_95_high": 0.0072,
+        "wilcoxon_p_value": 0.779177,
+        "significant_at_0_05": false
+      },
+      "D_vs_C_ndcg5": {
+        "mean_delta": -0.0067,
+        "ci_95_low": -0.0122,
+        "ci_95_high": -0.0011,
+        "wilcoxon_p_value": 0.00313,
+        "significant_at_0_05": true
+      },
+      "C_vs_C_minus_ild5": {
+        "mean_delta": 0.0839,
+        "ci_95_low": 0.0684,
+        "ci_95_high": 0.1001,
+        "wilcoxon_p_value": 0.0,
+        "significant_at_0_05": true
+      },
+      "B_plus_vs_B_ndcg5": {
+        "mean_delta": 0.0681,
+        "ci_95_low": 0.039,
+        "ci_95_high": 0.104,
+        "wilcoxon_p_value": 0.0,
+        "significant_at_0_05": true
+      }
+    },
+    "tversky_sensitivity_grid": [
+      {
+        "alpha": 0.1,
+        "beta": 1.0,
+        "ndcg_at_5": 0.8849
+      },
+      {
+        "alpha": 0.3,
+        "beta": 1.0,
+        "ndcg_at_5": 0.8491
+      },
+      {
+        "alpha": 0.3,
+        "beta": 2.0,
+        "ndcg_at_5": 0.8812
+      },
+      {
+        "alpha": 0.5,
+        "beta": 2.0,
+        "ndcg_at_5": 0.8724
+      },
+      {
+        "alpha": 0.3,
+        "beta": 3.0,
+        "ndcg_at_5": 0.8849
+      },
+      {
+        "alpha": 1.0,
+        "beta": 1.0,
+        "ndcg_at_5": 0.8442
+      }
+    ],
+    "mcda_weight_sensitivity": [
+      {
+        "profile": "default_50_25_15_10",
+        "weights": {
+          "C": 0.5,
+          "G": 0.25,
+          "T": 0.15,
+          "P": 0.1
+        },
+        "ndcg_at_5": 0.8609
+      },
+      {
+        "profile": "coverage_heavy_60_20_10_10",
+        "weights": {
+          "C": 0.6,
+          "G": 0.2,
+          "T": 0.1,
+          "P": 0.1
+        },
+        "ndcg_at_5": 0.8674
+      },
+      {
+        "profile": "time_heavy_40_20_30_10",
+        "weights": {
+          "C": 0.4,
+          "G": 0.2,
+          "T": 0.3,
+          "P": 0.1
+        },
+        "ndcg_at_5": 0.85
+      },
+      {
+        "profile": "pref_heavy_40_20_15_25",
+        "weights": {
+          "C": 0.4,
+          "G": 0.2,
+          "T": 0.15,
+          "P": 0.25
+        },
+        "ndcg_at_5": 0.823
+      }
+    ]
+  },
+  "perf_02_latency_ms": {
+    "recommendations": {
+      "recipes_pool": 520,
+      "requests": 40,
+      "mean_ms": 41.06,
+      "p50_ms": 35.61,
+      "p95_ms": 55.01,
+      "target_p95_ms": 1000.0
+    },
+    "recipes_search": {
+      "recipes_pool": 520,
+      "requests": 40,
+      "mean_ms": 19.22,
+      "p50_ms": 18.1,
+      "p95_ms": 26.02,
+      "target_p95_ms": 500.0
+    }
+  }
+}

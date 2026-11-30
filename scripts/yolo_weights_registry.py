@@ -108,11 +108,26 @@ def write_yolo_artifact_manifest(
 
     weights_sha256, weights_size_bytes = compute_file_sha256(weights_path)
     dataset_sha256, locked_eval_k = read_dataset_manifest_meta()
+    family_str = str(hyperparameters.get("model_family", "yolo11s"))
+    version_str = (
+        "yolo11s-foodvision-v1.1"
+        if family_str in ("yolo11s", "yolo11m")
+        else "yolo11n-foodvision-v1.0"
+    )
+
+    existing_calibration: dict[str, Any] | None = None
+    if artifact_manifest_path.exists():
+        try:
+            prev = json.loads(artifact_manifest_path.read_text(encoding="utf-8"))
+            if isinstance(prev.get("calibration"), dict):
+                existing_calibration = prev["calibration"]
+        except (OSError, ValueError):
+            existing_calibration = None
 
     artifact_manifest: dict[str, Any] = {
         "model_id": "55555555-5555-4555-8555-555555555501",
-        "version": "yolo11n-foodvision-v1.0",
-        "family": str(hyperparameters.get("model_family", "yolo11n")),
+        "version": version_str,
+        "family": family_str,
         "training_backend": training_backend,
         "dataset_version": "food-ingredients-v1.0",
         "dataset_manifest_sha256": dataset_sha256,
@@ -139,6 +154,8 @@ def write_yolo_artifact_manifest(
         ],
         "exported_at": datetime.now(timezone.utc).isoformat(),
     }
+    if existing_calibration is not None:
+        artifact_manifest["calibration"] = existing_calibration
 
     artifact_manifest_path.parent.mkdir(parents=True, exist_ok=True)
     artifact_manifest_path.write_text(

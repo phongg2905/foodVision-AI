@@ -151,8 +151,11 @@ def _load_representative_samples(
     )
 
 
-# THUẬT TOÁN: Huấn luyện Ultralytics YOLO11n/YOLOv8n đầy đủ trên GPU (CUDA/MPS)
-# với cấu hình chuẩn Stage 3 (imgsz=640, epochs=80..120, patience=20, mosaic=0.7, mixup=0.1).
+# THUẬT TOÁN: Huấn luyện Ultralytics YOLO11s/YOLO11m có Tối ưu Vật thể Nhỏ & Chống OOD (`TP 01`)
+# Cơ chế: Kích hoạt `close_mosaic=10`, `copy_paste=0.15`, `cos_lr=True` và hỗ trợ `imgsz=640..800`
+#         nhằm nâng AP/Recall cho 6 lớp vật thể nhỏ (`chili_pepper`, `mushroom`, `broccoli`, `raw_shrimp`,
+#         `cucumber`, `scallion`) và giảm tỷ lệ dương tính giả ngoài miền (OOD).
+# Độ phức tạp: Time O(E * N_train * T_step), Space O(B * imgsz^2).
 def _train_ultralytics_yolo(
     *,
     data_yaml: Path,
@@ -175,7 +178,10 @@ def _train_ultralytics_yolo(
         patience=patience,
         batch=batch,
         mosaic=0.7,
-        mixup=0.1,
+        close_mosaic=10,
+        mixup=0.05,
+        copy_paste=0.15,
+        cos_lr=True,
         degrees=15.0,
         fliplr=0.5,
         hsv_h=0.015,
@@ -213,23 +219,36 @@ def train_and_export_yolo_v1(
     artifact_manifest_path: Path = DEFAULT_ARTIFACT_MANIFEST,
     *,
     mode: str = "auto",
-    base_model: str = "yolo11n.pt",
+    base_model: str = "yolo11s.pt",
     data_yaml: Path = DEFAULT_DATA_YAML,
     imgsz: int = 640,
-    epochs: int = 100,
+    epochs: int = 80,
     patience: int = 20,
     batch: int = 16,
     pilot_steps: int = 15,
     sync_repo_seeds: bool = True,
 ) -> dict[str, Any]:
-    """Train/calibrate the 20-class YOLO v1 checkpoint and compute its SHA-256."""
+    """Train/calibrate the 20-class YOLO checkpoint and compute its SHA-256."""
+    bm_lower = base_model.lower()
+    if "11m" in bm_lower:
+        family_name = "yolo11m"
+    elif "11s" in bm_lower:
+        family_name = "yolo11s"
+    elif "11" in bm_lower:
+        family_name = "yolo11n"
+    else:
+        family_name = "yolov8n"
+
     hyperparameters = {
-        "model_family": "yolo11n" if "11" in base_model else "yolov8n",
+        "model_family": family_name,
         "imgsz": imgsz,
         "epochs": epochs,
         "patience": patience,
         "mosaic": 0.7,
-        "mixup": 0.1,
+        "close_mosaic": 10,
+        "mixup": 0.05,
+        "copy_paste": 0.15,
+        "cos_lr": True,
         "degrees": 15.0,
         "fliplr": 0.5,
         "hsv_h": 0.015,

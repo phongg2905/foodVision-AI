@@ -4,10 +4,14 @@ from app.schemas.ai import BBox
 
 from .backend import UltralyticsYOLOBackend, _CallableBackendAdapter
 from .calibration import (
+    CalibrationFitResult,
     IdentityCalibrator,
     PlattScalingCalibrator,
     TemperatureScalingCalibrator,
     build_calibrator_from_env,
+    compute_binary_nll_vec,
+    compute_ece_vec,
+    fit_posthoc_calibration_on_val,
 )
 from .config import DetectorConfig
 from .exceptions import (
@@ -51,6 +55,7 @@ from .service import YOLODetector, get_yolo_detector, reset_detector_cache
 __all__ = [
     "BBox",
     "BoundingBox",
+    "CalibrationFitResult",
     "ClassMappingInput",
     "ConfidenceCalibrator",
     "ConfirmationStatus",
@@ -80,7 +85,10 @@ __all__ = [
     "aggregate_suggested_ingredients",
     "apply_classwise_nms",
     "build_calibrator_from_env",
+    "compute_binary_nll_vec",
+    "compute_ece_vec",
     "compute_iou",
+    "fit_posthoc_calibration_on_val",
     "get_yolo_detector",
     "load_class_mapping_from_json_file",
     "needs_hitl_review",

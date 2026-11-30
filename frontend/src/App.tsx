@@ -31,14 +31,23 @@ function resolveIngredientBySlug(
   return undefined;
 }
 import { ActiveTab, AppLayout } from './shared/components/AppLayout';
+import { AdminCmsView } from './features/admin';
+import {
+  AuthModal,
+  AuthProvider,
+  UserProfileView,
+  useAuth,
+} from './features/auth';
 import { RecipeCatalogView } from './features/recipes/RecipeCatalogView';
 import { RecipeDetailView } from './features/recipes/RecipeDetailView';
 import { IngredientKitchenView } from './features/search/IngredientKitchenView';
 import { RecommendationResultsView } from './features/recommend';
 
+type SpaceTab = 'catalog' | 'kitchen' | 'profile' | 'admin';
+
 interface ActiveRecipeDetailState {
   recipeId: string;
-  returnTab: 'catalog' | 'kitchen';
+  returnTab: SpaceTab;
   recommendationItem?: RecommendationItem;
 }
 
@@ -51,15 +60,17 @@ interface KitchenDraftStorage {
 
 const KITCHEN_DRAFT_STORAGE_KEY = 'foodvision_kitchen_draft_v1';
 
-function normalizeSpaceTab(rawTab: string | null): 'catalog' | 'kitchen' {
+function normalizeSpaceTab(rawTab: string | null): SpaceTab {
   if (rawTab === 'kitchen' || rawTab === 'recommendations') {
     return 'kitchen';
   }
+  if (rawTab === 'profile') return 'profile';
+  if (rawTab === 'admin') return 'admin';
   return 'catalog';
 }
 
 function parseRouteFromLocation(): {
-  tab: 'catalog' | 'kitchen';
+  tab: SpaceTab;
   detail: ActiveRecipeDetailState | null;
 } {
   if (typeof window === 'undefined') {
@@ -87,7 +98,7 @@ function parseRouteFromLocation(): {
 }
 
 function buildRouteUrl(
-  tab: 'catalog' | 'kitchen',
+  tab: SpaceTab,
   detail: ActiveRecipeDetailState | null
 ): string {
   const basePath =
@@ -107,12 +118,12 @@ function buildRouteUrl(
   }
 
   const params = new URLSearchParams();
-  params.set('tab', 'kitchen');
+  params.set('tab', tab);
   return `${basePath}?${params.toString()}`;
 }
 
 function pushRouteHistory(
-  tab: 'catalog' | 'kitchen',
+  tab: SpaceTab,
   detail: ActiveRecipeDetailState | null
 ): void {
   if (typeof window === 'undefined' || !window.history?.pushState) return;
@@ -188,16 +199,16 @@ function safeScrollElementIntoView(elementId: string): void {
   }
 }
 
-export const App: React.FC = () => {
+const AppShell: React.FC = () => {
+  const { user } = useAuth();
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const initialRoute = useRef(parseRouteFromLocation()).current;
   const initialDraft = useRef(loadKitchenDraft()).current;
   const recommendationCacheRef = useRef<Map<string, RecommendationItem>>(
     new Map()
   );
 
-  const [activeTab, setActiveTab] = useState<'catalog' | 'kitchen'>(
-    initialRoute.tab
-  );
+  const [activeTab, setActiveTab] = useState<SpaceTab>(initialRoute.tab);
   const [catalogSearchQuery, setCatalogSearchQuery] = useState('');
   const [liveMainIngredients, setLiveMainIngredients] = useState<Ingredient[]>(
     MOCK_MAIN_INGREDIENTS
@@ -452,7 +463,7 @@ export const App: React.FC = () => {
 
   const handleOpenRecipeDetail = (
     recipeId: string,
-    returnTab: 'catalog' | 'kitchen',
+    returnTab: SpaceTab,
     recommendationItem?: RecommendationItem
   ) => {
     if (recommendationItem) {
@@ -484,18 +495,38 @@ export const App: React.FC = () => {
       quickSearchQuery={catalogSearchQuery}
       onQuickSearchChange={handleQuickSearchChange}
       onQuickSearchSubmit={handleQuickSearchSubmit}
+      currentUser={user}
+      onOpenAuthModal={() => setAuthModalOpen(true)}
     >
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
+
       {activeRecipeDetail ? (
         <RecipeDetailView
           recipeId={activeRecipeDetail.recipeId}
           backLabel={
             activeRecipeDetail.returnTab === 'kitchen'
               ? 'Quay lại Gợi ý từ tủ bếp'
-              : 'Quay lại Khám phá công thức'
+              : activeRecipeDetail.returnTab === 'profile'
+                ? 'Quay lại Hồ sơ bếp'
+                : 'Quay lại Khám phá công thức'
           }
           recommendationContext={activeRecipeDetail.recommendationItem}
           onBack={handleBackFromDetail}
+          onOpenAuthModal={() => setAuthModalOpen(true)}
         />
+      ) : activeTab === 'profile' ? (
+        <UserProfileView
+          catalogIngredients={knownCatalogIngredients}
+          onSelectRecipe={(recipeId) =>
+            handleOpenRecipeDetail(recipeId, 'profile')
+          }
+          onOpenAuthModal={() => setAuthModalOpen(true)}
+        />
+      ) : activeTab === 'admin' ? (
+        <AdminCmsView />
       ) : activeTab === 'catalog' ? (
         <RecipeCatalogView
           externalSearchQuery={catalogSearchQuery}
@@ -552,5 +583,11 @@ export const App: React.FC = () => {
     </AppLayout>
   );
 };
+
+export const App: React.FC = () => (
+  <AuthProvider>
+    <AppShell />
+  </AuthProvider>
+);
 
 export default App;

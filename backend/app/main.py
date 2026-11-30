@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,8 +20,15 @@ from app.api.v1 import (
     user_features,
 )
 from app.core.config import settings
+from app.core.database import close_catalog_repo
 from app.core.errors import register_exception_handlers
 from app.core.middleware import RequestContextMiddleware
+
+
+@asynccontextmanager
+async def _app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    yield
+    close_catalog_repo()
 
 
 def create_app() -> FastAPI:
@@ -32,6 +42,7 @@ def create_app() -> FastAPI:
         ),
         docs_url="/docs",
         redoc_url="/redoc",
+        lifespan=_app_lifespan,
     )
 
     # Middleware

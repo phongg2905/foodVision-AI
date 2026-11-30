@@ -1,6 +1,6 @@
 {
   "model_id": "55555555-5555-4555-8555-555555555501",
-  "version": "yolo11n-foodvision-v1.0",
+  "version": "yolo11s-foodvision-v1.1",
   "family": "yolo11s",
   "training_backend": "ultralytics_gpu_imported",
   "dataset_version": "food-ingredients-v1.0",
@@ -191,5 +191,114 @@
       "category": "vegetable"
     }
   ],
-  "exported_at": "2026-11-22T19:20:42.358076+00:00"
+  "exported_at": "2026-11-22T19:20:42.358076+00:00",
+  "calibration": {
+    "enabled": true,
+    "method": "platt_scaling",
+    "temperature": 0.927991,
+    "platt_scale_a": 1.07054,
+    "platt_shift_b": 0.014255,
+    "per_class_params": {
+      "0": [
+        1.123623,
+        0.270974
+      ],
+      "1": [
+        1.053654,
+        0.012832
+      ],
+      "2": [
+        1.159068,
+        -0.341544
+      ],
+      "3": [
+        1.517937,
+        0.384336
+      ],
+      "4": [
+        1.312682,
+        0.222877
+      ],
+      "5": [
+        1.070411,
+        0.138861
+      ],
+      "6": [
+        0.906159,
+        -0.20735
+      ],
+      "7": [
+        1.039961,
+        0.402213
+      ],
+      "8": [
+        0.919949,
+        -0.325689
+      ],
+      "9": [
+        1.554616,
+        -0.273313
+      ],
+      "10": [
+        0.541802,
+        -0.017725
+      ],
+      "11": [
+        1.479134,
+        -0.13025
+      ],
+      "12": [
+        1.496328,
+        0.238015
+      ],
+      "13": [
+        1.041857,
+        0.372175
+      ],
+      "14": [
+        1.200189,
+        -0.290557
+      ],
+      "15": [
+        0.925445,
+        -0.680632
+      ],
+      "16": [
+        1.066241,
+        0.136281
+      ],
+      "17": [
+        1.472485,
+        0.507491
+      ],
+      "18": [
+        1.189818,
+        -0.027084
+      ],
+      "19": [
+        0.398531,
+        0.113503
+      ]
+    },
+    "fitted_on_split": "val",
+    "fitted_at_utc": "2026-11-30T07:04:57.033687+00:00",
+    "val_images_evaluated": 1470,
+    "val_detections_evaluated": 3091,
+    "val_nll_before": 0.518887,
+    "val_nll_after": 0.482593,
+    "val_ece_before": 0.033298,
+    "val_ece_after": 0.043517,
+    "val_high_conf_fp_before_tau80": 126,
+    "val_high_conf_fp_after_tau80": 94,
+    "test_images_evaluated": 1314,
+    "test_detections_evaluated": 3031,
+    "test_nll_before": 0.499904,
+    "test_nll_after": 0.502495,
+    "test_ece_before": 0.03714,
+    "test_ece_after": 0.033512,
+    "test_high_conf_fp_before_tau80": 123,
+    "test_high_conf_fp_after_tau80": 164,
+    "test_ood_high_conf_fp_before_tau80": 16,
+    "test_ood_high_conf_fp_after_tau80": 17
+  }
 }
