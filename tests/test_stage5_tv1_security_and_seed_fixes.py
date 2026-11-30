@@ -309,9 +309,11 @@ def test_f4_seed_20_recipes_cover_images_and_storage_url_resolver(client: TestCl
     res = client.get("/api/v1/recipes?limit=50")
     assert res.status_code == 200
     data = res.json()
-    assert data["total"] == 20
+    # CONFLICT-RESOLVED: Extended KB expanded published recipes from 20 -> 45 (incl. 3 Cua đồng recipes & >= 3x/YOLO class).
+    assert data["total"] == len(RECIPE_COVER_IMAGE_URLS)
+    assert data["total"] >= 45
     items = data["items"]
-    assert len(items) == 20
+    assert len(items) == data["total"]
 
     ids = {it["id"] for it in items}
     for expected_id in (

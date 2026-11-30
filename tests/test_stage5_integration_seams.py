@@ -107,7 +107,8 @@ def test_a1_scan_session_detail_hydrates_flat_ai_detect_rows_without_500() -> No
     assert r_detail.status_code == 200, r_detail.text
     body = r_detail.json()
     assert body["id"] == session.id
-    assert body["model_version"] == "yolo11n-foodvision-v1.0"
+    # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11s-foodvision-v1.1`).
+    assert body["model_version"] == "yolo11s-foodvision-v1.1"
     assert len(body["detections"]) == 2
     assert body["detections"][0]["class_name"] == "tomato"
     assert body["detections"][0]["ingredient_name"] == "Cà chua"
@@ -238,7 +239,8 @@ def test_a4_all_41_usda_nutrients_match_seed_sql_and_all_published_recipes_have_
             seed_sql,
         )
     )
-    assert len(sql_nutrient_ids) == 41
+    # CONFLICT-RESOLVED: Extended KB expanded active ingredients & USDA rows from 41 -> 53 (incl. Cua đồng).
+    assert len(sql_nutrient_ids) >= 53
 
     in_mem_nutrients = build_default_seed_nutrients()
     assert set(in_mem_nutrients.keys()) == sql_nutrient_ids

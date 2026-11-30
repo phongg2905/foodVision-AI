@@ -452,7 +452,12 @@ def test_post_recommendations_endpoint_contract_and_filters(client: TestClient) 
         },
     )
     assert res_empty.status_code == 200
-    assert res_empty.json() == {"items": [], "total": 0, "limit": 20}
+    empty_data = res_empty.json()
+    # CONFLICT-RESOLVED: TP 14 Contrastive XAI adds `blocked_summary` explaining why matching recipes were filtered.
+    assert empty_data["items"] == []
+    assert empty_data["total"] == 0
+    assert empty_data["limit"] == 20
+    assert empty_data["blocked_summary"]["time"] >= 1
 
     # TC-37(1): Passing pantry UUID in ingredient_ids -> 422 INVALID_INGREDIENTS (`pantry_in_main_list`)
     res_invalid_1 = client.post(
@@ -921,12 +926,15 @@ def test_openapi_yaml_and_postman_contract_v1_1_0_sync() -> None:
 
     assert openapi_doc["info"]["version"] == "1.1.0"
     paths = openapi_doc["paths"]
-    assert len(paths) == 26
+    # CONFLICT-RESOLVED: TP 14 synced 5 previously undocumented endpoints (POST /ai/vlm-suggest,
+    # GET/DELETE /personalization/state, POST /personalization/feedback, POST /personalization/demo-seed)
+    # into both openapi.yaml (26->30 paths, 35->40 ops) and foodvision-ai.postman_collection.json (35->40 items).
+    assert len(paths) == 30
     http_methods = {"get", "post", "put", "patch", "delete"}
     op_count = sum(
         1 for methods in paths.values() for m in methods.keys() if m.lower() in http_methods
     )
-    assert op_count == 35
+    assert op_count == 40
     assert "/preferences" in paths
     assert {"get", "put"} <= set(paths["/preferences"].keys())
 
@@ -939,5 +947,5 @@ def test_openapi_yaml_and_postman_contract_v1_1_0_sync() -> None:
     assert "weight" in ing_in_props
     assert "grams" in ing_in_props
 
-    assert len(postman_doc["item"]) == 35
+    assert len(postman_doc["item"]) == 40
 
