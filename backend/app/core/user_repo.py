@@ -33,7 +33,9 @@ def _now_utc() -> datetime:
 
 
 def build_default_seed_nutrients() -> dict[str, IngredientNutrient100g]:
-    """Canonical USDA FoodData Central per-100g fixtures matching all 41 rows in `supabase/seed.sql` (`MATH-07`, `A4`)."""
+    """Canonical USDA FoodData Central per-100g fixtures matching all 53 rows in `supabase/seed.sql` (`MATH-07`, `A4`)."""
+    from app.core.seed_kb_extended import EXTENDED_USDA_NUTRIENT_ROWS
+
     rows = [
         ("11111111-1111-4111-8111-111111111101", 18.00, 0.88, 0.20, 3.89, "https://fdc.nal.usda.gov/food-details/170457/nutrients"),  # Cà chua
         ("11111111-1111-4111-8111-111111111102", 144.00, 12.56, 9.51, 0.72, "https://fdc.nal.usda.gov/food-details/171287/nutrients"),  # Trứng gà
@@ -76,6 +78,7 @@ def build_default_seed_nutrients() -> dict[str, IngredientNutrient100g]:
         ("11111111-1111-4111-8111-111111111108", 884.00, 0.00, 100.00, 0.00, "https://fdc.nal.usda.gov/food-details/171028/nutrients"),  # Dầu ăn
         ("11111111-1111-4111-8111-111111111109", 387.00, 0.00, 0.00, 99.98, "https://fdc.nal.usda.gov/food-details/169655/nutrients"),  # Đường
         ("11111111-1111-4111-8111-111111111110", 251.00, 10.39, 3.26, 63.95, "https://fdc.nal.usda.gov/food-details/170931/nutrients"),  # Tiêu xay
+        *EXTENDED_USDA_NUTRIENT_ROWS,
     ]
     return {
         iid: IngredientNutrient100g(
@@ -261,6 +264,30 @@ class InMemoryUserMixin:
             if fb.user_id == user_id
         ]
 
+    # THUẬT TOÁN: Tổng hợp Tín hiệu Cá nhân hóa Khử trùng Lặp theo Công thức (`TP 08`, `ADR-012`)
+    # Cơ chế: Gom toàn bộ đánh giá tường minh (bỏ qua trung tính rating=3) và món yêu thích của user,
+    #         chỉ giữ nhãn mới nhất trên mỗi `recipe_id` theo `updated_at` để ngăn phồng trọng số khi upsert.
+    # Độ phức tạp: Time O(|FB_u| + |FAV_u|), Space O(|R_u|).
+    def list_user_personalization_signals(
+        self, user_id: str
+    ) -> list[tuple[str, int, datetime]]:
+        """Return deduplicated `(recipe_id, binary_label, updated_at)` explicit signals for `user_id`."""
+        latest: dict[str, tuple[int, datetime]] = {}
+        for (uid, rid), fav in self._favorites.items():
+            if uid != user_id:
+                continue
+            prev = latest.get(rid)
+            if prev is None or fav.created_at >= prev[1]:
+                latest[rid] = (1, fav.created_at)
+        for fb in self._feedback_by_context.values():
+            if fb.user_id != user_id or fb.rating == 3:
+                continue
+            label = 1 if fb.rating >= 4 else 0
+            prev = latest.get(fb.recipe_id)
+            if prev is None or fb.updated_at >= prev[1]:
+                latest[fb.recipe_id] = (label, fb.updated_at)
+        return [(rid, lbl, ts) for rid, (lbl, ts) in latest.items()]
+
     # --- Opt-in Scan History (`FR-12`, `TC-20`, `TC-28`, `TC-47`) ---
     def _resolve_model_version(self, model_id: str) -> str:
         mdl = getattr(self, "_ai_models", {}).get(model_id)
@@ -269,7 +296,7 @@ class InMemoryUserMixin:
         active_mdl = getattr(self, "_active_ai_model", None)
         if active_mdl is not None and getattr(active_mdl, "id", None) == model_id:
             return str(active_mdl.version)
-        return "yolo11n-foodvision-v1.0"
+        return "yolo11s-foodvision-v1.1"
 
     def _hydrate_in_memory_detection(
         self, raw_det: Any, model_id: str
@@ -709,6 +736,41 @@ class PostgresUserMixin:
             )
             for r in rows
         ]
+
+    def list_user_personalization_signals(
+        self, user_id: str
+    ) -> list[tuple[str, int, datetime]]:
+        """Fetch deduplicated explicit feedback (non-neutral) + favorites per recipe from PostgreSQL."""
+        latest: dict[str, tuple[int, datetime]] = {}
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT recipe_id::text AS recipe_id, created_at
+                FROM public.favorites
+                WHERE user_id = %s::uuid
+                """,
+                (user_id,),
+            )
+            for r in cur.fetchall():
+                latest[r["recipe_id"]] = (1, r["created_at"])
+
+            cur.execute(
+                """
+                SELECT recipe_id::text AS recipe_id, rating, updated_at
+                FROM public.recommendation_feedback
+                WHERE user_id = %s::uuid AND rating <> 3
+                ORDER BY updated_at ASC
+                """,
+                (user_id,),
+            )
+            for r in cur.fetchall():
+                rid = r["recipe_id"]
+                lbl = 1 if int(r["rating"]) >= 4 else 0
+                ts = r["updated_at"]
+                prev = latest.get(rid)
+                if prev is None or ts >= prev[1]:
+                    latest[rid] = (lbl, ts)
+        return [(rid, lbl, ts) for rid, (lbl, ts) in latest.items()]
 
     # --- Opt-in Scan History (`FR-12`, `TC-20`, `TC-28`, `TC-47`) ---
     def create_scan_session_with_detections(

@@ -8,12 +8,15 @@ Supports:
 
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from uuid import uuid4
+
+logger = logging.getLogger(__name__)
 
 from app.core.admin_repo import (
     DEFAULT_ADMIN_ID,
@@ -43,7 +46,9 @@ from app.schemas.recipes import (
 from app.services.nutrition import (
     IngredientNutrient100g,
     PortionIngredientInput,
+    build_spice_scaling_hint,
     estimate_usda_nutrition,
+    scale_display_quantity,
     scale_portion_grams,
 )
 from app.services.vietnamese_search import norm_vi, rank_ingredient_candidates
@@ -144,6 +149,12 @@ class RecipeIngredientRecord:
             is_required=self.is_required,
             grams=scaled_grams,
             display_quantity=self.display_quantity,
+            scaled_display_quantity=scale_display_quantity(
+                self.display_quantity, base_servings, eff_servings
+            ),
+            scaling_hint_vi=build_spice_scaling_hint(
+                self.grams, self.category, self.role, base_servings, eff_servings
+            ),
             sort_order=self.sort_order,
         )
 
@@ -247,6 +258,7 @@ class RecipeRecord:
                         ingredient_id=ing.ingredient_id,
                         is_required=ing.is_required,
                         base_grams=ing.grams,
+                        name_vi=ing.name_vi,
                     )
                     for ing in self.ingredients
                 ],
@@ -553,6 +565,10 @@ class InMemoryCatalogRepository(InMemoryAdminMixin, InMemoryUserMixin):
             if ing.is_active and ing.category == "pantry"
         }
 
+    # THUẬT TOÁN: Tìm kiếm Công thức Xuất bản Theo Tên Món, Slug & Nguyên liệu/Từ đồng nghĩa (`TP 13`)
+    # Cơ chế: So khớp `norm_vi(q)` (kèm khử lỗi Telex) trên tên công thức, slug, tên nguyên liệu thành phần
+    #         và các từ đồng nghĩa vùng miền của nguyên liệu (vd: `đậu phụ` tìm ra món chứa `Đậu hũ`).
+    # Độ phức tạp: Time O(R * I_r), Space O(R).
     def list_published_recipes(
         self,
         q: str | None = None,
@@ -561,6 +577,8 @@ class InMemoryCatalogRepository(InMemoryAdminMixin, InMemoryUserMixin):
         limit: int = 20,
         offset: int = 0,
     ) -> tuple[list[RecipeRecord], int]:
+        from app.services.vietnamese_search import normalize_telex_typos
+
         items = [r for r in self._recipes.values() if r.status == "published"]
         if cuisine_code:
             items = [r for r in items if r.cuisine_code == cuisine_code]
@@ -568,11 +586,25 @@ class InMemoryCatalogRepository(InMemoryAdminMixin, InMemoryUserMixin):
             items = [r for r in items if r.total_minutes <= max_total_minutes]
         if q and q.strip():
             nq = norm_vi(q)
-            items = [
-                r
-                for r in items
-                if nq in norm_vi(r.name_vi) or nq in r.slug.lower()
-            ]
+            tq = normalize_telex_typos(q)
+
+            def _matches_recipe(rec: RecipeRecord) -> bool:
+                name_n = norm_vi(rec.name_vi)
+                if nq in name_n or nq in rec.slug.lower() or (tq and tq in name_n):
+                    return True
+                for ri in rec.ingredients:
+                    ing_n = norm_vi(ri.name_vi)
+                    if nq in ing_n or (tq and tq in ing_n):
+                        return True
+                    ing_rec = self._ingredients.get(ri.ingredient_id)
+                    if ing_rec is not None:
+                        for al in ing_rec.aliases:
+                            al_n = norm_vi(al)
+                            if nq in al_n or (tq and tq in al_n):
+                                return True
+                return False
+
+            items = [r for r in items if _matches_recipe(r)]
         items.sort(key=lambda r: (r.total_minutes, r.id))
         total = len(items)
         return items[offset : offset + limit], total
@@ -596,6 +628,7 @@ def _row_to_ingredient(row: dict[str, Any]) -> IngredientRecord:
         category=row["category"],
         is_active=bool(row["is_active"]),
         fdc_id=row.get("fdc_id"),
+        aliases=list(row.get("aliases") or []),
     )
 
 
@@ -619,6 +652,7 @@ class _PostgresPersonalizationRepository:
         from app.intelligence.personalization.models import UserModelState
 
         uid = _ensure_uuid(user_id, field_name="user_id")
+        persisted_ts: dict[str, str] = {}
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
                 """
@@ -629,6 +663,26 @@ class _PostgresPersonalizationRepository:
                 (str(uid),),
             )
             row = cur.fetchone()
+            # Hydrate ADR-012 per-recipe latest feedback timestamps from DB so replay protection survives restarts
+            if row and hasattr(cur, "fetchall"):
+                try:
+                    cur.execute(
+                        """
+                        SELECT recipe_id::text AS recipe_id, MAX(updated_at) AS latest_at
+                        FROM public.recommendation_feedback
+                        WHERE user_id = %s::uuid
+                        GROUP BY recipe_id
+                        """,
+                        (str(uid),),
+                    )
+                    for ts_row in cur.fetchall() or []:
+                        if isinstance(ts_row, dict) and ts_row.get("recipe_id") and ts_row.get("latest_at"):
+                            val = ts_row["latest_at"]
+                            persisted_ts[str(ts_row["recipe_id"])] = (
+                                val.isoformat() if hasattr(val, "isoformat") else str(val)
+                            )
+                except Exception:
+                    logger.debug("Optional timestamp hydration skipped for user state.", exc_info=True)
         if not row:
             return None
 
@@ -641,6 +695,7 @@ class _PostgresPersonalizationRepository:
             theta_tuple = tuple(float(v) for v in raw_weights)
             schema_ver = FEATURE_SCHEMA_VERSION
 
+        merged_ts = {**persisted_ts, **self._timestamps_by_user.get(uid, {})}
         return UserModelState(
             user_id=uid,
             theta_user=theta_tuple,
@@ -648,7 +703,7 @@ class _PostgresPersonalizationRepository:
             model_version=None if raw_version == _DISABLED_MODEL_SENTINEL else raw_version,
             schema_version=schema_ver,
             personalization_enabled=is_enabled,
-            recipe_feedback_timestamps=dict(self._timestamps_by_user.get(uid, {})),
+            recipe_feedback_timestamps=merged_ts,
             updated_at=row.get("updated_at"),
         )
 
@@ -792,6 +847,10 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             )
             return self._pool
         except Exception:
+            logger.warning(
+                "PostgreSQL ConnectionPool initialization failed; falling back to per-request connection.",
+                exc_info=True,
+            )
             self._pool = None
             return None
 
@@ -801,7 +860,7 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             try:
                 self._pool.close()
             except Exception:
-                pass
+                logger.warning("Error closing PostgreSQL ConnectionPool.", exc_info=True)
             self._pool = None
 
     def _connect(self):
@@ -848,15 +907,59 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
 
         with self._connect() as conn, conn.cursor() as cur:
             if q and q.strip():
+                from app.services.vietnamese_search import normalize_telex_typos
+
+                nq = norm_vi(q)
+                tq = normalize_telex_typos(q) or nq
+                is_short = len(nq) <= 3
+                eff_thr = max(float(settings.trgm_similarity_threshold), 0.45) if is_short else float(settings.trgm_similarity_threshold)
                 named_params.update(
                     {
                         "q_raw": q.strip(),
-                        "nq": norm_vi(q),
-                        "thr": settings.trgm_similarity_threshold,
+                        "slug_lc": q.strip().lower(),
+                        "nq": nq,
+                        "tq": tq,
+                        "like_nq": f"%{nq}%",
+                        "thr": eff_thr,
                     }
                 )
+                # THUẬT TOÁN: Truy vấn Tìm kiếm Nguyên liệu Kích hoạt 100% BitmapOr GIN/B-Tree Index (`TP 13`)
+                # Cơ chế: Thiết lập `pg_trgm.similarity_threshold` cục bộ theo giao dịch; mọi nhánh OR trong CTE
+                #         đều khớp trực tiếp trên cột/biểu thức đã đánh chỉ mục (`i.slug`, `public.norm_vi(i.name_vi)`,
+                #         `a.normalized_alias`) không bọc `lower()`/`COALESCE()` để PostgreSQL kích hoạt BitmapOr Index Scan.
+                # Độ phức tạp: Time O(log N + K_matches), Space O(K_matches).
+                cur.execute("SELECT set_config('pg_trgm.similarity_threshold', %(thr)s::text, true)", {"thr": eff_thr})
+                ing_like_branch = (
+                    "OR public.norm_vi(i.name_vi) LIKE %(like_nq)s" if len(nq) >= 3 else ""
+                )
+                alias_like_branch = (
+                    "OR a.normalized_alias LIKE %(like_nq)s" if len(nq) >= 3 else ""
+                )
                 sql = f"""
-                    WITH matched AS (
+                    WITH candidate_ids AS (
+                        SELECT i.id
+                        FROM public.ingredients i
+                        WHERE {where_sql}
+                          AND (
+                              i.slug = %(slug_lc)s
+                              OR public.norm_vi(i.name_vi) = %(nq)s
+                              OR public.norm_vi(i.name_vi) %% %(nq)s
+                              OR public.norm_vi(i.name_vi) %% %(tq)s
+                              {ing_like_branch}
+                          )
+                        UNION
+                        SELECT a.ingredient_id AS id
+                        FROM public.ingredient_aliases a
+                        JOIN public.ingredients i ON i.id = a.ingredient_id
+                        WHERE {where_sql}
+                          AND (
+                              a.normalized_alias = %(nq)s
+                              OR a.normalized_alias %% %(nq)s
+                              OR a.normalized_alias %% %(tq)s
+                              {alias_like_branch}
+                          )
+                    ),
+                    matched AS (
                         SELECT
                             i.id::text AS id,
                             i.slug,
@@ -864,6 +967,7 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
                             i.category,
                             i.is_active,
                             i.fdc_id,
+                            COALESCE(array_agg(DISTINCT a.alias) FILTER (WHERE a.alias IS NOT NULL), '{{}}'::text[]) AS aliases,
                             MIN(
                                 CASE
                                     WHEN lower(i.slug) = lower(%(q_raw)s)
@@ -871,25 +975,21 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
                                          OR lower(a.alias) = lower(%(q_raw)s) THEN 1
                                     WHEN public.norm_vi(i.name_vi) = %(nq)s
                                          OR a.normalized_alias = %(nq)s THEN 2
-                                    WHEN similarity(public.norm_vi(i.name_vi), %(nq)s) >= %(thr)s
-                                         OR similarity(COALESCE(a.normalized_alias, ''), %(nq)s) >= %(thr)s THEN 3
+                                    WHEN public.norm_vi(i.name_vi) %% %(nq)s
+                                         OR a.normalized_alias %% %(nq)s
+                                         OR public.norm_vi(i.name_vi) LIKE %(like_nq)s
+                                         OR a.normalized_alias LIKE %(like_nq)s THEN 3
                                     ELSE 4
                                 END
                             ) AS match_tier,
                             GREATEST(
                                 similarity(public.norm_vi(i.name_vi), %(nq)s),
-                                COALESCE(MAX(similarity(a.normalized_alias, %(nq)s)), 0.0)
+                                similarity(public.norm_vi(i.name_vi), %(tq)s),
+                                COALESCE(MAX(GREATEST(similarity(a.normalized_alias, %(nq)s), similarity(a.normalized_alias, %(tq)s))), 0.0)
                             ) AS sim_score
-                        FROM public.ingredients i
+                        FROM candidate_ids c
+                        JOIN public.ingredients i ON i.id = c.id
                         LEFT JOIN public.ingredient_aliases a ON a.ingredient_id = i.id
-                        WHERE {where_sql}
-                          AND (
-                              lower(i.slug) = lower(%(q_raw)s)
-                              OR public.norm_vi(i.name_vi) LIKE '%%' || %(nq)s || '%%'
-                              OR a.normalized_alias LIKE '%%' || %(nq)s || '%%'
-                              OR similarity(public.norm_vi(i.name_vi), %(nq)s) >= %(thr)s
-                              OR similarity(COALESCE(a.normalized_alias, ''), %(nq)s) >= %(thr)s
-                          )
                         GROUP BY i.id, i.slug, i.name_vi, i.category, i.is_active, i.fdc_id
                     )
                     SELECT *, COUNT(*) OVER() AS total_count
@@ -908,6 +1008,15 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
                         i.category,
                         i.is_active,
                         i.fdc_id,
+                        COALESCE(
+                            ARRAY(
+                                SELECT ia.alias
+                                FROM public.ingredient_aliases ia
+                                WHERE ia.ingredient_id = i.id
+                                ORDER BY ia.alias ASC
+                            ),
+                            '{{}}'::text[]
+                        ) AS aliases,
                         COUNT(*) OVER() AS total_count
                     FROM public.ingredients i
                     WHERE {where_sql}
@@ -966,12 +1075,29 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
         if q and q.strip():
             nq = norm_vi(q)
             where_clauses.append(
-                "(public.norm_vi(r.name_vi) LIKE '%%' || %s || '%%' OR similarity(public.norm_vi(r.name_vi), %s) >= %s)"
+                "("
+                "public.norm_vi(r.name_vi) LIKE '%%' || %s || '%%' "
+                "OR public.norm_vi(r.name_vi) %% %s "
+                "OR EXISTS ("
+                "  SELECT 1 FROM public.recipe_ingredients ri "
+                "  JOIN public.ingredients i ON i.id = ri.ingredient_id "
+                "  LEFT JOIN public.ingredient_aliases a ON a.ingredient_id = i.id "
+                "  WHERE ri.recipe_id = r.id AND ("
+                "    public.norm_vi(i.name_vi) LIKE '%%' || %s || '%%' "
+                "    OR a.normalized_alias LIKE '%%' || %s || '%%'"
+                "  )"
+                ")"
+                ")"
             )
-            params.extend([nq, nq, settings.trgm_similarity_threshold])
+            params.extend([nq, nq, nq, nq])
 
         where_sql = " AND ".join(where_clauses)
         with self._connect() as conn, conn.cursor() as cur:
+            if q and q.strip():
+                cur.execute(
+                    "SELECT set_config('pg_trgm.similarity_threshold', %s::text, true)",
+                    (float(settings.trgm_similarity_threshold),),
+                )
             cur.execute(
                 f"""
                 SELECT
@@ -1159,8 +1285,12 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             ],
         )
 
+    # THUẬT TOÁN: Tải Hàng loạt Toàn bộ Công thức Xuất bản, Nguyên liệu, Dị ứng & Bước nấu (Zero N+1, `TP 03`, `TP 08`)
+    # Cơ chế: Gom toàn bộ thành 4 câu truy vấn SQL dùng `= ANY(%s)` theo `recipe_ids` (gồm cả `recipe_steps`)
+    #         để `len(rec.steps)` chính xác tuyệt đối khi tính đặc trưng độ khó cho mô hình cá nhân hóa LR.
+    # Độ phức tạp: Time O(R + sum(I_r + S_r)), Space O(R + sum(I_r + S_r)).
     def get_all_published_recipes(self) -> list[RecipeRecord]:
-        """Batch-fetch all published recipes, their ingredients, and allergens in 3 SQL queries (zero N+1)."""
+        """Batch-fetch all published recipes, their ingredients, allergens, and steps in 4 SQL queries (zero N+1)."""
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
                 """
@@ -1227,6 +1357,21 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             )
             all_allergen_rows = cur.fetchall()
 
+            cur.execute(
+                """
+                SELECT
+                    recipe_id::text AS recipe_id,
+                    step_no,
+                    instruction,
+                    estimated_minutes
+                FROM public.recipe_steps
+                WHERE recipe_id::text = ANY(%s)
+                ORDER BY recipe_id, step_no ASC
+                """,
+                (recipe_ids,),
+            )
+            all_step_rows = cur.fetchall()
+
         ings_by_recipe: dict[str, list[RecipeIngredientRecord]] = {rid: [] for rid in recipe_ids}
         for ir in all_ing_rows:
             ings_by_recipe[ir["recipe_id"]].append(
@@ -1249,6 +1394,20 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
         for ar in all_allergen_rows:
             allergens_by_recipe[ar["recipe_id"]].append(ar["allergen_code"])
 
+        steps_by_recipe: dict[str, list[RecipeStepRecord]] = {rid: [] for rid in recipe_ids}
+        for sr in all_step_rows:
+            steps_by_recipe[sr["recipe_id"]].append(
+                RecipeStepRecord(
+                    step_no=int(sr["step_no"]),
+                    instruction=sr["instruction"],
+                    estimated_minutes=(
+                        int(sr["estimated_minutes"])
+                        if sr.get("estimated_minutes") is not None
+                        else None
+                    ),
+                )
+            )
+
         return [
             RecipeRecord(
                 id=r["id"],
@@ -1269,6 +1428,7 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
                 content_license=r.get("content_license"),
                 status=r["status"],
                 ingredients=ings_by_recipe.get(r["id"], []),
+                steps=steps_by_recipe.get(r["id"], []),
                 allergen_ids=allergens_by_recipe.get(r["id"], []),
             )
             for r in recipe_rows
@@ -1541,3 +1701,8 @@ def set_catalog_repo(repo: CatalogRepository | None) -> None:
         if callable(close_fn):
             close_fn()
     _default_repo = repo
+
+
+def close_catalog_repo() -> None:
+    """Release any active singleton catalog repository connection pool during app shutdown."""
+    set_catalog_repo(None)

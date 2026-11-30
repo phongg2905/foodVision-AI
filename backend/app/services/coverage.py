@@ -19,7 +19,39 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
-from app.core.database import RecipeRecord
+from app.core.database import IngredientRecord, RecipeRecord
+from app.core.seed_fixtures import (
+    ING_BAP_CAI,
+    ING_CAI_THIA,
+    ING_CHANH,
+    ING_CUA_DONG,
+    ING_HANH_TAY,
+    ING_HANH_TIM,
+    ING_ME_CHUA,
+    ING_MONG_TOI,
+    ING_RAU_DAY,
+    ING_RAU_MUONG,
+    ING_THIT_BA_CHI,
+    ING_THIT_HEO_SONG,
+    ING_TOM,
+)
+
+# Curated culinary substitution graph (`TP 05`): symmetric pairs with similarity weight in (0, 1)
+INGREDIENT_SUBSTITUTIONS: dict[str, tuple[tuple[str, float], ...]] = {
+    ING_THIT_BA_CHI: ((ING_THIT_HEO_SONG, 0.85),),
+    ING_THIT_HEO_SONG: ((ING_THIT_BA_CHI, 0.85),),
+    ING_HANH_TAY: ((ING_HANH_TIM, 0.80),),
+    ING_HANH_TIM: ((ING_HANH_TAY, 0.80),),
+    ING_BAP_CAI: ((ING_CAI_THIA, 0.75),),
+    ING_CAI_THIA: ((ING_BAP_CAI, 0.75),),
+    ING_RAU_MUONG: ((ING_MONG_TOI, 0.75),),
+    ING_MONG_TOI: ((ING_RAU_MUONG, 0.75), (ING_RAU_DAY, 0.75)),
+    ING_RAU_DAY: ((ING_MONG_TOI, 0.75),),
+    ING_CHANH: ((ING_ME_CHUA, 0.70),),
+    ING_ME_CHUA: ((ING_CHANH, 0.70),),
+    ING_CUA_DONG: ((ING_TOM, 0.65),),
+    ING_TOM: ((ING_CUA_DONG, 0.65),),
+}
 
 ROLE_WEIGHT_MAP: dict[str, float] = {
     "core": 4.0,
@@ -90,6 +122,63 @@ def compute_recipe_weighted_coverage(
         if w > 0:
             weights[ri.ingredient_id] = w
     return compute_weighted_coverage(weights, confirmed_available_ids)
+
+
+# THUẬT TOÁN: Bao phủ Nguyên liệu Có Trọng số Kèm Thay thế Tương đương Ẩm thực (`TP 05`)
+# Cơ chế: Với mỗi nguyên liệu bắt buộc bị thiếu (`i ∉ A`), tra cứu đồ thị thay thế `INGREDIENT_SUBSTITUTIONS`;
+#         nếu người dùng có nguyên liệu thay thế tương đương `j ∈ A` với hệ số `s_{ij} ∈ (0, 1)`, sinh ghi chú XAI
+#         và (khi `allow_substitutions=True`) cộng phần bao phủ giảm trọng số `s_{ij} * w_{r,i}` vào `C(r, A)`.
+# Độ phức tạp: Time O(|R_r| * deg_sub), Space O(|R_r|).
+def compute_recipe_coverage_with_substitutions(
+    recipe: RecipeRecord,
+    confirmed_available_ids: set[str],
+    *,
+    allow_substitutions: bool = False,
+    ingredient_map: Mapping[str, IngredientRecord] | None = None,
+) -> tuple[float, list[str]]:
+    """Compute weighted coverage `C(r, A)` plus human-readable culinary substitution notes."""
+    weights: dict[str, float] = {}
+    name_by_id: dict[str, str] = {}
+    if ingredient_map:
+        for iid, rec in ingredient_map.items():
+            name_by_id[iid] = rec.name_vi
+    for ri in recipe.ingredients:
+        name_by_id.setdefault(ri.ingredient_id, ri.name_vi)
+        if not ri.is_required:
+            continue
+        w = get_ingredient_role_weight(ri.role, ri.weight, ri.category)
+        if w > 0:
+            weights[ri.ingredient_id] = w
+
+    if not weights:
+        return 0.0, []
+    total_weight = sum(weights.values())
+    if total_weight <= 0.0:
+        return 0.0, []
+
+    matched_weight = 0.0
+    notes: list[str] = []
+    for ing_id, w in weights.items():
+        if ing_id in confirmed_available_ids:
+            matched_weight += w
+            continue
+        subs = INGREDIENT_SUBSTITUTIONS.get(ing_id, ())
+        best_sub: tuple[str, float] | None = None
+        for sub_id, sub_factor in subs:
+            if sub_id in confirmed_available_ids:
+                if best_sub is None or sub_factor > best_sub[1]:
+                    best_sub = (sub_id, sub_factor)
+        if best_sub is not None:
+            sub_id, sub_factor = best_sub
+            missing_name = name_by_id.get(ing_id, ing_id)
+            sub_name = name_by_id.get(sub_id, sub_id)
+            notes.append(
+                f"Có thể thay {missing_name} bằng {sub_name} (~{int(round(sub_factor * 100))}% tương đương)"
+            )
+            if allow_substitutions:
+                matched_weight += w * sub_factor
+
+    return min(1.0, matched_weight / total_weight), notes
 
 
 def compute_tversky_similarity(

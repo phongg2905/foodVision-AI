@@ -89,7 +89,11 @@ class YOLODetector(_DetectorInputGuardMixin, _DetectorPostprocessMixin):
         self.review_threshold = resolved_cfg.review_threshold
         self.timeout_ms = resolved_cfg.timeout_ms
         self._calibrator: ConfidenceCalibrator = (
-            calibrator if calibrator is not None else build_calibrator_from_env()
+            calibrator
+            if calibrator is not None
+            else build_calibrator_from_env(
+                use_artifact_default=(inference_backend is None)
+            )
         )
         self._backend = self._init_backend(inference_backend, resolved_cfg.artifact_path)
         self._loaded = False

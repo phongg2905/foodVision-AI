@@ -342,7 +342,7 @@ def run_full_stage5_yolo_evaluation(
     )
 
     weights_sha256, weights_bytes = compute_file_sha256(weights_path)
-    model_version = "yolo11n-foodvision-v1.0"
+    model_version = "yolo11s-foodvision-v1.1"
     if artifact_manifest_path.exists():
         art = json.loads(artifact_manifest_path.read_text(encoding="utf-8"))
         model_version = str(art.get("version", model_version))

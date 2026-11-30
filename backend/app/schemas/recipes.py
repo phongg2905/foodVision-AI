@@ -21,6 +21,11 @@ PORTION_SCALING_WARNING_VI = (
     "theo phép nhân khẩu phần."
 )
 
+RAW_PORTION_NOTE_VI = (
+    "Ước tính tính theo thành phần nguyên liệu thô (raw edible portion) từ USDA FoodData Central; "
+    "chưa bao gồm lượng dầu chiên hấp thụ thêm hoặc hao hụt nước/nhiệt trong quá trình nấu."
+)
+
 
 class USDANutritionEstimate(BaseModel):
     """Tier-2 quantitative nutrition estimate per recipe/servings (`TP 11`, `ADR-004`)."""
@@ -34,6 +39,9 @@ class USDANutritionEstimate(BaseModel):
     source_urls: list[str]
     scaling_factor: float = Field(..., gt=0.0)
     scaling_warning_vi: str | None = None
+    usda_coverage_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
+    excluded_optional_notes_vi: list[str] = Field(default_factory=list)
+    raw_portion_note_vi: str = RAW_PORTION_NOTE_VI
 
 
 class RecipeIngredientView(BaseModel):
@@ -45,6 +53,8 @@ class RecipeIngredientView(BaseModel):
     is_required: bool
     grams: float | None = None
     display_quantity: str | None
+    scaled_display_quantity: str | None = None
+    scaling_hint_vi: str | None = None
     sort_order: int
 
 

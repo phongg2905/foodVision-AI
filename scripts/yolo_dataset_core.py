@@ -103,7 +103,16 @@ RAW_CLASS_LUT: tuple[int, ...] = _build_raw_class_lut()
 SPLIT_ORDER: tuple[str, str, str] = ("train", "val", "test")
 TARGET_RATIOS: dict[str, float] = {"train": 0.70, "val": 0.15, "test": 0.15}
 MIN_INSTANCES_PER_CLASS = 80
-MIN_HARD_NEGATIVE_RATIO = 0.12
+MIN_HARD_NEGATIVE_RATIO = 0.16
+# Weak small-object classes oversampled strictly inside `train` split (0% val/test touch — `TP 01`)
+WEAK_SMALL_CLASS_OVERSAMPLE: dict[int, int] = {
+    6: 2,   # chili_pepper
+    7: 2,   # cucumber
+    9: 2,   # broccoli
+    10: 2,  # mushroom
+    14: 2,  # raw_shrimp
+    17: 2,  # scallion
+}
 DEFAULT_IO_WORKERS = min(32, (os.cpu_count() or 4) * 4)
 SCAN_BATCH_SIZE = 256
 

@@ -4,6 +4,50 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from app.core.seed_kb_extended import (
+    BASE_INGREDIENT_FDC_IDS,
+    EXTENDED_RECIPE_COVER_IMAGE_URLS,
+    ING_BI_DAO,
+    ING_BUN_TUOI,
+    ING_CA_TIM,
+    ING_CUA_DONG,
+    ING_DAU_PHONG,
+    ING_DAU_QUE,
+    ING_GIA_DO,
+    ING_ME_CHUA,
+    ING_MONG_TOI,
+    ING_MUOP_HUONG,
+    ING_RAU_DAY,
+    ING_SUON_HEO,
+    REC_BAP_CAI_CUON_THIT_HAP,
+    REC_BUN_RIEU_CUA_DONG,
+    REC_CA_CHIEN_SOT_CA_CHUA,
+    REC_CA_CHUA_NHOI_THIT_SOT_TRUNG,
+    REC_CA_HAP_GUNG_HANH,
+    REC_CA_ROT_XAO_DAU_QUE_THIT,
+    REC_CA_TIM_NUONG_MO_HANH,
+    REC_CANH_BAP_CAI_THIT_GUNG,
+    REC_CANH_BI_DAO_TOM,
+    REC_CANH_CHUA_CA_CA_CHUA,
+    REC_CANH_CUA_RAU_DAY,
+    REC_CANH_DAU_HU_NAM_CA_CHUA,
+    REC_CANH_KHOAI_TAY_CA_ROT_THIT,
+    REC_CANH_SUON_BI_DO_CA_ROT,
+    REC_CUA_DONG_RANG_ME,
+    REC_DAU_HU_CHIEN_SA_OT,
+    REC_DAU_HU_NHOI_THIT,
+    REC_GA_XAO_OT_CHUONG_HANH_TAY,
+    REC_MUC_XAO_OT_CHUONG_HANH_TAY,
+    REC_SALAD_DUA_LEO_CA_CHUA_EU,
+    REC_SUP_BAP_NGOT_GA_TRUNG,
+    REC_TOM_HAP_SA_GUNG,
+    REC_TOM_XAO_BONG_CAI_CA_ROT,
+    REC_TOM_XAO_DUA_LEO,
+    REC_TRUNG_CHIEN_OT_CHUONG_US,
+    build_extended_seed_ingredients,
+    build_extended_seed_recipes,
+)
+
 if TYPE_CHECKING:
     from app.core.database import AIModelRecord, IngredientRecord, RecipeRecord
 
@@ -51,7 +95,7 @@ ING_MUC_TUOI = "11111111-1111-4111-8111-111111111315"
 ING_INACTIVE = "11111111-1111-4111-8111-111111111199"
 
 MODEL_YOLO_V1 = "55555555-5555-4555-8555-555555555501"
-MODEL_YOLO_V1_VERSION = "yolo11n-foodvision-v1.0"
+MODEL_YOLO_V1_VERSION = "yolo11s-foodvision-v1.1"
 MODEL_YOLO_V1_SHA256 = "f72e4c58607722028f247002d6cc7afe63c6c5a4b6519118a045f14f761e03e5"
 
 REC_DAU_HU_SOT_CA = "22222222-2222-4222-8222-222222222201"
@@ -98,13 +142,14 @@ RECIPE_COVER_IMAGE_URLS: dict[str, str] = {
     REC_BO_XAO_OT_CHUONG_EU: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
     REC_BAP_NGOT_BO_TOI_US: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
     REC_RAU_MUONG_XAO_TOI: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+    **EXTENDED_RECIPE_COVER_IMAGE_URLS,
 }
 
 
 def build_default_seed_ingredients() -> list[IngredientRecord]:
     from app.core.database import IngredientRecord
 
-    return [
+    base_items: list[IngredientRecord] = [
         IngredientRecord(
             id="11111111-1111-4111-8111-111111111101",
             slug="ca-chua",
@@ -443,15 +488,20 @@ def build_default_seed_ingredients() -> list[IngredientRecord]:
             aliases=["mực ống", "mực lá", "squid"],
             allergen_ids=["shellfish"],
         ),
-        IngredientRecord(
-            id=ING_INACTIVE,
-            slug="nguyen-lieu-ngung-dung",
-            name_vi="Nguyên liệu ngưng dùng",
-            category="other",
-            is_active=False,
-            aliases=[],
-        ),
     ]
+    for ing in base_items:
+        if ing.fdc_id is None and ing.id in BASE_INGREDIENT_FDC_IDS:
+            ing.fdc_id = BASE_INGREDIENT_FDC_IDS[ing.id]
+
+    inactive_item = IngredientRecord(
+        id=ING_INACTIVE,
+        slug="nguyen-lieu-ngung-dung",
+        name_vi="Nguyên liệu ngưng dùng",
+        category="other",
+        is_active=False,
+        aliases=[],
+    )
+    return [*base_items, *build_extended_seed_ingredients(), inactive_item]
 
 
 def build_default_seed_recipes() -> list[RecipeRecord]:
@@ -1296,6 +1346,10 @@ def build_default_seed_recipes() -> list[RecipeRecord]:
                 RecipeStepRecord(2, "Phi thơm nửa phần tỏi, xào rau muống trên lửa lớn 7 phút với muối, nước mắm rồi thêm phần tỏi còn lại.", 7),
             ],
         ),
+    ]
+    ing_by_id = {ing.id: ing for ing in build_default_seed_ingredients()}
+    recipes.extend(build_extended_seed_recipes(ing_by_id))
+    recipes.append(
         RecipeRecord(
             id="22222222-2222-4222-8222-222222222299",
             slug="mon-nhap-chua-duyet",
@@ -1306,8 +1360,8 @@ def build_default_seed_recipes() -> list[RecipeRecord]:
             status="draft",
             ingredients=[],
             steps=[],
-        ),
-    ]
+        )
+    )
     for rec in recipes:
         if rec.cover_image_url is None and rec.id in RECIPE_COVER_IMAGE_URLS:
             rec.cover_image_url = RECIPE_COVER_IMAGE_URLS[rec.id]
@@ -1357,7 +1411,7 @@ def build_default_seed_ai_model() -> AIModelRecord:
     return AIModelRecord(
         id=MODEL_YOLO_V1,
         version=MODEL_YOLO_V1_VERSION,
-        family="yolo11n",
+        family="yolo11s",
         dataset_version="food-ingredients-v1.0",
         artifact_ref="weights/yolo/ingredients_best.pt",
         weights_sha256=MODEL_YOLO_V1_SHA256,
