@@ -95,8 +95,8 @@ ING_MUC_TUOI = "11111111-1111-4111-8111-111111111315"
 ING_INACTIVE = "11111111-1111-4111-8111-111111111199"
 
 MODEL_YOLO_V1 = "55555555-5555-4555-8555-555555555501"
-MODEL_YOLO_V1_VERSION = "yolo11s-foodvision-v1.1"
-MODEL_YOLO_V1_SHA256 = "f72e4c58607722028f247002d6cc7afe63c6c5a4b6519118a045f14f761e03e5"
+MODEL_YOLO_V1_VERSION = "yolo11m-foodvision-v1.2"
+MODEL_YOLO_V1_SHA256 = "f37acbab26b2168f3e9adb45cabbebc6da7ce84babc9f11b8854c8ab5421cc1c"
 
 REC_DAU_HU_SOT_CA = "22222222-2222-4222-8222-222222222201"
 REC_CANH_CA_CHUA_TRUNG = "22222222-2222-4222-8222-222222222202"
@@ -1411,7 +1411,7 @@ def build_default_seed_ai_model() -> AIModelRecord:
     return AIModelRecord(
         id=MODEL_YOLO_V1,
         version=MODEL_YOLO_V1_VERSION,
-        family="yolo11s",
+        family="yolo11m",
         dataset_version="food-ingredients-v1.0",
         artifact_ref="weights/yolo/ingredients_best.pt",
         weights_sha256=MODEL_YOLO_V1_SHA256,

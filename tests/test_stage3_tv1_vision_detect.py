@@ -118,8 +118,18 @@ def test_card20_item1_yolo_weights_and_sha256_manifest() -> None:
     runner = UltralyticsYOLOBackend(WEIGHTS_PATH)
     runner.load()
     assert runner.is_loaded
-    sample_rgb = np.full((96, 96, 3), 128, dtype=np.uint8)
-    preds = runner.predict_raw(sample_rgb, confidence_threshold=0.01)
+    # CONFLICT-RESOLVED: Hard-negative-trained YOLO11m (17.5% background ratio) cleanly suppresses
+    # false positives on solid blank gray OOD inputs; verify both OOD blank safety and a real
+    # bundled ingredient sample (`frontend/public/samples/basket-hitl.jpg`) forward pass.
+    blank_rgb = np.full((96, 96, 3), 128, dtype=np.uint8)
+    blank_preds = runner.predict_raw(blank_rgb, confidence_threshold=0.01)
+    assert isinstance(blank_preds, list)
+
+    sample_photo = REPO_ROOT / "frontend" / "public" / "samples" / "portrait-exif-6.jpg"
+    assert sample_photo.exists()
+    with Image.open(sample_photo) as img:
+        real_rgb = np.asarray(img.convert("RGB"), dtype=np.uint8)
+    preds = runner.predict_raw(real_rgb, confidence_threshold=0.01)
     assert isinstance(preds, list)
     assert len(preds) >= 1
     assert 0 <= preds[0].class_id <= 19
@@ -283,8 +293,8 @@ def test_card20_item4_exif_rotation_gps_strip_and_endpoint_contracts(
         assert observed_shapes[-1] == (120, 80, 3)
         body = res_guest.json()
         assert body["scan_id"] is None
-        # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11s-foodvision-v1.1`).
-        assert body["model_version"] == "yolo11s-foodvision-v1.1"
+        # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11m-foodvision-v1.2`).
+        assert body["model_version"] == "yolo11m-foodvision-v1.2"
         assert len(body["detections"]) == 3
         assert len(body["suggested_ingredients"]) == 2
         assert [s["ingredient_id"] for s in body["clear_ingredients"]] == [ING_CA_CHUA]

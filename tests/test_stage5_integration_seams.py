@@ -107,8 +107,8 @@ def test_a1_scan_session_detail_hydrates_flat_ai_detect_rows_without_500() -> No
     assert r_detail.status_code == 200, r_detail.text
     body = r_detail.json()
     assert body["id"] == session.id
-    # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11s-foodvision-v1.1`).
-    assert body["model_version"] == "yolo11s-foodvision-v1.1"
+    # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11m-foodvision-v1.2`).
+    assert body["model_version"] == "yolo11m-foodvision-v1.2"
     assert len(body["detections"]) == 2
     assert body["detections"][0]["class_name"] == "tomato"
     assert body["detections"][0]["ingredient_name"] == "Cà chua"

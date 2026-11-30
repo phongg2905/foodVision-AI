@@ -86,7 +86,7 @@ class Settings:
     )
     active_model_version: str = field(
         default_factory=lambda: os.getenv(
-            "ACTIVE_MODEL_VERSION", "yolo11s-foodvision-v1.1"
+            "ACTIVE_MODEL_VERSION", "yolo11m-foodvision-v1.2"
         )
     )
     enable_clip_fallback: bool = field(

@@ -1,33 +1,44 @@
 {
   "model_id": "55555555-5555-4555-8555-555555555501",
-  "version": "yolo11s-foodvision-v1.1",
-  "family": "yolo11s",
+  "version": "yolo11m-foodvision-v1.2",
+  "family": "yolo11m",
   "training_backend": "ultralytics_gpu_imported",
   "dataset_version": "food-ingredients-v1.0",
   "dataset_manifest_sha256": "5eb7b1e7500127be479431abb0fd27a000d071aa7f63c6b77f8fc983390866e5",
   "locked_eval_class_count": 20,
   "artifact_ref": "weights/yolo/ingredients_best.pt",
-  "weights_sha256": "f72e4c58607722028f247002d6cc7afe63c6c5a4b6519118a045f14f761e03e5",
-  "weights_size_bytes": 19192410,
+  "weights_sha256": "f37acbab26b2168f3e9adb45cabbebc6da7ce84babc9f11b8854c8ab5421cc1c",
+  "weights_size_bytes": 40592251,
   "class_count": 20,
   "confidence_threshold": 0.25,
   "review_threshold": 0.8,
   "status": "active",
   "hyperparameters": {
-    "model_family": "yolo11s",
+    "model_family": "yolo11m",
     "imgsz": 640,
     "epochs": 55,
     "patience": 15,
     "mosaic": 0.7,
+    "close_mosaic": 10,
     "mixup": 0.05,
-    "copy_paste": 0.15,
+    "copy_paste": 0.2,
     "cos_lr": true,
+    "hard_negative_train_ratio": 0.175,
     "confidence_threshold": 0.25,
     "review_threshold": 0.8,
     "nms_iou_threshold": 0.5
   },
   "pilot_metrics": {
-    "imported_from": "ingredients_best_v11_s640.pt"
+    "imported_from": "ingredients_best_v12_m640.pt",
+    "epochs_completed": 55,
+    "best_epoch": 39,
+    "best_fitness": 0.39965,
+    "close_mosaic_verified": true,
+    "val_map50_best": 0.648,
+    "val_map50_95_best": 0.4,
+    "test_map50": 0.6156,
+    "test_map50_95": 0.3614,
+    "ep55_final_max_weight_diff": 0.0
   },
   "labels": [
     {
@@ -191,25 +202,25 @@
       "category": "vegetable"
     }
   ],
-  "exported_at": "2026-11-22T19:20:42.358076+00:00",
+  "exported_at": "2026-11-30T14:29:19.511977+00:00",
   "calibration": {
     "enabled": true,
     "method": "platt_scaling",
-    "temperature": 0.927991,
-    "platt_scale_a": 1.07054,
-    "platt_shift_b": 0.0,
+    "temperature": 0.98954,
+    "platt_scale_a": 1.064674,
+    "platt_shift_b": -0.104199,
     "per_class_params": {
       "0": [
-        1.12,
+        0.996375,
         0.0
       ],
       "1": [
-        1.062724,
-        0.0
+        1.12,
+        -0.088368
       ],
       "2": [
-        1.107768,
-        -0.194374
+        1.00828,
+        -0.172209
       ],
       "3": [
         1.12,
@@ -220,51 +231,51 @@
         0.0
       ],
       "5": [
-        1.099636,
-        0.0
+        1.12,
+        -0.007954
       ],
       "6": [
-        0.973525,
-        -0.133941
+        0.914467,
+        -0.275635
       ],
       "7": [
-        1.054896,
+        1.12,
         0.0
       ],
       "8": [
-        0.93116,
-        -0.201344
+        0.74509,
+        -0.402891
       ],
       "9": [
-        1.12,
-        -0.088285
+        0.988621,
+        -0.084305
       ],
       "10": [
-        0.730828,
-        -0.068671
+        0.889294,
+        -0.212253
       ],
       "11": [
         1.12,
-        -0.017872
+        -0.199961
       ],
       "12": [
         1.12,
         0.0
       ],
       "13": [
-        1.100813,
+        1.07288,
         0.0
       ],
       "14": [
-        1.12,
-        -0.177996
+        1.014032,
+        -0.45619
       ],
       "15": [
-        0.918461,
-        -0.412295
+        1.12,
+        0.0
       ],
       "16": [
-        1.101508,
+        1.12,
         0.0
       ],
       "17": [
@@ -273,32 +284,32 @@
       ],
       "18": [
         1.12,
-        -0.004116
+        -0.141589
       ],
       "19": [
-        0.623232,
-        -0.037085
+        0.655274,
+        -0.185736
       ]
     },
     "fitted_on_split": "val",
-    "fitted_at_utc": "2026-11-30T07:11:59.910043+00:00",
+    "fitted_at_utc": "2026-11-30T14:48:31.508511+00:00",
     "val_images_evaluated": 1470,
-    "val_detections_evaluated": 3091,
-    "val_nll_before": 0.518887,
-    "val_nll_after": 0.502759,
-    "val_ece_before": 0.033298,
-    "val_ece_after": 0.047734,
-    "val_high_conf_fp_before_tau80": 126,
-    "val_high_conf_fp_after_tau80": 80,
+    "val_detections_evaluated": 3156,
+    "val_nll_before": 0.519818,
+    "val_nll_after": 0.495762,
+    "val_ece_before": 0.042725,
+    "val_ece_after": 0.036253,
+    "val_high_conf_fp_before_tau80": 178,
+    "val_high_conf_fp_after_tau80": 107,
     "test_images_evaluated": 1314,
-    "test_detections_evaluated": 3031,
-    "test_nll_before": 0.499904,
-    "test_nll_after": 0.499262,
-    "test_ece_before": 0.03714,
-    "test_ece_after": 0.046372,
-    "test_high_conf_fp_before_tau80": 123,
-    "test_high_conf_fp_after_tau80": 113,
-    "test_ood_high_conf_fp_before_tau80": 16,
-    "test_ood_high_conf_fp_after_tau80": 17
+    "test_detections_evaluated": 3329,
+    "test_nll_before": 0.478731,
+    "test_nll_after": 0.473727,
+    "test_ece_before": 0.041217,
+    "test_ece_after": 0.037748,
+    "test_high_conf_fp_before_tau80": 144,
+    "test_high_conf_fp_after_tau80": 131,
+    "test_ood_high_conf_fp_before_tau80": 20,
+    "test_ood_high_conf_fp_after_tau80": 15
   }
 }

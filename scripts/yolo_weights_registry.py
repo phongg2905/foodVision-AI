@@ -108,12 +108,13 @@ def write_yolo_artifact_manifest(
 
     weights_sha256, weights_size_bytes = compute_file_sha256(weights_path)
     dataset_sha256, locked_eval_k = read_dataset_manifest_meta()
-    family_str = str(hyperparameters.get("model_family", "yolo11s"))
-    version_str = (
-        "yolo11s-foodvision-v1.1"
-        if family_str in ("yolo11s", "yolo11m")
-        else "yolo11n-foodvision-v1.0"
-    )
+    family_str = str(hyperparameters.get("model_family", "yolo11m"))
+    if family_str == "yolo11m":
+        version_str = "yolo11m-foodvision-v1.2"
+    elif family_str == "yolo11s":
+        version_str = "yolo11s-foodvision-v1.1"
+    else:
+        version_str = "yolo11n-foodvision-v1.0"
 
     existing_calibration: dict[str, Any] | None = None
     if artifact_manifest_path.exists():
@@ -185,20 +186,26 @@ def import_external_yolo_weights(
     if source_pt_path.resolve() != weights_path.resolve():
         shutil.copyfile(source_pt_path, weights_path)
 
-    inferred_family = "yolo11s" if (
-        "11s" in source_pt_path.name.lower()
-        or "_s640" in source_pt_path.name.lower()
-        or source_pt_path.stat().st_size > 12_000_000
-    ) else "yolo11n"
+    name_l = source_pt_path.name.lower()
+    size_b = source_pt_path.stat().st_size
+    if "11m" in name_l or "_m640" in name_l or "_m800" in name_l or size_b > 30_000_000:
+        inferred_family = "yolo11m"
+    elif "11s" in name_l or "_s640" in name_l or "_s800" in name_l or size_b > 12_000_000:
+        inferred_family = "yolo11s"
+    else:
+        inferred_family = "yolo11n"
+    is_upgraded = inferred_family in ("yolo11s", "yolo11m")
     hparams = hyperparameters or {
         "model_family": inferred_family,
         "imgsz": 640,
-        "epochs": 55 if inferred_family == "yolo11s" else 100,
-        "patience": 15 if inferred_family == "yolo11s" else 20,
+        "epochs": 55 if is_upgraded else 100,
+        "patience": 15 if is_upgraded else 20,
         "mosaic": 0.7,
-        "mixup": 0.05 if inferred_family == "yolo11s" else 0.1,
-        "copy_paste": 0.15 if inferred_family == "yolo11s" else 0.0,
-        "cos_lr": True if inferred_family == "yolo11s" else False,
+        "close_mosaic": 10 if inferred_family == "yolo11m" else 0,
+        "mixup": 0.05 if is_upgraded else 0.1,
+        "copy_paste": 0.20 if inferred_family == "yolo11m" else (0.15 if inferred_family == "yolo11s" else 0.0),
+        "cos_lr": is_upgraded,
+        "hard_negative_train_ratio": 0.175 if inferred_family == "yolo11m" else 0.122,
         "confidence_threshold": 0.25,
         "review_threshold": 0.80,
         "nms_iou_threshold": 0.50,
