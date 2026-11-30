@@ -1,8 +1,14 @@
 import React from 'react';
-import { Search, X } from 'lucide-react';
+import { LogIn, Search, ShieldCheck, User, X } from 'lucide-react';
+import { AuthUser } from '../../features/auth/AuthContext';
 import { BotanicalDecor } from './BotanicalDecor';
 
-export type ActiveTab = 'catalog' | 'kitchen' | 'recommendations';
+export type ActiveTab =
+  | 'catalog'
+  | 'kitchen'
+  | 'recommendations'
+  | 'profile'
+  | 'admin';
 
 export interface AppLayoutProps {
   activeTab: ActiveTab;
@@ -11,6 +17,8 @@ export interface AppLayoutProps {
   quickSearchQuery?: string;
   onQuickSearchChange?: (query: string) => void;
   onQuickSearchSubmit?: () => void;
+  currentUser?: AuthUser | null;
+  onOpenAuthModal?: () => void;
   children: React.ReactNode;
 }
 
@@ -21,6 +29,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   quickSearchQuery = '',
   onQuickSearchChange,
   onQuickSearchSubmit,
+  currentUser = null,
+  onOpenAuthModal,
   children,
 }) => {
   const isKitchenStudio =
@@ -104,39 +114,87 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
             </button>
           </nav>
 
-          {/* Phải: Duy nhất ô tìm kiếm nhanh thanh thoát, không nút trùng lặp */}
-          {onQuickSearchChange && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                onQuickSearchSubmit?.();
-              }}
-              className="hidden min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-[#FFF8F0] px-4 py-1.5 shadow-[0_4px_14px_rgba(24,21,18,0.05)] transition focus-within:ring-2 focus-within:ring-[#B4490E] sm:flex sm:w-56 lg:w-60 xl:w-64"
-            >
-              <Search
-                className="h-3.5 w-3.5 shrink-0 text-[#6B5E52]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={quickSearchQuery}
-                onChange={(e) => onQuickSearchChange(e.target.value)}
-                placeholder="Tìm món ăn..."
-                aria-label="Tìm nhanh công thức trên thanh đầu trang"
-                className="w-full border-0 bg-transparent p-0 text-[13px] text-[#181512] placeholder:text-[#6B5E52] focus:outline-none focus:ring-0"
-              />
-              {quickSearchQuery.length > 0 && (
+          {/* Phải: Ô tìm kiếm nhanh & nút Hồ sơ / Đăng nhập / Admin CMS */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            {onQuickSearchChange && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onQuickSearchSubmit?.();
+                }}
+                className="hidden min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-[#FFF8F0] px-4 py-1.5 shadow-[0_4px_14px_rgba(24,21,18,0.05)] transition focus-within:ring-2 focus-within:ring-[#B4490E] sm:flex sm:w-52 lg:w-56"
+              >
+                <Search
+                  className="h-3.5 w-3.5 shrink-0 text-[#6B5E52]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={quickSearchQuery}
+                  onChange={(e) => onQuickSearchChange(e.target.value)}
+                  placeholder="Tìm món ăn..."
+                  aria-label="Tìm nhanh công thức trên thanh đầu trang"
+                  className="w-full border-0 bg-transparent p-0 text-[13px] text-[#181512] placeholder:text-[#6B5E52] focus:outline-none focus:ring-0"
+                />
+                {quickSearchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label="Xóa tìm nhanh"
+                    onClick={() => onQuickSearchChange('')}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#595047] hover:text-[#181512]"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+              </form>
+            )}
+
+            {currentUser?.role === 'admin' && (
+              <button
+                type="button"
+                data-testid="nav-tab-admin"
+                onClick={() => onTabChange('admin')}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+                  activeTab === 'admin'
+                    ? 'bg-[#181512] text-white'
+                    : 'bg-[#FFF8F0] text-[#4A4037] hover:text-[#B4490E]'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden md:inline">Admin CMS</span>
+              </button>
+            )}
+
+            {currentUser ? (
+              <button
+                type="button"
+                data-testid="nav-tab-profile"
+                onClick={() => onTabChange('profile')}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+                  activeTab === 'profile'
+                    ? 'bg-[#B4490E] text-white'
+                    : 'bg-[#FFF8F0] text-[#181512] hover:bg-[#EFE2D2]'
+                }`}
+              >
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="max-w-[110px] truncate">
+                  {currentUser.displayName}
+                </span>
+              </button>
+            ) : (
+              onOpenAuthModal && (
                 <button
                   type="button"
-                  aria-label="Xóa tìm nhanh"
-                  onClick={() => onQuickSearchChange('')}
-                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#595047] hover:text-[#181512]"
+                  data-testid="nav-login-btn"
+                  onClick={onOpenAuthModal}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FFF8F0] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#181512] shadow-[0_4px_14px_rgba(24,21,18,0.05)] transition hover:bg-[#B4490E] hover:text-white"
                 >
-                  <X className="h-3 w-3" aria-hidden="true" />
+                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Đăng nhập</span>
                 </button>
-              )}
-            </form>
-          )}
+              )
+            )}
+          </div>
         </div>
 
         {/* Thanh điều hướng 2 cột cân đối cho Mobile & Tablet (< lg) */}

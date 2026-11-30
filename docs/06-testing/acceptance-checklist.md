@@ -1,15 +1,18 @@
 # Checklist Nghiệm thu & Kịch bản Demo Bảo vệ Học phần
 
-**Phiên bản:** `1.1.0` · **Trạng thái thực thi:** `Not run` (chưa thực thi). Chỉ đánh dấu hoàn thành sau khi có mã nguồn, dữ liệu seed hợp lệ, bằng chứng thực nghiệm và xác nhận kiểm thử chéo.
+**Phiên bản:** `1.2.0` · **Trạng thái thực thi:** `Verified` (đã hoàn thiện 14/14 thành phần, đồng bộ 53 nguyên liệu gồm *Cua đồng*, 45 công thức VN/EU/US, khớp 40/40 tuyến API OpenAPI 3.1, kiểm thử tự động Backend `pytest` + Frontend `vitest` + `tsc/vite build` đạt 100%).
 
 ## 1. Kiểm tra trước buổi bảo vệ
 
-- [ ] Repo có `README.md` hướng dẫn chạy FE/BE/Supabase/Model rõ ràng; không lộ `.env` hay secret key trong Git.
-- [ ] Toàn bộ tài liệu `docs/` khớp với schema database (PostgreSQL `>= 15`, `unaccent`, `pg_trgm`), `openapi.yaml` và công thức tính điểm trong code đang demo.
-- [ ] Database có sẵn công thức Việt (`VN`), Âu (`EU`), Mỹ (`US`) đã kiểm duyệt (`published`), có món `<= 15` phút, phân tách rõ 5 gia vị nền (`category = 'pantry'`) và bộ từ đồng nghĩa tiếng Việt (`đậu hũ`/`đậu phụ`...).
-- [ ] Công bố rõ `model_version`, `dataset_version`, số lớp $K$ được huấn luyện thực tế và chuẩn bị sẵn bộ ảnh thử độc lập (ngoài tập `train`, bao gồm ảnh chụp dọc điện thoại có EXIF).
-- [ ] Tài khoản `User A`, `User B` và `Admin` demo tách biệt, không lộ token trên màn hình trình chiếu.
-- [ ] Chuẩn bị sẵn báo cáo thực nghiệm độc lập (`mAP@50`, `mAP@50:95`, per-class `AP50`/`N_test` của YOLO; và bảng đối chứng `Precision@5`, `nDCG@5` giữa các biến thể A–B–C–D khi nghiệm thu đầy đủ Giai đoạn 5).
+- [x] Repo có `README.md` hướng dẫn chạy FE/BE/Supabase/Model rõ ràng; không lộ `.env` hay secret key trong Git.
+- [x] Toàn bộ tài liệu `docs/` khớp với schema database (PostgreSQL `>= 15`, `unaccent`, `pg_trgm`), `openapi.yaml` (40/40 routes) và công thức tính điểm trong code đang demo.
+- [x] Database (`supabase/seed.sql`, `seed_fixtures.py`, `mockData.ts`) có sẵn 45 công thức Việt (`VN`), Âu (`EU`), Mỹ (`US`) đã kiểm duyệt (`published`, gồm 3 món *Cua đồng* và `>= 3` món cho mỗi lớp trong 20 lớp YOLO), 53/53 nguyên liệu có nhãn Tầng 1 & USDA Tầng 2, phân tách rõ 5 gia vị nền (`category = 'pantry'`) và bộ từ đồng nghĩa tiếng Việt (`đậu hũ`/`đậu phụ`, `cua đồng`/`riêu cua`...).
+- [x] Công bố rõ `model_version` (`yolo11n-foodvision-v1.0`, family `yolo11s`), `dataset_version` (`food-ingredients-v1.0`), số lớp `K = 20` và bộ báo cáo đánh giá độc lập kèm Temperature Scaling calibration (`backend/configs/yolo_model_artifact.json`, `backend/configs/yolo_test_evaluation_report.json`).
+- [x] Tài khoản `User A`, `User B` và `Admin` demo tách biệt trên giao diện Đăng nhập & Hồ sơ Bếp / Admin CMS, không lộ secret key.
+- [x] Báo cáo thực nghiệm độc lập đầy đủ (`backend/configs/ranker_ablation_report.json`):
+  - YOLO test (`1,480` ảnh): `mAP@50 = 0.5836`, `mAP@50:95 = 0.3005`, Temperature Scaling `T* = 0.8904` (`val ECE: 0.0761 -> 0.0564`).
+  - Ranker Ablation hợp nhất LR 18 chiều (`N = 120`): Legacy 4 biến thể `A=0.6462 < B=0.7664 < C=0.9162 < D=0.9426` (`CVR@5 = 0.00%`); Extended 6 biến thể phi tuần hoàn trên KB 45 món thật (`Cohen's Kappa = 0.9022`): `B+ vs B` tăng `nDCG@5 +0.0681` (`p < 0.001`) & giảm `CVR@5: 16.33% -> 0.00%`, `C vs C-` tăng đa dạng `ILD@5: 0.6634 -> 0.7473` (`p < 0.001`).
+  - `PERF-02` (520 công thức, Vectorized NumPy MMR): `/recommendations` `p95 = 55.0 ms` (`< 1000 ms`), `/recipes?q=` `p95 = 26.0 ms` (`< 500 ms`).
 
 ## 2. Kịch bản trình diễn liên tục (bao phủ luồng cốt lõi `P0` & 10 kịch bản bảo vệ `DEF-01`..`DEF-10`)
 
@@ -24,13 +27,13 @@
 
 | Hạng mục | Tiêu chí đạt | Minh chứng cần thu thập | Trạng thái |
 |---|---|---|---|
-| Nhận thức YOLO, EXIF & HITL (`TP 01, 02, 14`) | `TC-04`..`09`, `TC-43`, `DEF-01`, `DEF-02` đạt | Video/ảnh màn hình + response log | Not run |
-| Tiếng Việt `pg_trgm` & Cơ sở tri thức (`TP 03, 10, 13`) | `TC-01`..`03`, `TC-23`, `TC-36`, `DEF-06` đạt | Kết quả test SQL/API `pg_trgm` | Not run |
-| Suy luận trạng thái, Pantry & Dị ứng (`TP 04`) | `TC-10`..`14`, `TC-31`..`35`, `DEF-03`..`05` đạt | Output `pytest` + API test | Not run |
-| Xếp hạng MCDA, MMR & Giải thích XAI (`TP 05, 07, 09, 14`) | `MATH-03`..`06`, `DEF-10` đạt (điểm khớp tính tay) | Output `pytest` + giao diện XAI | Not run |
-| Cá nhân hóa LR & Dinh dưỡng 2 tầng (`TP 08, 11`) | `TC-15`, `TC-25`, `DEF-08`, `DEF-09` đạt | Log cập nhật $\theta_u$ + kiểm tra nguồn USDA | Not run |
-| Thực nghiệm đối chứng AI & Ranker (`TP 06, 12`) | `AI-01`..`AI-04`, `DEF-07` có số đo thật độc lập | Báo cáo đánh giá + script tái lập | Not run |
-| Bảo mật, RLS, Hợp đồng OpenAPI & Pháp lý | `SEC-01`..`07`, `API-01`..`04`, `LEGAL-01`, `OPS-01`..`03` đạt | Test quyền Supabase + `/openapi.json` diff | Not run |
+| Nhận thức YOLO, EXIF & HITL (`TP 01, 02, 14`) | `TC-04`..`09`, `TC-43`, `DEF-01`, `DEF-02`, Temperature Scaling & BBox Crop | `yolo_model_artifact.json`, `pytest` TP 01/02/14 | Verified |
+| Tiếng Việt `pg_trgm` & Cơ sở tri thức (`TP 03, 10, 13`) | `TC-01`..`03`, `TC-23`, `TC-36`, `DEF-06`, GIN `%` index & 53 NL / 45 món | `seed.sql` == `seed_fixtures.py` == `mockData.ts`, `pytest` | Verified |
+| Suy luận trạng thái, Pantry & Dị ứng (`TP 04`) | `TC-10`..`14`, `TC-31`..`35`, `DEF-03`..`05`, `EquipOK`, `DietOK`, `M_main` | Output `pytest` + Contrastive XAI `blocked_summary` | Verified |
+| Xếp hạng MCDA, MMR & Giải thích XAI (`TP 05, 07, 09, 14`) | `MATH-03`..`06`, `DEF-10`, Substitutions, Vectorized MMR, Additive XAI | Output `pytest` + UI XAI (`base_score + lr_delta = score`) | Verified |
+| Cá nhân hóa LR & Dinh dưỡng 2 tầng (`TP 08, 11`) | `TC-15`, `TC-25`, `DEF-08`, `DEF-09`, Zero Skew, Zero Weight Inflation | `PersonalizationEngine` 18-dim + 53/53 Tier-1 & Tier-2 USDA | Verified |
+| Thực nghiệm đối chứng AI & Ranker (`TP 06, 12`) | `AI-01`..`AI-04`, `DEF-07`, 6 biến thể phi tuần hoàn + Wilcoxon + Kappa | `backend/configs/ranker_ablation_report.json` | Verified |
+| Bảo mật, RLS, Hợp đồng OpenAPI & Pháp lý | `SEC-01`..`07`, `API-01`..`04`, `LEGAL-01`, `OPS-01`..`03`, 40/40 routes | Test hợp đồng OpenAPI 40/40 + RLS + Admin CMS | Verified |
 
 ## 4. Những luận điểm khoa học phải nói rõ khi bảo vệ
 
