@@ -78,6 +78,12 @@ def remove_favorite(
     repo: Any = Depends(get_catalog_repo),
 ) -> Response:
     repo.remove_user_favorite(user_id=user_id, recipe_id=str(recipe_id))
+    record_user_signal_to_personalization_engine(
+        repo,
+        user_id=user_id,
+        recipe_id=str(recipe_id),
+        signal_type="favorite_removed",
+    )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

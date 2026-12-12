@@ -215,14 +215,35 @@ def build_default_nutrition_tags() -> list[NutritionTagRecord]:
             id="33333333-3333-4333-8333-333333333301",
             code="HIGH_PROTEIN_PLANT",
             name_vi="Giàu đạm thực vật",
-            description="Cung cấp protein thực vật lành mạnh từ đậu nành.",
+            description="Cung cấp protein thực vật lành mạnh từ họ đậu.",
             is_active=True,
         ),
         NutritionTagRecord(
             id="33333333-3333-4333-8333-333333333302",
-            code="LYCOPENE_ANTIOXIDANT",
+            code="HIGH_PROTEIN_ANIMAL",
+            name_vi="Giàu đạm động vật",
+            description="Cung cấp axit amin thiết yếu từ thịt, cá, trứng và hải sản.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333303",
+            code="HIGH_FIBER_VITAMIN",
+            name_vi="Giàu chất xơ và vitamin",
+            description="Hỗ trợ tiêu hóa và bổ sung vi chất tự nhiên từ rau củ tươi.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333304",
+            code="ANTIOXIDANT_LYCOPENE",
             name_vi="Giàu chất chống oxy hóa",
-            description="Cung cấp lycopene và vitamin tự nhiên từ rau quả tươi.",
+            description="Chứa hợp chất thực vật như lycopene và beta-carotene.",
+            is_active=True,
+        ),
+        NutritionTagRecord(
+            id="33333333-3333-4333-8333-333333333305",
+            code="COMPLEX_CARB_ENERGY",
+            name_vi="Nguồn tinh bột cung cấp năng lượng",
+            description="Cung cấp carbohydrate phục vụ hoạt động thể chất hằng ngày.",
             is_active=True,
         ),
         NutritionTagRecord(
@@ -253,21 +274,54 @@ class InMemoryAdminMixin:
     _audit_logs: list[AuditLogRecord]
 
     def _init_admin_state(self) -> None:
+        from app.core.seed_kb_extended import ALL_NUTRITION_TAG_LINKS
+
         self._profiles = {DEFAULT_ADMIN_ID: "admin"}
         self._nutrition_tags = {t.id: t for t in build_default_nutrition_tags()}
-        self._ingredient_nutrition_tags = {
-            "11111111-1111-4111-8111-111111111103": [
+        self._ingredient_nutrition_tags = {}
+        for ing_id, tag_id, src_url, note in ALL_NUTRITION_TAG_LINKS:
+            self._ingredient_nutrition_tags.setdefault(ing_id, []).append(
                 IngredientTagLinkRecord(
-                    ingredient_id="11111111-1111-4111-8111-111111111103",
-                    nutrition_tag_id="33333333-3333-4333-8333-333333333301",
-                    source_url="https://fdc.nal.usda.gov/",
-                    note="Đậu hũ cung cấp đạm thực vật.",
+                    ingredient_id=ing_id,
+                    nutrition_tag_id=tag_id,
+                    source_url=src_url,
+                    note=note,
                 )
-            ]
-        }
+            )
         self._ai_models = {}
         self._ai_labels = {}
         self._audit_logs = []
+        # Hydrate Tier-1 `nutrition_evidence` for all seeded recipes from `ALL_NUTRITION_TAG_LINKS` (`TP 11`)
+        from app.core.database import NutritionEvidenceRecord
+
+        for rec in self._recipes.values():
+            if rec.nutrition_evidence:
+                continue
+            grouped_urls: dict[str, list[str]] = {}
+            grouped_note: dict[str, str | None] = {}
+            for ri in rec.ingredients:
+                for link in self._ingredient_nutrition_tags.get(ri.ingredient_id, []):
+                    tag = self._nutrition_tags.get(link.nutrition_tag_id)
+                    if tag is None or not tag.is_active:
+                        continue
+                    urls = grouped_urls.setdefault(tag.id, [])
+                    if link.source_url not in urls:
+                        urls.append(link.source_url)
+                    if grouped_note.get(tag.id) is None and link.note:
+                        grouped_note[tag.id] = link.note
+            rec.nutrition_evidence = [
+                NutritionEvidenceRecord(
+                    tag_id=t.id,
+                    tag_code=t.code,
+                    tag_name_vi=t.name_vi,
+                    tag_description=t.description,
+                    tag_is_active=t.is_active,
+                    source_urls=grouped_urls[t.id],
+                    note=grouped_note.get(t.id),
+                )
+                for t in sorted(self._nutrition_tags.values(), key=lambda x: x.code)
+                if t.id in grouped_urls
+            ]
 
     def _sync_active_ai_model_to_admin(self, active_model: Any) -> None:
         """Populate in-memory Admin `_ai_models` and `_ai_labels` from a runtime `AIModelRecord` (`A5`)."""

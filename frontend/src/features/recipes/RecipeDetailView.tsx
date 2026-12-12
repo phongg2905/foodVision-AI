@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ExternalLink, Minus, Plus } from 'lucide-react';
+import {
+  ChevronDown,
+  ExternalLink,
+  Heart,
+  Minus,
+  Plus,
+  Send,
+  Star,
+} from 'lucide-react';
 import {
   PORTION_SCALING_WARNING_VI,
   getRecipeById,
@@ -10,15 +18,18 @@ import {
   RecipeDetail,
   RecipeIngredientView,
 } from '../../shared/api/types';
+import { submitRecipeFeedback } from '../../shared/api/userFeaturesApi';
 import { BotanicalDecor } from '../../shared/components/BotanicalDecor';
 import { formatScoreValue } from '../../shared/utils/formatters';
 import { resolveRecipeCoverUrl } from '../../shared/utils/recipeCover';
+import { useAuth } from '../auth/AuthContext';
 
 export interface RecipeDetailViewProps {
   recipeId: string;
   backLabel: string;
   recommendationContext?: RecommendationItem;
   onBack: () => void;
+  onOpenAuthModal?: () => void;
 }
 
 const CUISINE_BADGE_MAP: Record<CuisineCode, string> = {
@@ -88,7 +99,9 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   backLabel,
   recommendationContext,
   onBack,
+  onOpenAuthModal,
 }) => {
+  const { user, favoriteIds, toggleFavorite } = useAuth();
   const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isScalingServings, setIsScalingServings] = useState(false);
@@ -99,6 +112,50 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
     forRecipeId: string;
     servings: number;
   } | null>(null);
+  const [ratingValue, setRatingValue] = useState<number>(0);
+  const [feedbackNote, setFeedbackNote] = useState<string>('');
+  const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+
+  const isFavorite = favoriteIds.has(recipeId);
+
+  const handleToggleFavorite = async () => {
+    if (!user) {
+      onOpenAuthModal?.();
+      return;
+    }
+    await toggleFavorite(recipeId);
+  };
+
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      onOpenAuthModal?.();
+      return;
+    }
+    if (ratingValue < 1 || ratingValue > 5) return;
+    setIsSubmittingFeedback(true);
+    setFeedbackStatus(null);
+    try {
+      await submitRecipeFeedback({
+        recipe_id: recipeId,
+        rating: ratingValue,
+        note: feedbackNote.trim() || null,
+      });
+      setFeedbackStatus(
+        ratingValue === 3
+          ? 'Đã lưu đánh giá 3 sao (mức trung tính không làm lệch mô hình học máy).'
+          : `Đã ghi nhận đánh giá ${ratingValue} sao và cập nhật mô hình cá nhân hóa LR 18 chiều.`
+      );
+      setFeedbackNote('');
+    } catch (err) {
+      setFeedbackStatus(
+        err instanceof Error ? err.message : 'Không thể gửi đánh giá lúc này.'
+      );
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
+  };
 
   const activeServingsParam =
     servingsOverride?.forRecipeId === recipeId
@@ -279,9 +336,28 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
           <span>{backLabel}</span>
         </button>
 
-        <span className="rounded-full bg-[#EFE2D2] px-3.5 py-1 text-xs font-semibold text-[#3B3027]">
-          {CUISINE_BADGE_MAP[recipe.cuisine_code]}
-        </span>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            data-testid="recipe-favorite-toggle"
+            onClick={handleToggleFavorite}
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+              isFavorite
+                ? 'bg-[#B4490E] text-white'
+                : 'border border-[#CDB9A2] bg-[#FFF8F0] text-[#3B3027] hover:border-[#B4490E] hover:text-[#B4490E]'
+            }`}
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isFavorite ? 'Đã yêu thích' : 'Lưu yêu thích'}</span>
+          </button>
+
+          <span className="rounded-full bg-[#EFE2D2] px-3.5 py-1 text-xs font-semibold text-[#3B3027]">
+            {CUISINE_BADGE_MAP[recipe.cuisine_code]}
+          </span>
+        </div>
       </div>
 
       {/* HERO 2 CỘT MẶT GIẤY MỞ — ĐỒNG BỘ BẢNG MÀU ÊM DỊU */}
@@ -591,6 +667,24 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
                 </p>
               )}
 
+              {usdaNutrition.raw_portion_note_vi && (
+                <p
+                  data-testid="usda-raw-portion-note"
+                  className="text-[12px] leading-relaxed text-[#595047]"
+                >
+                  {usdaNutrition.raw_portion_note_vi}
+                </p>
+              )}
+
+              {usdaNutrition.excluded_optional_notes_vi &&
+                usdaNutrition.excluded_optional_notes_vi.length > 0 && (
+                  <ul className="list-disc pl-4 text-[12px] text-[#6B5E52]">
+                    {usdaNutrition.excluded_optional_notes_vi.map((note, idx) => (
+                      <li key={`opt-note-${idx}`}>{note}</li>
+                    ))}
+                  </ul>
+                )}
+
               {usdaNutrition.source_urls.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <span className="text-[11.5px] font-semibold text-[#595047]">
@@ -823,29 +917,39 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
                 return (
                   <li
                     key={`${item.ingredient_id}-${item.sort_order}`}
-                    className="flex items-center justify-between gap-2 py-3"
+                    className="py-3"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-[15px] font-semibold text-[#181512]">
-                        {item.name_vi}
-                      </span>
-                      {isMissing && (
-                        <span className="rounded-full bg-[#F4DEC9] px-2.5 py-0.5 text-[11px] font-semibold text-[#B4490E]">
-                          Đang hết
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-[15px] font-semibold text-[#181512]">
+                          {item.name_vi}
                         </span>
-                      )}
-                    </div>
+                        {isMissing && (
+                          <span className="rounded-full bg-[#F4DEC9] px-2.5 py-0.5 text-[11px] font-semibold text-[#B4490E]">
+                            Đang hết
+                          </span>
+                        )}
+                      </div>
 
-                    <span
-                      data-testid={`ingredient-qty-${item.ingredient_id}`}
-                      className="text-[14px] font-medium text-[#3F362E] tabular-nums"
-                    >
-                      {renderIngredientQuantity(
-                        item,
-                        baseServings,
-                        currentServings
-                      )}
-                    </span>
+                      <span
+                        data-testid={`ingredient-qty-${item.ingredient_id}`}
+                        className="text-[14px] font-medium text-[#3F362E] tabular-nums"
+                      >
+                        {renderIngredientQuantity(
+                          item,
+                          baseServings,
+                          currentServings
+                        )}
+                      </span>
+                    </div>
+                    {item.scaling_hint_vi && (
+                      <p
+                        data-testid={`spice-scaling-hint-${item.ingredient_id}`}
+                        className="mt-1 text-[11.5px] italic text-[#8F3708]"
+                      >
+                        {item.scaling_hint_vi}
+                      </p>
+                    )}
                   </li>
                 );
               })}
@@ -890,6 +994,85 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* ĐÁNH GIÁ CÔNG THỨC (PHẢN HỒI HỌC MÁY LR 18 CHIỀU — TP 08, FR-11) */}
+      <section
+        aria-label="Đánh giá công thức"
+        data-testid="recipe-feedback-section"
+        className="rounded-[20px] bg-[#FFF8F0] p-6 shadow-[0_8px_24px_rgba(24,21,18,0.05)]"
+      >
+        <h2 className="font-serif text-[20px] font-bold text-[#181512]">
+          Đánh giá món ăn này
+        </h2>
+        <p className="mt-1 text-[13px] text-[#595047]">
+          Phản hồi 4–5 sao (thích) hoặc 1–2 sao (chưa hợp) sẽ giúp mô hình Hồi
+          quy Logistic 18 chiều học khẩu vị riêng cho những lần gợi ý tiếp theo.
+        </p>
+
+        <form onSubmit={handleSubmitFeedback} className="mt-4 space-y-3">
+          <div
+            role="radiogroup"
+            aria-label="Chọn số sao từ 1 đến 5"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                data-testid={`feedback-star-${star}`}
+                aria-label={`${star} sao`}
+                onClick={() => setRatingValue(star)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold transition ${
+                  ratingValue >= star
+                    ? 'bg-[#B4490E] text-white'
+                    : 'border border-[#D9C7B2] bg-white text-[#595047] hover:border-[#B4490E]'
+                }`}
+              >
+                <Star
+                  className={`h-3.5 w-3.5 ${ratingValue >= star ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{star}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              maxLength={500}
+              value={feedbackNote}
+              onChange={(e) => setFeedbackNote(e.target.value)}
+              placeholder="Ghi chú ngắn sau khi nấu (tùy chọn)..."
+              className="flex-1 rounded-full border border-[#D9C7B2] bg-white px-4 py-2 text-[13px] text-[#181512] focus:border-[#B4490E] focus:outline-none"
+            />
+            <button
+              type="submit"
+              data-testid="submit-feedback-btn"
+              disabled={isSubmittingFeedback || ratingValue < 1}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#181512] px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#B4490E] disabled:opacity-50"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {user
+                  ? isSubmittingFeedback
+                    ? 'Đang gửi...'
+                    : 'Gửi đánh giá'
+                  : 'Đăng nhập để đánh giá'}
+              </span>
+            </button>
+          </div>
+
+          {feedbackStatus && (
+            <p
+              data-testid="feedback-status-msg"
+              className="text-[12.5px] font-medium text-[#1F5623]"
+            >
+              {feedbackStatus}
+            </p>
+          )}
+        </form>
       </section>
 
       {/* THẺ CÔNG THỨC & NGUỒN THAM KHẢO */}

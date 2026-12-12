@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Star } from 'lucide-react';
+import { ChevronDown, ShieldCheck, Star } from 'lucide-react';
 import { postRecommendations } from '../../shared/api/recommendationsApi';
 import {
+  BlockedSummary,
   CuisineCode,
   Ingredient,
   MaxDurationFilter,
   RecommendationItem,
 } from '../../shared/api/types';
+import { useAuth } from '../auth/AuthContext';
 import { RecommendationCard } from './components/RecommendationCard';
 import { RecommendationFilterBar } from './components/RecommendationFilterBar';
 import { DesiredTimeSelector } from '../../shared/components/DesiredTimeSelector';
@@ -72,14 +74,19 @@ export const RecommendationResultsView: React.FC<
   embeddedInStudio = false,
   onApplyStarterSlugs,
 }) => {
+  const { preferences } = useAuth();
   const [cuisineCodes, setCuisineCodes] = useState<CuisineCode[]>([]);
   const [maxTotalMinutes, setMaxTotalMinutes] =
     useState<MaxDurationFilter>(null);
   const [includeMissing, setIncludeMissing] = useState(true);
   const [diversify, setDiversify] = useState(false);
+  const [allowSubstitutions, setAllowSubstitutions] = useState(false);
   const [studioTab, setStudioTab] = useState<StudioAvailabilityTab>('all');
 
   const [items, setItems] = useState<RecommendationItem[]>([]);
+  const [blockedSummary, setBlockedSummary] = useState<BlockedSummary | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
@@ -88,18 +95,26 @@ export const RecommendationResultsView: React.FC<
   const mainIdsKey = mainIngredientIds.join(',');
   const pantryIdsKey = excludedPantryIds.join(',');
   const cuisineKey = cuisineCodes.join(',');
+  const prefsKey = JSON.stringify({
+    al: preferences?.allergic_ingredient_ids ?? [],
+    exAl: preferences?.excluded_allergen_ids ?? [],
+    eq: preferences?.available_equipment ?? null,
+    fav: preferences?.favorite_ingredient_ids ?? [],
+  });
 
   const latestFiltersRef = useRef({
     selectedIngredients,
     mainIngredientIds,
     excludedPantryIds,
     cuisineCodes,
+    preferences,
   });
   latestFiltersRef.current = {
     selectedIngredients,
     mainIngredientIds,
     excludedPantryIds,
     cuisineCodes,
+    preferences,
   };
 
   useEffect(() => {
@@ -108,10 +123,12 @@ export const RecommendationResultsView: React.FC<
       mainIngredientIds: currentMainIds,
       excludedPantryIds: currentExcludedPantry,
       cuisineCodes: currentCuisines,
+      preferences: currentPrefs,
     } = latestFiltersRef.current;
 
     if (currentSelected.length === 0) {
       setItems([]);
+      setBlockedSummary(null);
       setErrorMessage(null);
       setIsLoading(false);
       return;
@@ -133,10 +150,24 @@ export const RecommendationResultsView: React.FC<
         main_ingredient_ids: currentMainIds,
         desired_hours: desiredHours,
         excluded_pantry_ids: currentExcludedPantry,
+        ...(currentPrefs?.allergic_ingredient_ids?.length
+          ? { allergic_ingredient_ids: currentPrefs.allergic_ingredient_ids }
+          : {}),
+        ...(currentPrefs?.excluded_allergen_ids?.length
+          ? { excluded_allergen_ids: currentPrefs.excluded_allergen_ids }
+          : {}),
+        ...(currentPrefs?.available_equipment !== undefined &&
+        currentPrefs?.available_equipment !== null
+          ? { available_equipment: currentPrefs.available_equipment }
+          : {}),
+        ...(currentPrefs?.favorite_ingredient_ids?.length
+          ? { favorite_ingredient_ids: currentPrefs.favorite_ingredient_ids }
+          : {}),
         cuisine_codes: currentCuisines,
         max_total_minutes: maxTotalMinutes,
         include_missing: embeddedInStudio ? true : includeMissing,
         diversify,
+        allow_substitutions: allowSubstitutions,
         limit: 20,
         ...(scanId ? { scan_id: scanId } : {}),
       },
@@ -145,6 +176,7 @@ export const RecommendationResultsView: React.FC<
       .then((res) => {
         if (!isCancelled && !controller.signal.aborted) {
           setItems(res.items);
+          setBlockedSummary(res.blocked_summary ?? null);
         }
       })
       .catch((err: unknown) => {
@@ -177,11 +209,13 @@ export const RecommendationResultsView: React.FC<
     ingredientIdsKey,
     mainIdsKey,
     pantryIdsKey,
+    prefsKey,
     desiredMinutes,
     cuisineKey,
     maxTotalMinutes,
     includeMissing,
     diversify,
+    allowSubstitutions,
     scanId,
     retryTick,
     embeddedInStudio,
@@ -423,6 +457,24 @@ export const RecommendationResultsView: React.FC<
               <span>Đổi vị đa dạng</span>
             </label>
 
+            <label
+              data-testid="toggle-substitutions"
+              className={`inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3 py-1 text-[12.5px] font-medium transition select-none ${
+                allowSubstitutions
+                  ? 'bg-[#B4490E] text-white'
+                  : 'bg-[#EFE2D2]/80 text-[#4A4037] hover:bg-[#EFE2D2]'
+              }`}
+            >
+              <input
+                type="checkbox"
+                aria-label="Cho phép thay thế nguyên liệu tương đương"
+                checked={allowSubstitutions}
+                onChange={(e) => setAllowSubstitutions(e.target.checked)}
+                className="sr-only"
+              />
+              <span>Thay thế tương đương</span>
+            </label>
+
             {hasStudioFilter && (
               <button
                 type="button"
@@ -435,6 +487,39 @@ export const RecommendationResultsView: React.FC<
             )}
           </div>
         </div>
+
+        {blockedSummary && blockedSummary.total_blocked > 0 && (
+          <div
+            data-testid="contrastive-blocked-summary"
+            className="flex flex-wrap items-center gap-2 rounded-[14px] bg-[#EFE2D2]/80 px-4 py-2.5 text-[12.5px] text-[#3B3027]"
+          >
+            <ShieldCheck
+              className="h-4 w-4 shrink-0 text-[#B4490E]"
+              aria-hidden="true"
+            />
+            <span>
+              Đã lọc an toàn{' '}
+              <strong>{blockedSummary.total_blocked} món</strong> khớp nguyên
+              liệu:{' '}
+              {[
+                blockedSummary.allergen > 0
+                  ? `${blockedSummary.allergen} món chứa dị ứng`
+                  : null,
+                blockedSummary.equipment > 0
+                  ? `${blockedSummary.equipment} món thiếu thiết bị bếp`
+                  : null,
+                blockedSummary.time > 0
+                  ? `${blockedSummary.time} món vượt giới hạn thời gian`
+                  : null,
+                blockedSummary.cuisine > 0
+                  ? `${blockedSummary.cuisine} món khác ẩm thực`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </div>
+        )}
 
         {errorMessage && (
           <div

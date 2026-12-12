@@ -44,12 +44,14 @@ def validate_and_resolve_ingredients(
     kitchen_spice_ids: list[str] | None = None,
     allergic_ingredient_ids: list[str] | None = None,
     favorite_ingredient_ids: list[str] | None = None,
+    missing_ingredient_ids: list[str] | None = None,
 ) -> tuple[list[str], list[str], dict[str, IngredientRecord]]:
     """Validate ingredient lists against active catalog and structural subset/category invariants.
 
     Enforces FR-05, FR-06, BR-04, TC-11, TC-37, ADR-013, and `api-conventions.md` Error #4:
     - `ingredient_ids`: >= 1 item, all existing, `is_active=True`, and `category != 'pantry'`.
     - `main_ingredient_ids`: optional subset of `ingredient_ids`.
+    - `missing_ingredient_ids`: optional confirmed-missing non-pantry (`M_main`), disjoint from `ingredient_ids`.
     - `excluded_pantry_ids`: optional, all existing, `is_active=True`, and `category == 'pantry'`.
     - `kitchen_spice_ids`: optional (when not None), all existing, `is_active=True`, and `category == 'pantry'`.
     - `allergic_ingredient_ids` & `favorite_ingredient_ids`: optional, all existing and `is_active=True`.
@@ -58,6 +60,7 @@ def validate_and_resolve_ingredients(
     main_ingredient_ids = main_ingredient_ids or []
     allergic_ingredient_ids = allergic_ingredient_ids or []
     favorite_ingredient_ids = favorite_ingredient_ids or []
+    missing_ingredient_ids = missing_ingredient_ids or []
 
     if not ingredient_ids:
         raise AppError(
@@ -77,6 +80,7 @@ def validate_and_resolve_ingredients(
     dedup_spices = list(dict.fromkeys(kitchen_spice_ids)) if kitchen_spice_ids is not None else []
     dedup_allergic = list(dict.fromkeys(allergic_ingredient_ids))
     dedup_favorite = list(dict.fromkeys(favorite_ingredient_ids))
+    dedup_missing_main = list(dict.fromkeys(missing_ingredient_ids))
 
     all_requested = list(
         dict.fromkeys(
@@ -86,6 +90,7 @@ def validate_and_resolve_ingredients(
             + dedup_spices
             + dedup_allergic
             + dedup_favorite
+            + dedup_missing_main
         )
     )
     found_map = repo.get_ingredients_by_ids(all_requested)
@@ -111,6 +116,15 @@ def validate_and_resolve_ingredients(
     for mid in dedup_selected_main:
         if mid not in main_set:
             _mark_invalid(mid, "main_not_in_ingredient_ids")
+
+    for miss_id in dedup_missing_main:
+        rec = found_map.get(miss_id)
+        if rec is None or not rec.is_active:
+            _mark_invalid(miss_id, "unknown_or_inactive_id")
+        elif rec.category == "pantry":
+            _mark_invalid(miss_id, "pantry_in_missing_main_list")
+        elif miss_id in main_set:
+            _mark_invalid(miss_id, "missing_overlaps_available")
 
     for pid in dedup_pantry:
         rec = found_map.get(pid)
@@ -291,11 +305,15 @@ def evaluate_recipe_reasoning(
     )
 
 
-def filter_candidate_recipes(
+# THUẬT TOÁN: Lọc Ứng viên Công thức Kèm Thống kê Giải thích Tương phản (Contrastive XAI — `TP 04`, `TP 14`)
+# Cơ chế: Chạy suy luận 3 trạng thái trên toàn bộ công thức xuất bản, tách tập khả thi và đếm chính xác
+#         số món khớp ít nhất 1 nguyên liệu nhưng bị loại do dị ứng, thiết bị bếp, thời gian hoặc ẩm thực.
+# Độ phức tạp: Time O(R * I_r), Space O(R).
+def filter_candidate_recipes_with_stats(
     repo: CatalogRepository,
     params: ReasoningInput,
-) -> list[tuple[RecipeRecord, RecipeReasoningEvaluation]]:
-    """Validate inputs, run TP 04 3-state reasoning on all published recipes, and filter hard constraints."""
+) -> tuple[list[tuple[RecipeRecord, RecipeReasoningEvaluation]], dict[str, int]]:
+    """Run TP 04 3-state reasoning and return `(feasible_pairs, blocked_stats)` for Contrastive XAI."""
     dedup_main, dedup_pantry, _ = validate_and_resolve_ingredients(
         repo=repo,
         ingredient_ids=params.ingredient_ids,
@@ -304,6 +322,7 @@ def filter_candidate_recipes(
         kitchen_spice_ids=params.kitchen_spice_ids,
         allergic_ingredient_ids=params.allergic_ingredient_ids,
         favorite_ingredient_ids=params.favorite_ingredient_ids,
+        missing_ingredient_ids=params.missing_ingredient_ids,
     )
     normalized_params = params.model_copy(
         update={
@@ -316,12 +335,44 @@ def filter_candidate_recipes(
     published_recipes = repo.get_all_published_recipes()
 
     feasible: list[tuple[RecipeRecord, RecipeReasoningEvaluation]] = []
+    blocked_stats = {
+        "total_blocked": 0,
+        "allergen": 0,
+        "equipment": 0,
+        "time": 0,
+        "cuisine": 0,
+    }
     for rec in published_recipes:
         ev = evaluate_recipe_reasoning(rec, normalized_params, active_pantry_ids)
         if ev.status_v1_1 == "BLOCKED":
+            if ev.has_main_overlap:
+                counted = False
+                if "allergen_violation" in ev.blocked_reasons:
+                    blocked_stats["allergen"] += 1
+                    counted = True
+                if "missing_required_equipment" in ev.blocked_reasons:
+                    blocked_stats["equipment"] += 1
+                    counted = True
+                if "exceeds_max_total_minutes" in ev.blocked_reasons:
+                    blocked_stats["time"] += 1
+                    counted = True
+                if "cuisine_mismatch" in ev.blocked_reasons:
+                    blocked_stats["cuisine"] += 1
+                    counted = True
+                if counted:
+                    blocked_stats["total_blocked"] += 1
             continue
         if not normalized_params.include_missing and ev.availability_v1_0 != "ready":
             continue
         feasible.append((rec, ev))
 
+    return feasible, blocked_stats
+
+
+def filter_candidate_recipes(
+    repo: CatalogRepository,
+    params: ReasoningInput,
+) -> list[tuple[RecipeRecord, RecipeReasoningEvaluation]]:
+    """Validate inputs, run TP 04 3-state reasoning on all published recipes, and filter hard constraints."""
+    feasible, _ = filter_candidate_recipes_with_stats(repo=repo, params=params)
     return feasible

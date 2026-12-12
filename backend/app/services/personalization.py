@@ -25,12 +25,17 @@ from app.schemas.reasoning import RecipeReasoningEvaluation
 logger = logging.getLogger("foodvision.api")
 
 
+# THUẬT TOÁN: Trích xuất Đặc trưng 18 Chiều Đồng nhất Train-Serve (`TP 08`, Zero Feature Skew)
+# Cơ chế: Dùng giá trị trung lập `0.5` cho 3 chiều ngữ cảnh tủ bếp nhất thời (`c_val, req_ratio, g_val`)
+#         ở cả pha huấn luyện (`/feedback`, `/favorites`) lẫn pha suy luận (`resolve_recipe_personalization`),
+#         giúp LR học thuần túy sở thích nội tại của món (ẩm thực, phương pháp nấu, thời gian, độ khó).
+# Độ phức tạp: Time O(|I_r|), Space O(1).
 def build_recipe_feature_input(
     recipe: RecipeRecord,
     *,
-    c_val: float = 1.0,
-    matched_req_ratio: float = 1.0,
-    g_val: float = 1.0,
+    c_val: float = 0.5,
+    matched_req_ratio: float = 0.5,
+    g_val: float = 0.5,
 ) -> RecipeFeatureInput:
     """Build the canonical 18-dim `RecipeFeatureInput` for a `RecipeRecord` (`TP 08`, `A3`)."""
     req_count = sum(1 for ri in recipe.ingredients if ri.is_required)
@@ -56,7 +61,7 @@ def record_user_signal_to_personalization_engine(
     rating: int | None = None,
     updated_at: datetime | None = None,
 ) -> None:
-    """Propagate an explicit feedback or favorite signal from `/feedback` or `/favorites` into `PersonalizationEngine` (`A3`)."""
+    """Propagate an explicit feedback or favorite signal into `PersonalizationEngine` without weight inflation (`A3`, `TP 08`)."""
     try:
         engine = getattr(repo, "personalization_engine", None)
         if engine is None:
@@ -65,6 +70,27 @@ def record_user_signal_to_personalization_engine(
         rid = _try_parse_uuid(recipe_id)
         if uid is None or rid is None:
             return
+
+        list_signals_fn = getattr(repo, "list_user_personalization_signals", None)
+        refit_fn = getattr(engine, "refit_from_deduplicated_samples", None)
+        if callable(list_signals_fn) and callable(refit_fn):
+            raw_signals = list_signals_fn(str(uid))
+            batch_samples = []
+            for sig_rid, sig_label, sig_ts in raw_signals:
+                rec_obj = repo.get_published_recipe_by_id(sig_rid)
+                if rec_obj is None:
+                    continue
+                f_vec = extract_recipe_feature_vector(
+                    build_recipe_feature_input(rec_obj), config=engine.config
+                )
+                batch_samples.append((sig_rid, f_vec, sig_label, sig_ts))
+            refit_fn(uid, batch_samples)
+            return
+
+        # Neutral rating=3 or favorite_removed without full history sync is not a standalone SGD step (`ADR-012`)
+        if (signal_type in ("explicit_rating", "rating") and rating == 3) or signal_type == "favorite_removed":
+            return
+
         recipe = repo.get_published_recipe_by_id(str(rid))
         if recipe is None:
             return
@@ -186,9 +212,91 @@ def blend_personalized_score(
     )
 
 
-# THUẬT TOÁN: Suy luận Nhanh Xác suất Yêu thích P(like | u, r) và Trộn Điểm S_final(u, r)
-# - Khi có `prepared_context` (đã tiền nạp 1 lần đầu request), thực hiện tích vô hướng 18 chiều
-#   trực tiếp bằng math.fsum trong O(d) mà không cấp phát lại mảng NumPy hay truy vấn lại kho lưu trữ.
+# THUẬT TOÁN: Suy luận Nhanh Xác suất Yêu thích P(like | u, r) và Trả về Đầy đủ Thành phần XAI (`TP 08`, `TP 14`)
+# Cơ chế: Tính tích vô hướng 18 chiều bằng `math.fsum` O(d), trả về `(S_final, lambda_pers, P_like)`
+#         để bảo toàn tính cộng tính XAI (`S_base + lr_delta == S_final`) trên giao diện giải trình.
+# Độ phức tạp: Time O(d), Space O(1).
+def resolve_recipe_personalization_details(
+    recipe: RecipeRecord,
+    evaluation: RecipeReasoningEvaluation,
+    *,
+    c_val: float,
+    g_val: float,
+    base_score: float,
+    user_id: str | UUID | None = None,
+    personalization_engine: PersonalizationEngine | None = None,
+    user_model_state: UserModelState | None = None,
+    prepared_context: PreparedPersonalizationContext | None = None,
+    preference_prob: float | None = None,
+    feedback_count: int = 0,
+    lambda_pers: float | None = None,
+) -> tuple[float, float, float | None]:
+    """Resolve `(S_final, effective_lambda, preference_prob)` for additive XAI (`base_score + lr_delta == score`)."""
+    if (
+        preference_prob is None
+        and prepared_context is None
+        and personalization_engine is None
+        and user_model_state is None
+    ):
+        return base_score, 0.0, None
+
+    if prepared_context is not None and preference_prob is None:
+        feat_vec = extract_recipe_feature_vector(
+            build_recipe_feature_input(recipe),
+            config=prepared_context.config,
+        )
+        raw_z = math.fsum(
+            w * x for w, x in zip(prepared_context.theta_tuple, feat_vec.values, strict=True)
+        )
+        cap = prepared_context.max_logit_abs
+        z = -cap if raw_z < -cap else (cap if raw_z > cap else raw_z)
+        prob = 1.0 / (1.0 + math.exp(-z))
+        eff_lam = prepared_context.effective_lambda if lambda_pers is None else float(lambda_pers)
+        final_score = round((1.0 - eff_lam) * base_score + 100.0 * eff_lam * prob, 2)
+        return final_score, eff_lam, prob
+
+    resolved_prob = preference_prob
+    resolved_count = feedback_count
+    resolved_lambda = lambda_pers
+    pers_cfg: PersonalizationConfig | None = None
+
+    if resolved_prob is None and (
+        personalization_engine is not None or user_model_state is not None
+    ):
+        ctx = prepare_user_personalization_context(
+            user_id,
+            personalization_engine=personalization_engine,
+            user_model_state=user_model_state,
+        )
+        if ctx is None:
+            return base_score, 0.0, None
+        return resolve_recipe_personalization_details(
+            recipe,
+            evaluation,
+            c_val=c_val,
+            g_val=g_val,
+            base_score=base_score,
+            prepared_context=ctx,
+            lambda_pers=lambda_pers,
+        )
+
+    eff_lam = (
+        float(resolved_lambda)
+        if resolved_lambda is not None
+        else compute_cold_start_lambda(resolved_count, config=pers_cfg)
+    )
+    if resolved_prob is None or eff_lam <= 0.0:
+        return base_score, 0.0, resolved_prob
+    final_score = blend_personalized_score(
+        base_score=base_score,
+        preference_prob=resolved_prob,
+        feedback_count=resolved_count,
+        lambda_pers=eff_lam,
+        config=pers_cfg,
+    )
+    return final_score, eff_lam, resolved_prob
+
+
 def resolve_recipe_personalization(
     recipe: RecipeRecord,
     evaluation: RecipeReasoningEvaluation,
@@ -205,69 +313,18 @@ def resolve_recipe_personalization(
     lambda_pers: float | None = None,
 ) -> float:
     """Resolve `P(like | u, r)` and `lambda_pers(N_u)` and return blended `S_final(u, r)`."""
-    if (
-        preference_prob is None
-        and prepared_context is None
-        and personalization_engine is None
-        and user_model_state is None
-    ):
-        return base_score
-
-    if prepared_context is not None and preference_prob is None:
-        req_count = sum(1 for ri in recipe.ingredients if ri.is_required)
-        matched_req_ratio = (
-            float(req_count - len(evaluation.missing_required_ingredient_ids))
-            / float(req_count)
-            if req_count > 0
-            else 0.0
-        )
-        feat_vec = extract_recipe_feature_vector(
-            build_recipe_feature_input(
-                recipe,
-                c_val=c_val,
-                matched_req_ratio=matched_req_ratio,
-                g_val=g_val,
-            ),
-            config=prepared_context.config,
-        )
-        raw_z = math.fsum(
-            w * x for w, x in zip(prepared_context.theta_tuple, feat_vec.values, strict=True)
-        )
-        cap = prepared_context.max_logit_abs
-        z = -cap if raw_z < -cap else (cap if raw_z > cap else raw_z)
-        prob = 1.0 / (1.0 + math.exp(-z))
-        eff_lam = prepared_context.effective_lambda if lambda_pers is None else float(lambda_pers)
-        return round((1.0 - eff_lam) * base_score + 100.0 * eff_lam * prob, 2)
-
-    resolved_prob = preference_prob
-    resolved_count = feedback_count
-    resolved_lambda = lambda_pers
-    pers_cfg: PersonalizationConfig | None = None
-
-    if resolved_prob is None and (
-        personalization_engine is not None or user_model_state is not None
-    ):
-        ctx = prepare_user_personalization_context(
-            user_id,
-            personalization_engine=personalization_engine,
-            user_model_state=user_model_state,
-        )
-        if ctx is None:
-            return base_score
-        return resolve_recipe_personalization(
-            recipe,
-            evaluation,
-            c_val=c_val,
-            g_val=g_val,
-            base_score=base_score,
-            prepared_context=ctx,
-            lambda_pers=lambda_pers,
-        )
-
-    return blend_personalized_score(
+    final_score, _eff_lam, _prob = resolve_recipe_personalization_details(
+        recipe=recipe,
+        evaluation=evaluation,
+        c_val=c_val,
+        g_val=g_val,
         base_score=base_score,
-        preference_prob=resolved_prob,
-        feedback_count=resolved_count,
-        lambda_pers=resolved_lambda,
-        config=pers_cfg,
+        user_id=user_id,
+        personalization_engine=personalization_engine,
+        user_model_state=user_model_state,
+        prepared_context=prepared_context,
+        preference_prob=preference_prob,
+        feedback_count=feedback_count,
+        lambda_pers=lambda_pers,
     )
+    return final_score

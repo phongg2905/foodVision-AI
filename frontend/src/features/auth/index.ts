@@ -1,4 +1,4 @@
-/**
- * Khung module Xác thực & Món ăn Yêu thích — sẽ được triển khai chi tiết tại Thẻ #20 (GĐ3 - Auth & Detail UI).
- */
-export const AUTH_FEATURE_MODULE = 'features/auth';
+export { AuthProvider, DEMO_USERS, useAuth } from './AuthContext';
+export type { AuthUser } from './AuthContext';
+export { AuthModal } from './AuthModal';
+export { UserProfileView } from './UserProfileView';

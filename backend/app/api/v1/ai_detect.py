@@ -18,6 +18,7 @@ import asyncio
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 import logging
+import os
 from pathlib import Path
 import threading
 import time
@@ -36,6 +37,10 @@ from app.ai.yolo_detector import (
     IngredientDetectionResult,
     LabelMappingEntry,
     YOLODetector,
+)
+from app.ai.yolo_detector.calibration import (
+    build_calibrator_from_env,
+    load_calibrator_from_artifact,
 )
 from app.core.auth import get_optional_user_id, get_required_admin_id
 from app.core.config import Settings, get_settings
@@ -110,6 +115,17 @@ def default_detector_context(
         if cand_path.exists():
             artifact_mtime_ns = cand_path.stat().st_mtime_ns
 
+    calibrator = (
+        build_calibrator_from_env()
+        if os.getenv("CALIBRATION_METHOD", "").strip()
+        else load_calibrator_from_artifact()
+    )
+    cal_sig = (
+        calibrator.method_name,
+        getattr(calibrator, "temperature", None),
+        calibrator.is_calibrated,
+    )
+
     timeout_ms = max(100, int(cfg.inference_timeout_seconds * 1000))
     cache_key = (
         active_model.id,
@@ -120,6 +136,7 @@ def default_detector_context(
         round(float(active_model.review_threshold), 6),
         timeout_ms,
         int(cfg.min_image_dimension),
+        cal_sig,
         tuple(mapping_sig),
     )
 
@@ -135,6 +152,7 @@ def default_detector_context(
                 min_image_dimension=cfg.min_image_dimension,
                 nms_iou_threshold=0.50,
                 class_mapping=mapping,
+                calibrator=calibrator,
             )
             old_detector = _cached_detector
             _cached_detector = new_detector
@@ -160,6 +178,89 @@ def get_clip_service() -> Any:
     return get_clip_fallback_service()
 
 
+_SLUG_EN_FALLBACK_MAP: dict[str, str] = {
+    "ca-chua": "tomato",
+    "trung-ga": "chicken egg",
+    "dau-hu": "tofu bean curd",
+    "thit-ba-chi": "raw pork belly",
+    "hanh-la": "green scallion spring onion",
+    "khoai-tay": "potato",
+    "ca-rot": "carrot",
+    "hanh-tay": "onion",
+    "toi": "garlic",
+    "ot": "red chili pepper",
+    "dua-leo": "cucumber",
+    "bap-cai": "green cabbage",
+    "bong-cai-xanh": "broccoli",
+    "nam": "fresh mushroom",
+    "thit-ga-song": "raw chicken meat",
+    "thit-heo-song": "raw pork meat",
+    "tom": "raw shrimp prawn",
+    "ca-nguyen-con": "whole raw fish",
+    "gung": "fresh ginger root",
+    "ot-chuong": "bell pepper",
+    "bap-ngot": "sweet corn",
+    "thit-bo": "raw beef meat",
+    "rau-muong": "water spinach morning glory greens",
+    "gia-do": "mung bean sprouts",
+    "mi-y": "spaghetti pasta noodles",
+    "bo-lat": "unsalted butter block",
+    "sa": "lemongrass stalks",
+    "chanh": "fresh lime lemon",
+    "nghe": "fresh turmeric root",
+    "hanh-tim": "purple shallot",
+    "ngo-ri": "fresh cilantro coriander leaves",
+    "dau-phong": "peanuts groundnuts",
+    "sua-tuoi": "fresh milk",
+    "pho-mai": "cheese",
+    "banh-mi": "bread loaf baguette",
+    "cua-dong": "freshwater field crab",
+    "mong-toi": "malabar spinach greens",
+    "rau-day": "jute mallow greens",
+    "muop-huong": "sponge gourd luffa",
+    "cai-thia": "bok choy chinese cabbage",
+    "bi-do": "pumpkin squash",
+    "khoai-lang": "sweet potato",
+    "dau-que": "green string beans",
+    "muc-tuoi": "raw squid calamari",
+    "ngao": "fresh clams",
+    "ca-hoi": "raw salmon fillet",
+    "bun-tuoi": "fresh rice vermicelli noodles",
+    "pho-banh": "flat rice noodles",
+    "me-chua": "tamarind pulp",
+    "nam-huong": "shiitake mushroom",
+    "nam-kim-cham": "enoki mushroom",
+    "trung-cut": "quail eggs",
+    "su-hao": "kohlrabi",
+    "ca-tim": "eggplant aubergine",
+    "rau-cai-ngot": "choy sum sweet mustard greens",
+    "suon-heo": "raw pork ribs",
+}
+
+
+def _extract_english_alias(aliases: list[str], slug: str) -> str | None:
+    """Pick the most descriptive ASCII English alias for non-YOLO KB ingredients (e.g., 'field crab')."""
+    mapped = _SLUG_EN_FALLBACK_MAP.get(slug.strip().lower())
+    if mapped:
+        return mapped
+    ascii_aliases = [
+        al.strip()
+        for al in aliases
+        if al and all(ord(ch) < 128 for ch in al) and any(ch.isalpha() for ch in al)
+    ]
+    if ascii_aliases:
+        ascii_aliases.sort(key=lambda s: (-len(s.split()), -len(s)))
+        return ascii_aliases[0]
+    if slug and all(ord(ch) < 128 for ch in slug):
+        return slug.replace("-", " ")
+    return None
+
+
+# THUẬT TOÁN: Xây dựng Tập Ứng viên Đóng Song ngữ cho CLIP/VLM Fallback (`TP 02`, `BR-12`)
+# Cơ chế: Lấy 100% nguyên liệu chính đang hoạt động (`category != 'pantry'`), sinh bộ prompt chuẩn
+#         tiếng Anh + tiếng Việt từ nhãn YOLO `ai_labels` hoặc alias tiếng Anh (`field crab`, `beef`, ...)
+#         để OpenCLIP/VLM nhận diện chính xác cả các nguyên liệu ngoài 20 lớp YOLO như Cua đồng.
+# Độ phức tạp: Time O(N_ing), Space O(N_ing).
 def _build_kb_candidates(repo: CatalogRepository) -> list[KBCandidateIngredient]:
     active_ings, _ = repo.list_active_ingredients(
         exclude_pantry=True, limit=200, offset=0
@@ -172,15 +273,17 @@ def _build_kb_candidates(repo: CatalogRepository) -> list[KBCandidateIngredient]
 
     candidates: list[KBCandidateIngredient] = []
     for ing in active_ings:
-        en_name = en_by_ing_id.get(str(ing.id))
-        prompts: tuple[str, ...] = ()
+        en_name = en_by_ing_id.get(str(ing.id)) or _extract_english_alias(ing.aliases, ing.slug)
+        prompts: tuple[str, ...]
         if en_name:
             prompts = (
-                f"a photo of fresh {en_name} food ingredient",
-                f"raw {en_name} in kitchen",
+                f"a photo of raw {en_name}",
+                f"fresh {en_name} food ingredient in kitchen",
                 en_name,
                 ing.name_vi,
             )
+        else:
+            prompts = (f"fresh {ing.name_vi} food ingredient", ing.name_vi)
         candidates.append(
             KBCandidateIngredient(
                 ingredient_id=UUID(ing.id),
@@ -196,11 +299,14 @@ def _build_kb_candidates(repo: CatalogRepository) -> list[KBCandidateIngredient]
     return candidates
 
 
-# THUẬT TOÁN: Kích hoạt có kiểm soát nhánh phụ CLIP/VLM cho vùng ảnh khó (`TP 02`, `MATH-01`)
-# - Chỉ đánh giá trên tập ứng viên nguyên liệu chính đang hoạt động (`category != 'pantry'`, `is_active = True`).
-# - Khi YOLO không có nguyên liệu chắc chắn (`clear_ingredients` rỗng) hoặc phát hiện rỗng, gọi 1 lượt đánh giá
-#   toàn ảnh và hợp nhất ứng viên gợi ý vào `suggested_ingredients` với độ tin cậy kẹp `< review_threshold`
-#   để luôn rơi vào `uncertain_ingredients` (`needs_confirmation = True`, bảo toàn `ADR-013`).
+# THUẬT TOÁN: Kích hoạt 2 Nhánh Có kiểm soát CLIP/VLM Fallback — Cắt Vùng BBox & Toàn Ảnh (`TP 02`, `MATH-01`)
+# Cơ chế:
+#   - Nhánh 1 (Có hộp YOLO yếu `needs_confirmation=True`): chọn tối đa `max_crops=3` vùng bbox tin cậy thấp nhất,
+#     truyền `bbox=det.bbox` + `yolo_prediction=det` để `crop_region_from_bbox` cắt vùng vật thể có padding 10–15%
+#     trước khi đánh giá bằng CLIP/VLM (tránh nhiễu bối cảnh trong ảnh nhiều nguyên liệu).
+#   - Nhánh 2 (Không có phát hiện YOLO, ví dụ ảnh Cua đồng / Thịt bò / Rau muống): đánh giá toàn ảnh trên tập đóng KB.
+#   - Mọi điểm gợi ý từ fallback đều bị kẹp <= `review_threshold - 0.01` để bắt buộc HITL (`ADR-013`).
+# Độ phức tạp: Time O(min(3, |D_weak|) * T_clip), Space O(|KB|).
 def run_clip_fallback_if_enabled(
     clip_service: Any,
     processed: ProcessedImage,
@@ -208,46 +314,81 @@ def run_clip_fallback_if_enabled(
     repo: CatalogRepository,
     *,
     review_threshold: float = 0.80,
+    max_crops: int = 3,
     cancel_event: threading.Event | None = None,
 ) -> list[Any]:
     candidates = _build_kb_candidates(repo)
     if not candidates:
         return []
 
+    weak_detections = sorted(
+        (d for d in result.detections if d.needs_confirmation),
+        key=lambda d: (
+            d.calibrated_confidence
+            if getattr(d, "is_calibrated", False)
+            else d.confidence
+        ),
+    )
     has_confident_yolo = any(
         s.max_confidence >= review_threshold for s in result.suggested_ingredients
     )
-    if has_confident_yolo and not any(d.needs_confirmation for d in result.detections):
+    if has_confident_yolo and not weak_detections:
         return []
 
-    fb_res = clip_service.suggest(
-        processed,
-        candidates=candidates,
-        requested_by_backend=True,
-        review_threshold=review_threshold,
-    )
-    if cancel_event is not None and cancel_event.is_set():
-        return []
-    if fb_res.status == FallbackStatus.SUGGESTED and fb_res.candidates:
-        merged_by_id: dict[UUID, SuggestedIngredient] = {
-            item.ingredient_id: item for item in result.suggested_ingredients
-        }
-        capped_ceiling = round(max(0.01, review_threshold - 0.01), 4)
-        for cand in fb_res.candidates:
-            safe_score = min(round(max(0.01, float(cand.similarity)), 4), capped_ceiling)
-            existing = merged_by_id.get(cand.ingredient_id)
-            if existing is None or safe_score > existing.max_confidence:
-                merged_by_id[cand.ingredient_id] = SuggestedIngredient(
-                    ingredient_id=cand.ingredient_id,
-                    name_vi=cand.name_vi,
-                    max_confidence=safe_score,
-                )
+    fallback_results: list[Any] = []
+    merged_by_id: dict[UUID, SuggestedIngredient] = {
+        item.ingredient_id: item for item in result.suggested_ingredients
+    }
+    capped_ceiling = round(max(0.01, review_threshold - 0.01), 4)
+    merged_any = False
+
+    def _merge_fallback_result(fb_res: Any) -> None:
+        nonlocal merged_any
+        fallback_results.append(fb_res)
+        if fb_res.status == FallbackStatus.SUGGESTED and fb_res.candidates:
+            for cand in fb_res.candidates:
+                safe_score = min(round(max(0.01, float(cand.similarity)), 4), capped_ceiling)
+                existing = merged_by_id.get(cand.ingredient_id)
+                if existing is None or safe_score > existing.max_confidence:
+                    merged_by_id[cand.ingredient_id] = SuggestedIngredient(
+                        ingredient_id=cand.ingredient_id,
+                        name_vi=cand.name_vi,
+                        max_confidence=safe_score,
+                    )
+                    merged_any = True
+
+    if weak_detections:
+        # Branch 1: Per-bbox region crop for up to `max_crops` weakest YOLO detections
+        for det in weak_detections[: max(1, int(max_crops))]:
+            if cancel_event is not None and cancel_event.is_set():
+                break
+            fb_res = clip_service.suggest(
+                processed,
+                candidates=candidates,
+                yolo_prediction=det,
+                bbox=getattr(det, "bounding_box", getattr(det, "bbox", None)),
+                requested_by_backend=True,
+                review_threshold=review_threshold,
+            )
+            _merge_fallback_result(fb_res)
+    else:
+        # Branch 2: Full-image closed-set KB search when YOLO returns 0 detections (e.g., Cua đồng)
+        fb_res = clip_service.suggest(
+            processed,
+            candidates=candidates,
+            requested_by_backend=True,
+            review_threshold=review_threshold,
+        )
+        if cancel_event is None or not cancel_event.is_set():
+            _merge_fallback_result(fb_res)
+
+    if merged_any:
         result.suggested_ingredients = sorted(
             merged_by_id.values(),
             key=lambda s: (-s.max_confidence, s.name_vi, str(s.ingredient_id)),
         )
         result.requires_user_confirmation = True
-    return [fb_res]
+    return fallback_results
 
 
 # THUẬT TOÁN: Quy trình Nhận diện Ảnh Đa Nguyên liệu, Xoay EXIF & Phân tách HITL (`FR-03`, `FR-04`, `ADR-013`)

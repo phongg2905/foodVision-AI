@@ -92,9 +92,14 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
             >
               {isReady ? (
                 <span>Nấu được ngay</span>
+              ) : item.reasoning_status === 'MISSING_CONFIRMED' ? (
+                <span className="truncate">
+                  Đã báo hết: {firstMissing}
+                  {extraMissingCount > 0 ? ` +${extraMissingCount}` : ''}
+                </span>
               ) : (
                 <span className="truncate">
-                  Thêm: {firstMissing}
+                  Chưa thấy: {firstMissing}
                   {extraMissingCount > 0 ? ` +${extraMissingCount}` : ''}
                 </span>
               )}
@@ -120,37 +125,63 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
                 data-testid={`score-xai-${recipe.slug}`}
                 className={
                   showScoreBreakdown
-                    ? 'absolute right-0 top-full z-30 mt-2 w-56 rounded-[14px] bg-[#FFFDF9] p-3.5 text-[12px] text-[#181512] shadow-[0_16px_38px_rgba(24,21,18,0.18)]'
+                    ? 'absolute right-0 top-full z-30 mt-2 w-64 rounded-[14px] bg-[#FFFDF9] p-3.5 text-[12px] text-[#181512] shadow-[0_16px_38px_rgba(24,21,18,0.18)]'
                     : 'sr-only'
                 }
               >
                 <p className="font-serif text-[14px] font-bold text-[#181512]">
-                  Chi tiết điểm phù hợp
+                  Chi tiết điểm phù hợp (XAI)
                 </p>
                 <dl className="mt-2 divide-y divide-[#EADFD2] tabular-nums">
                   <div className="flex items-center justify-between py-1.5">
-                    <dt className="text-[#595047]">Nguyên liệu sẵn có</dt>
+                    <dt className="text-[#595047]">Nguyên liệu sẵn có (C)</dt>
                     <dd className="font-semibold text-[#181512]">
                       {formatScoreValue(item.score_contributions.C)}/50
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-1.5">
-                    <dt className="text-[#595047]">Nguyên liệu chính</dt>
+                    <dt className="text-[#595047]">Nguyên liệu chính (G)</dt>
                     <dd className="font-semibold text-[#181512]">
                       {formatScoreValue(item.score_contributions.G)}/25
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-1.5">
-                    <dt className="text-[#595047]">Quỹ thời gian</dt>
+                    <dt className="text-[#595047]">Quỹ thời gian (T)</dt>
                     <dd className="font-semibold text-[#181512]">
                       {formatScoreValue(item.score_contributions.T)}/15
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-1.5">
-                    <dt className="text-[#595047]">Khẩu vị quen</dt>
+                    <dt className="text-[#595047]">Khẩu vị quen (P)</dt>
                     <dd className="font-semibold text-[#181512]">
                       {formatScoreValue(item.score_contributions.P)}/10
                     </dd>
+                  </div>
+                  {item.personalization_breakdown && (
+                    <div
+                      data-testid={`score-xai-lr-${recipe.slug}`}
+                      className="flex items-center justify-between py-1.5 text-[#B4490E]"
+                    >
+                      <dt>
+                        Học máy LR (λ=
+                        {Math.round(
+                          item.personalization_breakdown.lambda_pers * 100
+                        )}
+                        %)
+                      </dt>
+                      <dd className="font-bold">
+                        {item.personalization_breakdown.lr_delta >= 0
+                          ? '+'
+                          : ''}
+                        {formatScoreValue(
+                          item.personalization_breakdown.lr_delta
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between pt-2 font-bold text-[#181512]">
+                    <dt>Tổng điểm cuối</dt>
+                    <dd>{formatScoreValue(item.score)}/100</dd>
                   </div>
                 </dl>
               </div>
@@ -168,6 +199,15 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <p className="mt-2 line-clamp-2 min-h-[2.65rem] text-[13px] leading-relaxed text-[#4A4037]">
             {item.explanation_vi}
           </p>
+
+          {item.substitution_notes && item.substitution_notes.length > 0 && (
+            <p
+              data-testid={`substitution-note-${recipe.slug}`}
+              className="mt-1.5 rounded-[10px] bg-[#EFE2D2]/60 px-2.5 py-1 text-[11.5px] font-medium text-[#59402B]"
+            >
+              {item.substitution_notes[0]}
+            </p>
+          )}
 
           {missingNames.length > 0 && (
             <div

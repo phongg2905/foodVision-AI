@@ -257,8 +257,10 @@ def get_clip_fallback_service() -> CLIPFallbackService:
     vlm_base = (os.getenv("VLM_API_BASE_URL") or "").strip()
     vlm_model = (os.getenv("VLM_MODEL_NAME") or "").strip()
     vlm_key = (os.getenv("VLM_API_KEY") or os.getenv("OLLAMA_API_KEY") or "").strip()
-    clip_model = (os.getenv("CLIP_MODEL_NAME") or "").strip()
-    clip_pretrained = (os.getenv("CLIP_PRETRAINED") or "").strip()
+    clip_model = (os.getenv("CLIP_MODEL_NAME") or "ViT-B-32").strip()
+    clip_pretrained = (
+        os.getenv("CLIP_PRETRAINED") or "laion2b_s34b_b79k"
+    ).strip()
     clip_weights = (os.getenv("CLIP_WEIGHTS_PATH") or "").strip()
     clip_device = (os.getenv("CLIP_DEVICE") or "").strip()
 
@@ -276,7 +278,12 @@ def get_clip_fallback_service() -> CLIPFallbackService:
             vlm_provider = OpenAICompatibleVLMProvider() if vlm_model else None
             clip_provider = (
                 CLIPCosineProvider(
-                    OpenCLIPEmbeddingProvider(),
+                    OpenCLIPEmbeddingProvider(
+                        model_name=clip_model,
+                        pretrained=clip_pretrained,
+                        weights_path=clip_weights or None,
+                        device=clip_device or None,
+                    ),
                     non_food_prompts=(
                         "a photo of a laptop keyboard or computer screen",
                         "a photo of a person face or selfie",

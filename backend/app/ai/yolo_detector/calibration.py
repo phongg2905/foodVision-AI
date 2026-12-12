@@ -1,12 +1,25 @@
-"""Post-hoc confidence calibration (Identity, Temperature Scaling, Platt Scaling)."""
+"""Post-hoc confidence calibration (Identity, Temperature Scaling, Platt Scaling) & ECE (`TP 01`, `MATH-01`)."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
+import json
+import logging
 import math
 import os
+from pathlib import Path
+
+import numpy as np
 
 from .exceptions import DetectorConfigurationError
 from .models import ConfidenceCalibrator
+
+logger = logging.getLogger(__name__)
+_DEFAULT_ARTIFACT_JSON = (
+    Path(__file__).resolve().parents[3] / "configs" / "yolo_model_artifact.json"
+)
+
 
 # ==============================================================================
 # THUẬT TOÁN: Hiệu chỉnh xác suất hậu nghiệm (Post-hoc Probability Calibration)
@@ -19,7 +32,7 @@ from .models import ConfidenceCalibrator
 #   3. Platt Logistic Scaling: p̂ = σ(a * z + b), hỗ trợ tham số riêng từng lớp (a_c, b_c)
 #   4. IdentityCalibrator: giữ nguyên s nhưng đánh dấu `is_calibrated = False` để
 #      tầng gọi phân biệt rõ điểm thô chưa hiệu chỉnh với xác suất đã hiệu chỉnh.
-# - Độ phức tạp: O(1) cho mỗi hộp dự đoán.
+# - Độ phức tạp: Time O(1) mỗi hộp dự đoán, Space O(K) cho bảng tham số theo lớp.
 # ==============================================================================
 def _clamp_unit_probability(value: float) -> float:
     if not math.isfinite(value):
@@ -38,6 +51,146 @@ def _sigmoid(logit: float) -> float:
         return 1.0 / (1.0 + exp_neg)
     exp_pos = math.exp(logit)
     return exp_pos / (1.0 + exp_pos)
+
+
+# THUẬT TOÁN: Biến đổi Vector hóa Xác suất <-> Logit & Sigmoid ổn định số học (SIMD/NumPy)
+# Cơ chế: Kẹp xác suất vào [eps, 1 - eps] và dùng logaddexp(0, -z) để triệt tiêu tràn số mũ.
+# Độ phức tạp: Time O(N), Space O(N) với mảng liên tục float64.
+def probs_to_logits_vec(probs: np.ndarray, eps: float = 1e-6) -> np.ndarray:
+    """Convert a 1D probability array in [0, 1] to logits in C/SIMD without Python loops."""
+    p = np.clip(np.asarray(probs, dtype=np.float64), eps, 1.0 - eps)
+    return np.log(p / (1.0 - p))
+
+
+def sigmoid_vec(logits: np.ndarray) -> np.ndarray:
+    """Numerically stable vectorized logistic sigmoid."""
+    z = np.asarray(logits, dtype=np.float64)
+    return np.exp(-np.logaddexp(0.0, -z))
+
+
+# THUẬT TOÁN: Tính Hàm Mất mát Log-Likelihood Âm Nhị phân Vector hóa (Binary NLL)
+# Cơ chế: NLL(z, y) = mean(log(1 + exp(z)) - y * z) tính trực tiếp bằng np.logaddexp(0.0, z).
+# Độ phức tạp: Time O(N), Space O(N).
+def compute_binary_nll_vec(probs: np.ndarray, labels: np.ndarray, eps: float = 1e-6) -> float:
+    """Compute binary negative log-likelihood on predicted confidences vs {0, 1} match labels."""
+    if probs.size == 0:
+        return 0.0
+    z = probs_to_logits_vec(probs, eps=eps)
+    y = np.asarray(labels, dtype=np.float64)
+    losses = np.logaddexp(0.0, z) - (y * z)
+    return float(np.mean(losses))
+
+
+# THUẬT TOÁN: Sai số Hiệu chỉnh Kỳ vọng Vector hóa (Expected Calibration Error — ECE, Guo et al. 2017)
+# Cơ chế: Chia miền [0, 1] thành M ngăn đều (mặc định M = 15), gom nhóm bằng np.bincount O(N)
+#         thay cho vòng lặp Python: ECE = sum_{m=1..M} (|B_m| / N) * |acc(B_m) - conf(B_m)|.
+# Độ phức tạp: Time O(N + M), Space O(M).
+def compute_ece_vec(
+    probs: np.ndarray,
+    labels: np.ndarray,
+    num_bins: int = 15,
+) -> float:
+    """Compute Expected Calibration Error (ECE) in O(N) using vectorized bincount."""
+    p = np.clip(np.asarray(probs, dtype=np.float64), 0.0, 1.0)
+    y = np.asarray(labels, dtype=np.float64)
+    n = p.size
+    if n == 0 or num_bins <= 0:
+        return 0.0
+    bin_idx = np.minimum((p * num_bins).astype(np.int32), num_bins - 1)
+    counts = np.bincount(bin_idx, minlength=num_bins).astype(np.float64)
+    sum_conf = np.bincount(bin_idx, weights=p, minlength=num_bins)
+    sum_acc = np.bincount(bin_idx, weights=y, minlength=num_bins)
+    non_empty = counts > 0.0
+    if not np.any(non_empty):
+        return 0.0
+    gap = np.abs((sum_acc[non_empty] / counts[non_empty]) - (sum_conf[non_empty] / counts[non_empty]))
+    return float(np.sum((counts[non_empty] / float(n)) * gap))
+
+
+@dataclass(frozen=True, slots=True)
+class CalibrationFitResult:
+    """Summary of post-hoc calibration optimization strictly on `split='val'`."""
+
+    method: str
+    temperature: float
+    platt_scale_a: float
+    platt_shift_b: float
+    val_samples: int
+    val_positive_rate: float
+    val_nll_before: float
+    val_nll_after: float
+    val_ece_before: float
+    val_ece_after: float
+
+
+# THUẬT TOÁN: Tối ưu Nhiệt độ T* (Temperature Scaling) & Platt Scaling trên Tập Validation
+# Cơ chế: Tối thiểu hóa hàm lồi Binary NLL theo T ∈ [0.05, 10.0] bằng Brent bounded scalar search
+#         (`scipy.optimize.minimize_scalar`), tuyệt đối không chạm tập `test` (`NFR-11`).
+# Độ phức tạp: Time O(I_brent * N_val) với I_brent <= 50 bước lặp, Space O(N_val).
+def fit_posthoc_calibration_on_val(
+    val_confidences: np.ndarray,
+    val_labels: np.ndarray,
+    *,
+    num_bins: int = 15,
+) -> CalibrationFitResult:
+    """Fit both Temperature Scaling T* and global Platt (a, b) on validation detections."""
+    from scipy.optimize import minimize, minimize_scalar
+
+    probs = np.clip(np.asarray(val_confidences, dtype=np.float64), 1e-6, 1.0 - 1e-6)
+    labels = np.asarray(val_labels, dtype=np.float64)
+    if probs.size == 0 or probs.size != labels.size:
+        raise ValueError("val_confidences and val_labels must be non-empty 1D arrays of equal length")
+
+    logits = probs_to_logits_vec(probs)
+    nll_before = compute_binary_nll_vec(probs, labels)
+    ece_before = compute_ece_vec(probs, labels, num_bins=num_bins)
+
+    def _temp_nll(temp: float) -> float:
+        scaled_z = logits / float(temp)
+        return float(np.mean(np.logaddexp(0.0, scaled_z) - (labels * scaled_z)))
+
+    opt_t = minimize_scalar(_temp_nll, bounds=(0.05, 10.0), method="bounded")
+    best_t = round(float(opt_t.x), 6)
+    cal_probs_t = sigmoid_vec(logits / best_t)
+    nll_after_t = compute_binary_nll_vec(cal_probs_t, labels)
+    ece_after_t = compute_ece_vec(cal_probs_t, labels, num_bins=num_bins)
+
+    def _platt_nll(params: np.ndarray) -> float:
+        a_val, b_val = float(params[0]), float(params[1])
+        aff_z = (a_val * logits) + b_val
+        reg = 1e-4 * ((a_val - 1.0) ** 2 + (b_val**2))
+        return float(np.mean(np.logaddexp(0.0, aff_z) - (labels * aff_z))) + reg
+
+    opt_p = minimize(_platt_nll, x0=np.array([1.0, 0.0], dtype=np.float64), method="L-BFGS-B")
+    best_a = round(float(opt_p.x[0]), 6)
+    best_b = round(float(opt_p.x[1]), 6)
+    cal_probs_p = sigmoid_vec((best_a * logits) + best_b)
+    nll_after_p = compute_binary_nll_vec(cal_probs_p, labels)
+    ece_after_p = compute_ece_vec(cal_probs_p, labels, num_bins=num_bins)
+
+    # Prefer 1-parameter rank-preserving Temperature Scaling (Guo et al., ICML 2017) unless Platt
+    # yields a materially lower ECE + NLL on shifted validation logits.
+    if ece_after_p + 0.005 < ece_after_t and nll_after_p <= nll_after_t:
+        chosen_method = "platt_scaling"
+        nll_after = nll_after_p
+        ece_after = ece_after_p
+    else:
+        chosen_method = "temperature_scaling"
+        nll_after = nll_after_t
+        ece_after = ece_after_t
+
+    return CalibrationFitResult(
+        method=chosen_method,
+        temperature=best_t,
+        platt_scale_a=best_a,
+        platt_shift_b=best_b,
+        val_samples=int(probs.size),
+        val_positive_rate=round(float(np.mean(labels)), 6),
+        val_nll_before=round(nll_before, 6),
+        val_nll_after=round(nll_after, 6),
+        val_ece_before=round(ece_before, 6),
+        val_ece_after=round(ece_after, 6),
+    )
 
 
 class IdentityCalibrator:
@@ -108,6 +261,14 @@ class PlattScalingCalibrator:
                 self._per_class[int(cls_id)] = (float(a_val), float(b_val))
 
     @property
+    def scale_a(self) -> float:
+        return self._scale_a
+
+    @property
+    def shift_b(self) -> float:
+        return self._shift_b
+
+    @property
     def method_name(self) -> str:
         return "platt_scaling"
 
@@ -128,33 +289,118 @@ class PlattScalingCalibrator:
 
 
 # ==============================================================================
-# THUẬT TOÁN: Khởi tạo Bộ Hiệu chuẩn Độ tin cậy từ Biến Môi trường
-# - Đọc chế độ `YOLO_CALIBRATION_MODE` (`none`, `temperature`, `platt`) cùng các tham số
-#   nhiệt độ `T > 0` hoặc hệ số affine `(a, b)` để biến đổi xác suất hậu nghiệm.
+# THUẬT TOÁN: Khởi tạo Bộ Hiệu chuẩn Độ tin cậy từ Biến Môi trường hoặc Artifact
+# - Ưu tiên biến môi trường `CALIBRATION_METHOD` (`identity`, `temperature_scaling`, `platt_scaling`).
+# - Khi chạy suy luận YOLO thực tế (`use_artifact_default=True`) và biến môi trường chưa đặt,
+#   tự động nạp bộ hiệu chuẩn hậu nghiệm đã fit trên `split='val'` từ `yolo_model_artifact.json`.
+# - Độ phức tạp: Time O(1), Space O(1).
 # ==============================================================================
-def build_calibrator_from_env() -> ConfidenceCalibrator:
-    """Construct post-hoc calibrator from environment variables if configured."""
-    method = os.getenv("CALIBRATION_METHOD", "identity").strip().lower()
-    if not method or method == "identity":
-        return IdentityCalibrator()
-    if method == "temperature_scaling":
-        raw_temp = os.getenv("CALIBRATION_TEMPERATURE", "").strip()
-        if not raw_temp:
-            raise DetectorConfigurationError(
-                "Thiếu tham số CALIBRATION_TEMPERATURE cho phương pháp temperature_scaling.",
-                details={"reason": "missing_calibration_temperature"},
-            )
-        return TemperatureScalingCalibrator(temperature=float(raw_temp))
-    if method == "platt_scaling":
-        raw_a = os.getenv("CALIBRATION_PLATT_A", "").strip()
-        raw_b = os.getenv("CALIBRATION_PLATT_B", "").strip()
-        if not raw_a or not raw_b:
-            raise DetectorConfigurationError(
-                "Thiếu tham số CALIBRATION_PLATT_A hoặc CALIBRATION_PLATT_B cho platt_scaling.",
-                details={"reason": "missing_platt_parameters"},
-            )
-        return PlattScalingCalibrator(scale_a=float(raw_a), shift_b=float(raw_b))
-    raise DetectorConfigurationError(
-        "Phương pháp hiệu chỉnh xác suất không được hỗ trợ.",
-        details={"reason": "unsupported_calibration_method", "method": method},
+def build_calibrator_from_env(
+    *,
+    use_artifact_default: bool = False,
+    artifact_manifest_path: Path | None = None,
+) -> ConfidenceCalibrator:
+    """Construct post-hoc calibrator from environment variables or fitted model artifact."""
+    raw_env_method = os.getenv("CALIBRATION_METHOD", "").strip().lower()
+    if raw_env_method:
+        if raw_env_method == "identity":
+            return IdentityCalibrator()
+        if raw_env_method == "temperature_scaling":
+            raw_temp = os.getenv("CALIBRATION_TEMPERATURE", "").strip()
+            if not raw_temp:
+                raise DetectorConfigurationError(
+                    "Thiếu tham số CALIBRATION_TEMPERATURE cho phương pháp temperature_scaling.",
+                    details={"reason": "missing_calibration_temperature"},
+                )
+            return TemperatureScalingCalibrator(temperature=float(raw_temp))
+        if raw_env_method == "platt_scaling":
+            raw_a = os.getenv("CALIBRATION_PLATT_A", "").strip()
+            raw_b = os.getenv("CALIBRATION_PLATT_B", "").strip()
+            if not raw_a or not raw_b:
+                raise DetectorConfigurationError(
+                    "Thiếu tham số CALIBRATION_PLATT_A hoặc CALIBRATION_PLATT_B cho platt_scaling.",
+                    details={"reason": "missing_platt_parameters"},
+                )
+            return PlattScalingCalibrator(scale_a=float(raw_a), shift_b=float(raw_b))
+        raise DetectorConfigurationError(
+            "Phương pháp hiệu chỉnh xác suất không được hỗ trợ.",
+            details={"reason": "unsupported_calibration_method", "method": raw_env_method},
+        )
+
+    if use_artifact_default:
+        manifest_path = artifact_manifest_path or _DEFAULT_ARTIFACT_JSON
+        if manifest_path.is_file():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                cal_cfg = manifest.get("calibration")
+                if isinstance(cal_cfg, Mapping):
+                    cal_method = str(cal_cfg.get("method", "")).strip().lower()
+                    if cal_method == "temperature_scaling" and cal_cfg.get("temperature"):
+                        return TemperatureScalingCalibrator(
+                            temperature=float(cal_cfg["temperature"])
+                        )
+                    if (
+                        cal_method == "platt_scaling"
+                        and cal_cfg.get("platt_scale_a") is not None
+                        and cal_cfg.get("platt_shift_b") is not None
+                    ):
+                        per_cls_raw = cal_cfg.get("per_class_params")
+                        per_cls: dict[int, tuple[float, float]] | None = None
+                        if isinstance(per_cls_raw, Mapping):
+                            per_cls = {
+                                int(k): (float(v[0]), float(v[1]))
+                                for k, v in per_cls_raw.items()
+                                if isinstance(v, (list, tuple)) and len(v) == 2
+                            }
+                        return PlattScalingCalibrator(
+                            scale_a=float(cal_cfg["platt_scale_a"]),
+                            shift_b=float(cal_cfg["platt_shift_b"]),
+                            per_class_params=per_cls,
+                        )
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                logger.warning(
+                    "Failed to load calibration config from %s (%s); falling back to IdentityCalibrator.",
+                    manifest_path.name,
+                    type(exc).__name__,
+                )
+
+    return IdentityCalibrator()
+
+
+def compute_ece(
+    confidences: np.ndarray | list[float],
+    is_correct: np.ndarray | list[int],
+    *,
+    num_bins: int = 15,
+) -> float:
+    """Backward-compatible wrapper around `compute_ece_vec`."""
+    return round(
+        compute_ece_vec(
+            np.asarray(confidences, dtype=np.float64),
+            np.asarray(is_correct, dtype=np.float64),
+            num_bins=num_bins,
+        ),
+        6,
+    )
+
+
+def fit_temperature_scaling(
+    raw_confidences: np.ndarray | list[float],
+    is_correct: np.ndarray | list[int],
+) -> tuple[float, float, float]:
+    """Fit Temperature Scaling `T*` on validation detections; return `(T*, nll_before, nll_after)`."""
+    res = fit_posthoc_calibration_on_val(
+        np.asarray(raw_confidences, dtype=np.float64),
+        np.asarray(is_correct, dtype=np.float64),
+    )
+    return res.temperature, res.val_nll_before, res.val_nll_after
+
+
+def load_calibrator_from_artifact(
+    artifact_json_path: Path | str | None = None,
+) -> ConfidenceCalibrator:
+    """Load fitted post-hoc calibrator from `yolo_model_artifact.json`."""
+    return build_calibrator_from_env(
+        use_artifact_default=True,
+        artifact_manifest_path=Path(artifact_json_path) if artifact_json_path else None,
     )

@@ -16,6 +16,7 @@ Implements exact mathematical specifications from `docs/05-recommendation/recomm
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from uuid import UUID
 
@@ -25,17 +26,21 @@ from app.intelligence.personalization import (
     PersonalizationEngine,
     UserModelState,
 )
-from app.schemas.reasoning import AvailabilityV1, RecipeReasoningEvaluation
+from app.schemas.reasoning import AvailabilityV1, RecipeReasoningEvaluation, RecipeReasoningStatus
 from app.schemas.recommendations import (
+    PersonalizationBreakdown,
     RecommendationItem,
     ScoreBreakdown,
     ScoreContributions,
 )
-from app.services.coverage import compute_recipe_weighted_coverage
+from app.services.coverage import (
+    compute_recipe_coverage_with_substitutions,
+    compute_recipe_weighted_coverage,
+)
 from app.services.personalization import (
     PreparedPersonalizationContext,
     blend_personalized_score,
-    resolve_recipe_personalization,
+    resolve_recipe_personalization_details,
 )
 
 
@@ -97,8 +102,13 @@ def compute_preference_score_p(
 
 
 # CONFLICT-RESOLVED: Connect TP 08 Cold-Start Logistic Regression score blending (`S_final`)
-# onto TP 07 Unified 4-Criteria MCDA base score (`S(r)` per ADR-013) without altering linear XAI contributions.
-# THUẬT TOÁN: Chấm Điểm MCDA 4 Tiêu chí Hợp nhất (`C, G, T, P`) & Trộn Cá nhân hóa `S_final(u, r)`
+# onto TP 07 Unified 4-Criteria MCDA base score (`S(r)` per ADR-013) without altering linear XAI contributions,
+# and eliminate ±0.02 cumulative rounding drift via Hamilton Largest-Remainder cent apportionment.
+# THUẬT TOÁN: Chấm Điểm MCDA 4 Tiêu chí Hợp nhất (`C, G, T, P`), Phân bổ Phần dư Hamilton & Trộn `S_final(u, r)`
+# Cơ chế: Tính tổng chính xác `S_exact = 50*C + 25*G + 15*T + 10*P`, làm tròn `S_base = round(S_exact, 2)`,
+#         và phân bổ phần dư 0.01 điểm theo phương pháp Hamilton (Largest Remainder) trên 4 thành phần `(C, G, T, P)`
+#         để bảo toàn ĐỒNG THỜI `S_base == round(S_exact, 2)` (khử sai số tích lũy ±0.02) và `sum(contribs) == S_base`.
+# Độ phức tạp: Time O(1), Space O(1).
 def compute_unified_mcda_score(
     c_val: float,
     g_val: float,
@@ -117,10 +127,33 @@ def compute_unified_mcda_score(
         T=round(t_val, 6),
         P=round(p_val, 6),
     )
-    contrib_c = round(50.0 * c_val, 2)
-    contrib_g = round(25.0 * g_val, 2)
-    contrib_t = round(15.0 * t_val, 2)
-    contrib_p = round(10.0 * p_val, 2)
+    raw_points = (50.0 * c_val, 25.0 * g_val, 15.0 * t_val, 10.0 * p_val)
+    cap_cents = (5000, 2500, 1500, 1000)
+    target_base = round(math.fsum(raw_points), 2)
+    target_cents = int(round(target_base * 100.0))
+    cents = [int(round(round(val, 2) * 100.0)) for val in raw_points]
+    diff_cents = target_cents - sum(cents)
+    if diff_cents > 0:
+        order = sorted(
+            (i for i in range(4) if cents[i] < cap_cents[i]),
+            key=lambda i: (raw_points[i] * 100.0 - cents[i], -i),
+            reverse=True,
+        )
+        for idx in order[:diff_cents]:
+            cents[idx] += 1
+    elif diff_cents < 0:
+        order = sorted(
+            (i for i in range(4) if cents[i] > 0),
+            key=lambda i: (cents[i] - raw_points[i] * 100.0, -i),
+            reverse=True,
+        )
+        for idx in order[: -diff_cents]:
+            cents[idx] -= 1
+
+    contrib_c = round(cents[0] / 100.0, 2)
+    contrib_g = round(cents[1] / 100.0, 2)
+    contrib_t = round(cents[2] / 100.0, 2)
+    contrib_p = round(cents[3] / 100.0, 2)
 
     contributions = ScoreContributions(
         C=contrib_c,
@@ -128,7 +161,7 @@ def compute_unified_mcda_score(
         T=contrib_t,
         P=contrib_p,
     )
-    base_score = round(contrib_c + contrib_g + contrib_t + contrib_p, 2)
+    base_score = target_base
     final_score = blend_personalized_score(
         base_score=base_score,
         preference_prob=preference_prob,
@@ -140,12 +173,18 @@ def compute_unified_mcda_score(
 
 
 # THUẬT TOÁN: Sinh Lời giải thích Tiếng Việt Tường minh Không Hộp đen (`TP 14` XAI)
+# Cơ chế: Phân biệt rõ 3 trạng thái READY / UNKNOWN (chưa thấy trong ảnh) / MISSING_CONFIRMED (đã báo hết),
+#         kèm ghi chú thay thế ẩm thực tương đương nếu có.
+# Độ phức tạp: Time O(|I_r|), Space O(|I_r|).
 def build_explanation_vi(
     recipe: RecipeRecord,
     availability: AvailabilityV1,
     matched_main_ids: list[str],
     missing_required_ids: list[str],
     ingredient_map: Mapping[str, IngredientRecord] | None = None,
+    *,
+    reasoning_status: RecipeReasoningStatus | None = None,
+    substitution_notes: list[str] | None = None,
 ) -> str:
     """Generate human-readable Vietnamese explanation (`explanation_vi`) for XAI."""
     name_lookup: dict[str, str] = {}
@@ -169,13 +208,30 @@ def build_explanation_vi(
     missing_str = (
         ", ".join(missing_names) if missing_names else f"{len(missing_required_ids)} nguyên liệu"
     )
-    return (
-        f"Đã có {matched_str}; cần chuẩn bị hoặc mua thêm: {missing_str} "
-        f"(thời gian nấu {recipe.total_minutes} phút)."
-    )
+    if reasoning_status == "MISSING_CONFIRMED":
+        base_msg = (
+            f"Đã có {matched_str}; đã báo hết (cần mua thêm): {missing_str} "
+            f"(thời gian nấu {recipe.total_minutes} phút)."
+        )
+    elif reasoning_status == "UNKNOWN":
+        base_msg = (
+            f"Đã có {matched_str}; chưa thấy trong ảnh/tủ bếp (kiểm tra hoặc chuẩn bị thêm): {missing_str} "
+            f"(thời gian nấu {recipe.total_minutes} phút)."
+        )
+    else:
+        base_msg = (
+            f"Đã có {matched_str}; cần chuẩn bị hoặc mua thêm: {missing_str} "
+            f"(thời gian nấu {recipe.total_minutes} phút)."
+        )
+    if substitution_notes:
+        return f"{base_msg} Gợi ý thay thế: {'; '.join(substitution_notes)}."
+    return base_msg
 
 
-# THUẬT TOÁN: Chấm Điểm Công thức Đầu-Cuối Hợp nhất MCDA 4 Tiêu chí + Trộn Điểm `S_final(u, r)` (`TP 07` + `TP 08`)
+# THUẬT TOÁN: Chấm Điểm Công thức Đầu-Cuối Hợp nhất MCDA 4 Tiêu chí + Trộn Điểm `S_final(u, r)` (`TP 07` + `TP 08` + `TP 14`)
+# Cơ chế: Đảm bảo tính cộng tính XAI tuyệt đối: `base_score == round(C + G + T + P, 2)` và khi LR kích hoạt,
+#         `score == round(base_score + personalization_breakdown.lr_delta, 2)` không sai số làm tròn.
+# Độ phức tạp: Time O(|I_r| + d), Space O(|I_r|).
 def score_recipe_unified(
     recipe: RecipeRecord,
     evaluation: RecipeReasoningEvaluation,
@@ -185,6 +241,7 @@ def score_recipe_unified(
     favorite_ingredient_ids: list[str] | None = None,
     ingredient_map: Mapping[str, IngredientRecord] | None = None,
     *,
+    allow_substitutions: bool = False,
     user_id: str | UUID | None = None,
     personalization_engine: PersonalizationEngine | None = None,
     user_model_state: UserModelState | None = None,
@@ -195,7 +252,12 @@ def score_recipe_unified(
 ) -> RecommendationItem:
     """Score a feasible recipe using Unified 4-Criteria MCDA (`ADR-013`) and blend TP 08 LR score `S_final(u, r)`."""
     confirmed_available_set = set(evaluation.confirmed_available_ids)
-    c_val = compute_recipe_weighted_coverage(recipe, confirmed_available_set)
+    c_val, sub_notes = compute_recipe_coverage_with_substitutions(
+        recipe,
+        confirmed_available_set,
+        allow_substitutions=allow_substitutions,
+        ingredient_map=ingredient_map,
+    )
     g_val = compute_main_role_score_g(recipe, ingredient_ids, main_ingredient_ids)
     t_val = compute_time_score_t(recipe.total_minutes, desired_hours=desired_hours)
     p_val = compute_preference_score_p(recipe, favorite_ingredient_ids=favorite_ingredient_ids)
@@ -207,7 +269,7 @@ def score_recipe_unified(
         p_val=p_val,
     )
     # Connect S_final(u, r) = (1 - lambda_pers(N_u)) * S(r) + 100 * lambda_pers(N_u) * P(like | u, r)
-    score = resolve_recipe_personalization(
+    score, eff_lambda, lr_prob = resolve_recipe_personalization_details(
         recipe=recipe,
         evaluation=evaluation,
         c_val=c_val,
@@ -221,6 +283,15 @@ def score_recipe_unified(
         feedback_count=feedback_count,
         lambda_pers=lambda_pers,
     )
+    pers_breakdown: PersonalizationBreakdown | None = None
+    if eff_lambda > 0.0 and lr_prob is not None:
+        lr_delta = round(score - base_score, 2)
+        score = round(max(0.0, min(100.0, base_score + lr_delta)), 2)
+        pers_breakdown = PersonalizationBreakdown(
+            lambda_pers=round(eff_lambda, 4),
+            lr_probability=round(lr_prob, 4),
+            lr_delta=lr_delta,
+        )
 
     availability: AvailabilityV1 = (
         "ready" if len(evaluation.missing_required_ingredient_ids) == 0 else "missing"
@@ -231,6 +302,8 @@ def score_recipe_unified(
         matched_main_ids=evaluation.matched_main_ids,
         missing_required_ids=evaluation.missing_required_ingredient_ids,
         ingredient_map=ingredient_map,
+        reasoning_status=evaluation.status_v1_1,
+        substitution_notes=sub_notes,
     )
 
     return RecommendationItem(
@@ -238,11 +311,14 @@ def score_recipe_unified(
         availability=availability,
         reasoning_status=evaluation.status_v1_1,
         score=score,
+        base_score=base_score,
         matched_ingredient_ids=evaluation.matched_main_ids,
         missing_required_ingredient_ids=evaluation.missing_required_ingredient_ids,
         missing_optional_ingredient_ids=evaluation.missing_optional_ingredient_ids,
         score_breakdown=breakdown,
         score_contributions=contributions,
+        personalization_breakdown=pers_breakdown,
+        substitution_notes=sub_notes,
         explanation_vi=explanation_vi,
     )
 

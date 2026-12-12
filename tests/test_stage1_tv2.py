@@ -154,7 +154,9 @@ def test_vietnamese_search_4_tier_ranking_and_alias_matching(
     sim = trigram_similarity("Cà chua", "ca chuaa")
     assert sim >= 0.30
     ranked = rank_ingredient_candidates("ca chuaa", items_cc, threshold=0.30)
-    assert len(ranked) == 1
+    # CONFLICT-RESOLVED: Extended KB includes "Me chua" sharing trigram "chua"; assert Cà chua ranks #1 in Tier 3.
+    assert len(ranked) >= 1
+    assert ranked[0][0].id == ING_CA_CHUA
     assert ranked[0][1] == 3  # Tier 3 trigram match
 
 
@@ -212,8 +214,9 @@ def test_recipes_list_and_detail_endpoints_tc01_to_tc04(client: TestClient) -> N
     res = client.get("/api/v1/recipes?q=dau hu")
     assert res.status_code == 200
     data = res.json()
-    assert data["total"] == 1
-    assert data["items"][0]["id"] == REC_DAU_HU_SOT_CA
+    # CONFLICT-RESOLVED: Extended KB contains multiple published Đậu hũ recipes; verify REC_DAU_HU_SOT_CA is returned.
+    assert data["total"] >= 1
+    assert any(item["id"] == REC_DAU_HU_SOT_CA for item in data["items"])
 
     # TC-03: Filter by max_total_minutes=15 -> Canh cà chua trứng (15m) & Trứng xào cà chua (15m), NOT Thịt kho trứng (60m)
     res_fast = client.get("/api/v1/recipes?max_total_minutes=15")

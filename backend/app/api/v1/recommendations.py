@@ -8,10 +8,13 @@ from app.core.auth import get_optional_user_id
 from app.core.database import CatalogRepository, get_catalog_repo
 from app.core.errors import AppError
 from app.schemas.reasoning import ReasoningInput
-from app.schemas.recommendations import RecommendRequest, RecommendResponse
+from app.schemas.recommendations import BlockedSummary, RecommendRequest, RecommendResponse
 from app.services.mmr import rerank_with_mmr
 from app.services.personalization import prepare_user_personalization_context
-from app.services.reasoning import filter_candidate_recipes, validate_and_resolve_ingredients
+from app.services.reasoning import (
+    filter_candidate_recipes_with_stats,
+    validate_and_resolve_ingredients,
+)
 from app.services.scoring import rank_recommendations, score_recipe_unified
 
 router = APIRouter(tags=["Recommendations"])
@@ -44,10 +47,14 @@ def recommend_recipes(
         else saved_prefs.favorite_ingredient_ids
     )
     effective_excluded_allergens = (
-        saved_prefs.excluded_allergen_ids if saved_prefs is not None else []
+        list(payload.excluded_allergen_ids)
+        if ("excluded_allergen_ids" in fields_set or saved_prefs is None)
+        else list(saved_prefs.excluded_allergen_ids)
     )
     effective_equipment = (
-        saved_prefs.available_equipment if saved_prefs is not None else None
+        payload.available_equipment
+        if ("available_equipment" in fields_set or saved_prefs is None)
+        else saved_prefs.available_equipment
     )
 
     # 1. Validate ingredient lists and structural invariants (`TC-11`, `TC-37`)
@@ -59,6 +66,7 @@ def recommend_recipes(
         kitchen_spice_ids=effective_kitchen_spices,
         allergic_ingredient_ids=effective_allergic_ids,
         favorite_ingredient_ids=effective_favorite_ids,
+        missing_ingredient_ids=payload.missing_ingredient_ids,
     )
 
     # 2. If scan_id is provided, verify ownership and sync scan_ingredients (`TC-20`, `SEC-06`)
@@ -87,6 +95,7 @@ def recommend_recipes(
     reasoning_input = ReasoningInput(
         ingredient_ids=dedup_main,
         main_ingredient_ids=payload.main_ingredient_ids,
+        missing_ingredient_ids=payload.missing_ingredient_ids,
         kitchen_spice_ids=effective_kitchen_spices,
         excluded_pantry_ids=dedup_pantry,
         allergic_ingredient_ids=effective_allergic_ids,
@@ -97,7 +106,9 @@ def recommend_recipes(
         cuisine_codes=payload.cuisine_codes,
         include_missing=payload.include_missing,
     )
-    feasible_pairs = filter_candidate_recipes(repo=repo, params=reasoning_input)
+    feasible_pairs, blocked_stats = filter_candidate_recipes_with_stats(
+        repo=repo, params=reasoning_input
+    )
 
     # 4. Pre-resolve TP 08 LR context once per request (PERF-02), then score and rank each feasible recipe
     pers_engine = getattr(repo, "personalization_engine", None)
@@ -113,6 +124,7 @@ def recommend_recipes(
             desired_hours=payload.desired_hours,
             favorite_ingredient_ids=effective_favorite_ids,
             ingredient_map=found_map,
+            allow_substitutions=payload.allow_substitutions,
             prepared_personalization=prepared_pers,
         )
         for rec, ev in feasible_pairs
@@ -135,4 +147,5 @@ def recommend_recipes(
         items=page_items,
         total=total,
         limit=payload.limit,
+        blocked_summary=BlockedSummary(**blocked_stats),
     )
