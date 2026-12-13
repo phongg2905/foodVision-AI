@@ -1,6 +1,17 @@
 # Bàn giao frontend FoodVision AI
 
-## Trạng thái hiện hành — 06/12/2026 (Hoàn tất 8 Phase Universal Frontend Rules)
+## Trạng thái hiện hành — 13/12/2026
+
+Kết quả dưới đây được xác minh trên commit frontend `e17cd63`.
+
+- **Lịch sử quét:** Giỏ có cả nguyên liệu chọn tay và nguyên liệu từ ảnh dùng đủ nguyên liệu để tìm món. Yêu cầu tìm món chỉ gửi mã phiên quét khi giỏ đến từ phiên đó, tránh ghi nguyên liệu ngoài phiên vào lịch sử.
+- **Gia vị và yêu thích:** Giữ thay đổi gia vị thủ công trong phiên khi hồ sơ tải về muộn. Tải đủ các trang món đã lưu để hiển thị đúng trạng thái và thao tác trên các món sau 50 mục đầu.
+- **Kiểm tra frontend:** `npm run typecheck`, `npm run lint -- --max-warnings=0`, `npm test -- --maxWorkers=2 --minWorkers=1` (**112/112 test, 30/30 file**), `npm run build` và `npm run check:bundle` đều đạt. JavaScript tải ban đầu là **513.176 byte**, còn **147.382 byte gzip**.
+- **Smoke test Chrome:** `npm run test:e2e-smoke` chạy trên Vite local (`http://127.0.0.1:5173`), đạt **20/20** ở bốn kích thước màn hình. Các thao tác mở/đóng chế độ nấu và hiện/ẩn thông báo offline đạt. Báo cáo ghi nhận 0 lỗi console và runtime.
+- **Nghiệm thu còn mở:** Lượt này kiểm tra lịch sử quét bằng ảnh mẫu và API giả lập. Các hạng mục dùng mô hình YOLO thật, Supabase Auth và thao tác ghi dữ liệu thật trên UAT, trình đọc màn hình và thiết bị vật lý vẫn chờ xác minh. Số liệu live API, Web Vitals và production preview bên dưới thuộc mốc 06/12.
+- **Tài liệu lưu local:** `HANDOFF_ANTIGRAVITY.md`, `REDESIGN_REPORT.md` và `REDESIGN_V2_REPORT.md` được lưu cùng bộ ảnh trong `foodvision-redesign/` ở máy làm việc. Quy chuẩn, bàn giao kiểm thử và ghi công ảnh tiếp tục được theo dõi trong Git.
+
+## Trạng thái lịch sử — 06/12/2026 (Hoàn tất 8 Phase Universal Frontend Rules)
 
 Đã hoàn tất đầy đủ **8 phase cải thiện frontend** theo [FRONTEND_IMPROVEMENT_ROADMAP.md](../../FRONTEND_IMPROVEMENT_ROADMAP.md) mà không thay đổi business logic, API contract hay thiết kế đã duyệt (`DESIGN.md`):
 
@@ -11,7 +22,7 @@
   - `npm run test:api-smoke` (live FastAPI `127.0.0.1:8000`): **12/12 PASS**.
   - `npm run test:e2e-smoke` (Chrome CDP trên `http://127.0.0.1:4173`): **20/20 PASS** (`360px`, `390px`, `768px`, `1440px` × 5 route: Home, Catalog URL-sync, Kitchen, Detail, Admin Gate; Cooking Mode mở/đóng `Escape`; banner offline hiện/ẩn; `0` lỗi console/runtime).
 - **WCAG 2.2 AA, Focus Not Obscured & Web Vitals Production:** Đã kiểm chứng trên 14 view live (0 lỗi landmark/heading/alt/control/duplicateId/overflow/obscuredFocus) và đo Web Vitals Desktop + Mobile throttle (`CLS` giảm từ `0.47–0.63` xuống `0.0005–0.0015` trên Catalog/Detail). Chi tiết đầy đủ tại [phase6-a11y-performance-report.md](phase6-a11y-performance-report.md).
-- **Vệ sinh mã nguồn & Design System:** `0` hardcoded hex ngoài `index.css`, `0` `window.confirm()`, `0` `images.unsplash.com`, `0` `transition-all`, đã dọn `foodvision-redesign/after-v2.zip` (`~9.9 MB`) và 2 bản báo cáo trùng lặp.
+- **Vệ sinh mã nguồn & Design System:** `0` hardcoded hex ngoài `index.css`, `0` `window.confirm()`, `0` `images.unsplash.com`, `0` `transition-all`.
 
 ### Cổng nghiệm thu thủ công / ngoài phạm vi FE còn mở trước Production
 
@@ -44,7 +55,7 @@ Phần kiểm tra trực quan desktop/mobile do chủ dự án tự thực hiệ
 3. Quét ảnh: mục chưa chắc chắn mặc định chưa chọn; sửa tên, xác nhận và hủy giữ đúng nguyên liệu.
 4. Công thức: đổi khẩu phần, nguyên liệu trước phần giải thích gợi ý, chế độ nấu và quay lại; kiểm tra zoom 200% và điện thoại thật.
 
-Các phần tiếp theo lưu bằng chứng theo từng lượt; khi khác nhau, trạng thái hiện hành này được ưu tiên.
+Các phần tiếp theo lưu bằng chứng theo từng lượt. Mục trạng thái hiện hành ở đầu tài liệu ghi kết quả xác minh mới nhất.
 
 ## Cải thiện sau trải nghiệm người dùng
 
