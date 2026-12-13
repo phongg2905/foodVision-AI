@@ -13,6 +13,7 @@ import {
   FeedbackView,
   PagedFavorites,
   PagedScanSessions,
+  PersonalizationStateView,
   RecipeSummary,
   ScanSessionDetail,
   ScanSessionSummary,
@@ -27,6 +28,7 @@ interface MockUserBucket {
     }
   >;
   scans: ScanSessionDetail[];
+  learnedRecipeIds: Set<string>;
 }
 
 const mockStoreByToken = new Map<string, MockUserBucket>();
@@ -46,6 +48,7 @@ function requireMockBucket(): MockUserBucket {
       favorites: [],
       feedbacks: [],
       scans: [],
+      learnedRecipeIds: new Set(),
     };
     mockStoreByToken.set(token, bucket);
   }
@@ -180,6 +183,7 @@ export async function submitRecipeFeedback(
     payload,
     () => {
       const bucket = requireMockBucket();
+      if (payload.rating !== 3) bucket.learnedRecipeIds.add(payload.recipe_id);
       const existing = bucket.feedbacks.find(
         (fb) =>
           fb.recipe_id === payload.recipe_id &&
@@ -294,4 +298,41 @@ export async function deleteScanSession(
     },
     signal
   );
+}
+
+export function getPersonalizationState(signal?: AbortSignal): Promise<PersonalizationStateView> {
+  return apiGetWithFallback('/personalization/state', {}, () => {
+    const feedbackCount = requireMockBucket().learnedRecipeIds.size;
+    return {
+      user_id: getRegisteredAccessToken()?.replace(/^user:/, '') ?? '',
+      feedback_count: feedbackCount,
+      is_cold_start: feedbackCount < 5,
+      effective_lambda: feedbackCount < 5 ? 0 : Math.min(0.25, ((feedbackCount - 4) / 21) * 0.25),
+      theta_by_feature: {},
+    };
+  }, signal);
+}
+
+export async function resetPersonalizationState(signal?: AbortSignal): Promise<PersonalizationStateView> {
+  await apiDeleteWithFallback('/personalization/state', () => {
+    requireMockBucket().learnedRecipeIds.clear();
+  }, signal);
+  return getPersonalizationState(signal);
+}
+
+export async function seedDemoPersonalization(signal?: AbortSignal): Promise<void> {
+  await apiPostWithFallback('/personalization/demo-seed', {}, () => {
+    requireMockBucket();
+    if (getRegisteredAccessToken() !== 'user:00000000-0000-4000-8000-000000000001') {
+      throw new ApiClientError(403, 'FORBIDDEN', 'Cần quyền quản trị để nạp dữ liệu demo.');
+    }
+    for (const suffix of ['a1', 'b2']) {
+      const token = 'user:00000000-0000-4000-8000-0000000000' + suffix;
+      const bucket = mockStoreByToken.get(token) ?? {
+        favorites: [], feedbacks: [], scans: [], learnedRecipeIds: new Set<string>(),
+      };
+      bucket.learnedRecipeIds = new Set(Array.from({ length: 10 }, (_, index) => 'demo-' + index));
+      mockStoreByToken.set(token, bucket);
+    }
+  }, signal);
 }

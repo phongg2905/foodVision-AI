@@ -23,7 +23,8 @@ import {
   updateMyPreferences,
 } from '../../shared/api/preferencesApi';
 import { searchMainIngredients } from '../../shared/api/ingredientsApi';
-import { Ingredient, UserPreferencesView } from '../../shared/api/types';
+import { AllergenCode, Ingredient, UserPreferencesView } from '../../shared/api/types';
+import { PersonalizationPanel } from './PersonalizationPanel';
 import {
   PersonalSpaceLayout,
   PersonalTabKey,
@@ -46,6 +47,23 @@ export interface PreferencesViewProps {
   onNavigateSpace?: (space: PersonalTabKey) => void;
 }
 
+const ALLERGEN_OPTIONS: { code: AllergenCode; label: string }[] = [
+  { code: 'shellfish', label: 'Tôm, cua và nhuyễn thể' },
+  { code: 'egg', label: 'Trứng gia cầm' },
+  { code: 'soy', label: 'Đậu nành (Đậu hũ)' },
+  { code: 'fish', label: 'Cá và nước mắm' },
+  { code: 'milk', label: 'Sữa & Phô mai, Bơ' },
+  { code: 'gluten', label: 'Gluten (Mì Ý, Bánh mì)' },
+  { code: 'peanut', label: 'Đậu phộng (Lạc)' },
+];
+
+const EQUIPMENT_OPTIONS: { code: string; label: string }[] = [
+  { code: 'stove', label: 'Bếp nấu' },
+  { code: 'pan', label: 'Chảo xào / rán' },
+  { code: 'pot', label: 'Nồi canh / kho / hấp' },
+  { code: 'oven', label: 'Lò nướng' },
+];
+
 function normalizeSearchVi(text: string): string {
   return text
     .normalize('NFD')
@@ -58,10 +76,12 @@ function normalizeSearchVi(text: string): string {
 function preferenceSignature(
   allergic: string[],
   pantry: string[],
-  favorites: string[]
+  favorites: string[],
+  allergens: AllergenCode[],
+  equipment: string[] | null
 ) {
   return JSON.stringify(
-    [allergic, pantry, favorites].map((ids) => [...new Set(ids)].sort())
+    [...([allergic, pantry, favorites, allergens].map((ids) => [...new Set(ids)].sort())), equipment === null ? null : [...new Set(equipment)].sort()]
   );
 }
 
@@ -90,14 +110,20 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
   const [favoriteIds, setFavoriteIds] = useState<string[]>(
     () => initialPreferences?.favorite_ingredient_ids ?? []
   );
+  const [allergenCodes, setAllergenCodes] = useState<AllergenCode[]>(initialPreferences?.excluded_allergen_ids ?? []);
+  const [equipment, setEquipment] = useState<string[] | null>(initialPreferences?.available_equipment ?? null);
   const [baselineSnapshot, setBaselineSnapshot] = useState<{
     allergic: string[];
     spices: string[];
     favorites: string[];
+    allergens: AllergenCode[];
+    equipment: string[] | null;
   }>(() => ({
     allergic: initialPreferences?.allergic_ingredient_ids ?? [],
     spices: initialPreferences?.kitchen_spice_ids ?? [],
     favorites: initialPreferences?.favorite_ingredient_ids ?? [],
+    allergens: initialPreferences?.excluded_allergen_ids ?? [],
+    equipment: initialPreferences?.available_equipment ?? null,
   }));
 
   const [allergyQuery, setAllergyQuery] = useState('');
@@ -141,14 +167,18 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
       ? preferenceSignature(
           initialPreferences.allergic_ingredient_ids,
           initialPreferences.kitchen_spice_ids,
-          initialPreferences.favorite_ingredient_ids
+          initialPreferences.favorite_ingredient_ids,
+          initialPreferences.excluded_allergen_ids ?? [],
+          initialPreferences.available_equipment ?? null
         )
       : null
   );
   const currentSignature = preferenceSignature(
     allergicIds,
     kitchenSpiceIds,
-    favoriteIds
+    favoriteIds,
+    allergenCodes,
+    equipment
   );
   const isDirty = savedSignature !== null && currentSignature !== savedSignature;
 
@@ -201,6 +231,8 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
       setAllergicIds([]);
       setKitchenSpiceIds([]);
       setFavoriteIds([]);
+      setAllergenCodes([]);
+      setEquipment(null);
       setStatusBanner(null);
       return;
     }
@@ -228,16 +260,22 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
           setAllergicIds(prefs.allergic_ingredient_ids);
           setKitchenSpiceIds(normalizedSpices);
           setFavoriteIds(prefs.favorite_ingredient_ids);
+          setAllergenCodes(prefs.excluded_allergen_ids ?? []);
+          setEquipment(prefs.available_equipment ?? null);
         }
         setBaselineSnapshot({
           allergic: prefs.allergic_ingredient_ids,
           spices: normalizedSpices,
           favorites: prefs.favorite_ingredient_ids,
+          allergens: prefs.excluded_allergen_ids ?? [],
+          equipment: prefs.available_equipment ?? null,
         });
         const loadedSig = preferenceSignature(
           prefs.allergic_ingredient_ids,
           normalizedSpices,
-          prefs.favorite_ingredient_ids
+          prefs.favorite_ingredient_ids,
+          prefs.excluded_allergen_ids ?? [],
+          prefs.available_equipment ?? null
         );
         setSavedSignature(loadedSig);
         markPreferencesSaved(loadedSig);
@@ -351,6 +389,8 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
     setAllergicIds(baselineSnapshot.allergic);
     setKitchenSpiceIds(baselineSnapshot.spices);
     setFavoriteIds(baselineSnapshot.favorites);
+    setAllergenCodes(baselineSnapshot.allergens);
+    setEquipment(baselineSnapshot.equipment);
     setStatusBanner(null);
   };
 
@@ -372,20 +412,28 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
         allergic_ingredient_ids: Array.from(new Set(allergicIds)),
         kitchen_spice_ids: Array.from(new Set(cleanSpices)),
         favorite_ingredient_ids: Array.from(new Set(favoriteIds)),
+        excluded_allergen_ids: allergenCodes,
+        available_equipment: equipment,
       }, request.signal);
       if (!request.isCurrent()) return;
       setAllergicIds(saved.allergic_ingredient_ids);
       setKitchenSpiceIds(saved.kitchen_spice_ids);
       setFavoriteIds(saved.favorite_ingredient_ids);
+      setAllergenCodes(saved.excluded_allergen_ids ?? []);
+      setEquipment(saved.available_equipment ?? null);
       setBaselineSnapshot({
         allergic: saved.allergic_ingredient_ids,
         spices: saved.kitchen_spice_ids,
         favorites: saved.favorite_ingredient_ids,
+        allergens: saved.excluded_allergen_ids ?? [],
+        equipment: saved.available_equipment ?? null,
       });
       const savedSig = preferenceSignature(
         saved.allergic_ingredient_ids,
         saved.kitchen_spice_ids,
-        saved.favorite_ingredient_ids
+        saved.favorite_ingredient_ids,
+        saved.excluded_allergen_ids ?? [],
+        saved.available_equipment ?? null
       );
       setSavedSignature(savedSig);
       markPreferencesSaved(savedSig);
@@ -617,6 +665,26 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
                     nhãn thành phần thực tế.
                   </span>
                 </div>
+
+                <fieldset className="mt-4" disabled={isSaving || isLoading || loadError}>
+                  <legend className="font-semibold text-ink">Nhóm dị ứng</legend>
+                  <div className="flex flex-wrap gap-x-4">
+                    {ALLERGEN_OPTIONS.map(({ code, label }) => (
+                      <label key={code} className="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink">
+                        <input
+                          type="checkbox"
+                          data-testid={'allergen-toggle-' + code}
+                          checked={allergenCodes.includes(code)}
+                          onChange={({ target }) => {
+                            setStatusBanner(null);
+                            setAllergenCodes((current) => target.checked ? [...current, code] : current.filter((item) => item !== code));
+                          }}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
                 <div ref={allergyWrapperRef} className="relative mt-4 max-w-lg">
                   <div className="fv-search-control flex min-h-[46px] items-center gap-2 rounded-control border border-border-strong bg-surface px-3.5 py-1.5">
@@ -1044,6 +1112,31 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
                   )}
                 </div>
               </div>
+
+              <fieldset className="rounded-card border border-border bg-surface p-5" disabled={isSaving || isLoading || loadError}>
+                <legend className="px-1 font-semibold text-ink">Thiết bị bếp</legend>
+                <label className="flex min-h-[44px] items-center gap-2 text-sm text-ink">
+                  <input type="checkbox" checked={equipment !== null} onChange={({ target }) => {
+                    setStatusBanner(null);
+                    setEquipment(target.checked ? EQUIPMENT_OPTIONS.map(({ code }) => code) : null);
+                  }} />
+                  Chỉ gợi ý món dùng thiết bị tôi có
+                </label>
+                {equipment !== null && EQUIPMENT_OPTIONS.map(({ code, label }) => (
+                  <label key={code} className="inline-flex min-h-[44px] items-center gap-2 pr-4 text-sm text-ink">
+                    <input type="checkbox" data-testid={'equipment-toggle-' + code} checked={equipment.includes(code)} onChange={({ target }) => {
+                      setStatusBanner(null);
+                      setEquipment((current) => {
+                        if (current === null) return current;
+                        return target.checked ? [...current, code] : current.filter((item) => item !== code);
+                      });
+                    }} />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+
+              <PersonalizationPanel ownerId={user?.id ?? ''} allowDemo={import.meta.env.DEV && isVerifiedAdmin} />
 
               {/* THANH LƯU GẦN KHU VỰC THAO TÁC (STICKY SAVEBAR KHI CÓ THAY ĐỔI) */}
               <div

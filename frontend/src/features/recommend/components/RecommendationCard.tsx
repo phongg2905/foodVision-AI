@@ -222,6 +222,15 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
                     {formatScoreValue(item.score_contributions.P)}/10
                   </dd>
                 </div>
+                {item.personalization_breakdown && (
+                  <div data-testid={'score-xai-lr-' + recipe.slug} className="flex justify-between gap-2 py-1.5">
+                    <dt className="text-muted">Điều chỉnh theo khẩu vị</dt>
+                    <dd className="font-semibold text-ink">
+                      {item.personalization_breakdown.lr_delta >= 0 ? '+' : ''}
+                      {formatScoreValue(item.personalization_breakdown.lr_delta)}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
           </div>
@@ -262,12 +271,15 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
             </p>
           )}
 
+          {item.substitution_notes?.map((note) => (
+            <p key={note} data-testid={'substitution-note-' + recipe.slug} className="mt-2 text-sm text-olive-deep">{note}</p>
+          ))}
           {missingNames.length > 0 && (
             <div
               data-testid={`missing-ingredients-${recipe.slug}`}
               className="mt-2.5 rounded-chip bg-warning-soft px-2.5 py-1.5 text-[12.5px] leading-relaxed text-warning"
             >
-              <span className="font-semibold">Cần thêm: </span>
+              <span className="font-semibold">{item.reasoning_status === 'MISSING_CONFIRMED' ? 'Đã báo hết: ' : 'Cần thêm: '}</span>
               {missingNames.join(', ')}.
             </div>
           )}

@@ -124,7 +124,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
       within(missingSection).getByTestId(
         'missing-ingredients-trung-xao-ca-chua'
       )
-    ).toHaveTextContent('Cần thêm: Nước mắm');
+    ).toHaveTextContent('Đã báo hết: Nước mắm');
   });
 
   it('TC-35: Chọn nguyên liệu chính ưu tiên (main_ingredient_ids) và thời gian mong muốn (15 phút -> 0.25h) cập nhật điểm MCDA XAI', async () => {

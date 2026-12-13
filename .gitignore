@@ -43,7 +43,8 @@ pnpm-debug.log*
 *.engine
 *.tflite
 *.safetensors
-datasets/
+datasets/*
+!datasets/eval/
 runs/
 weights/
 wandb/

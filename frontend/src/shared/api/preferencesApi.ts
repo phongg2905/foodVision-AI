@@ -36,6 +36,8 @@ async function getOrInitMockPreferences(): Promise<UserPreferencesView> {
       (p) => p.id
     ),
     favorite_ingredient_ids: [],
+    excluded_allergen_ids: [],
+    available_equipment: null,
     updated_at: null,
   };
   mockPreferencesByToken.set(token, initial);
@@ -83,6 +85,15 @@ export async function updateMyPreferences(
     );
   }
 
+  if (input.excluded_allergen_ids !== undefined) {
+    payload.excluded_allergen_ids = [...new Set(input.excluded_allergen_ids)];
+  }
+  if (input.available_equipment !== undefined) {
+    payload.available_equipment = input.available_equipment === null
+      ? null
+      : uniqueUuidList(input.available_equipment);
+  }
+
   return apiPutWithFallback<UserPreferencesUpdate, UserPreferencesView>(
     '/preferences',
     payload,
@@ -97,6 +108,10 @@ export async function updateMyPreferences(
           payload.kitchen_spice_ids ?? current.kitchen_spice_ids,
         favorite_ingredient_ids:
           payload.favorite_ingredient_ids ?? current.favorite_ingredient_ids,
+        excluded_allergen_ids: payload.excluded_allergen_ids ?? current.excluded_allergen_ids,
+        available_equipment: payload.available_equipment === undefined
+          ? current.available_equipment
+          : payload.available_equipment,
         updated_at: new Date().toISOString(),
       };
       mockPreferencesByToken.set(token, updated);

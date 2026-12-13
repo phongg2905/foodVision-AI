@@ -53,6 +53,8 @@ export interface RecipeIngredientView {
   is_required: boolean;
   grams?: number | null;
   display_quantity: string | null;
+  scaled_display_quantity?: string | null;
+  scaling_hint_vi?: string | null;
   sort_order: number;
 }
 
@@ -84,6 +86,9 @@ export interface USDANutritionEstimate {
   source_urls: string[];
   scaling_factor: number;
   scaling_warning_vi?: string | null;
+  usda_coverage_ratio?: number;
+  excluded_optional_notes_vi?: string[];
+  raw_portion_note_vi?: string;
 }
 
 export interface RecipeDetail extends RecipeSummary {
@@ -166,7 +171,34 @@ export interface ScoreContributions {
   P: number;
 }
 
+export type AllergenCode =
+  | 'egg'
+  | 'soy'
+  | 'fish'
+  | 'shellfish'
+  | 'milk'
+  | 'gluten'
+  | 'peanut';
+
+export interface PersonalizationBreakdown {
+  lambda_pers: number;
+  lr_probability: number;
+  lr_delta: number;
+}
+
+export interface BlockedSummary {
+  total_blocked: number;
+  allergen: number;
+  equipment: number;
+  time: number;
+  cuisine: number;
+}
+
 export interface RecommendRequest {
+  missing_ingredient_ids?: string[];
+  excluded_allergen_ids?: AllergenCode[];
+  available_equipment?: string[] | null;
+  allow_substitutions?: boolean;
   ingredient_ids: string[];
   main_ingredient_ids?: string[];
   desired_hours?: number;
@@ -183,6 +215,9 @@ export interface RecommendRequest {
 }
 
 export interface RecommendationItem {
+  base_score?: number | null;
+  personalization_breakdown?: PersonalizationBreakdown | null;
+  substitution_notes?: string[];
   recipe: RecipeSummary;
   availability: AvailabilityStatus;
   reasoning_status: ReasoningStatus;
@@ -196,6 +231,7 @@ export interface RecommendationItem {
 }
 
 export interface RecommendResponse {
+  blocked_summary?: BlockedSummary | null;
   items: RecommendationItem[];
   total: number;
   limit: number;
@@ -247,6 +283,8 @@ export interface DetectResponse {
    ============================================================================ */
 
 export interface UserPreferencesView {
+  excluded_allergen_ids?: AllergenCode[];
+  available_equipment?: string[] | null;
   user_id: string;
   allergic_ingredient_ids: string[];
   kitchen_spice_ids: string[];
@@ -255,6 +293,8 @@ export interface UserPreferencesView {
 }
 
 export interface UserPreferencesUpdate {
+  excluded_allergen_ids?: AllergenCode[];
+  available_equipment?: string[] | null;
   allergic_ingredient_ids?: string[];
   kitchen_spice_ids?: string[];
   favorite_ingredient_ids?: string[];
@@ -264,6 +304,19 @@ export interface UserPreferencesUpdate {
    GĐ4 - Yêu thích (/favorites), Đánh giá (/feedback) & Lịch sử quét (/scan-sessions)
    Khớp 100% với backend/app/schemas/user_features.py
    ============================================================================ */
+
+export interface PersonalizationStateView {
+  user_id: string;
+  personalization_enabled?: boolean;
+  feedback_count: number;
+  is_cold_start: boolean;
+  effective_lambda: number;
+  model_version?: string | null;
+  schema_version?: string | null;
+  theta_by_feature?: Record<string, number>;
+  updated_at?: string | null;
+  min_feedback_for_blend?: number;
+}
 
 export interface FavoriteCreate {
   recipe_id: string;

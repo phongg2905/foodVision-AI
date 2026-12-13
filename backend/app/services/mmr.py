@@ -14,7 +14,9 @@ Implements Section 7.2 of `docs/05-recommendation/recommendation-design.md`:
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+
+import numpy as np
 
 from app.core.database import RecipeRecord
 from app.schemas.recommendations import RecommendationItem
@@ -56,6 +58,65 @@ def compute_recipe_similarity(rec_a: RecipeRecord, rec_b: RecipeRecord) -> float
     return round((0.40 * method_sim) + (0.20 * cuisine_sim) + (0.40 * ing_sim), 4)
 
 
+# THUẬT TOÁN: Vector hóa Ma trận Tương đồng Cặp Công thức bằng NumPy (`TP 09`, `rule.md` §3.2)
+# Cơ chế: Mã hóa toàn bộ R công thức thành ma trận nhị phân nguyên liệu chính `M ∈ {0,1}^{R×V}`,
+#         tính giao `I = M @ M^T`, hợp `U = deg[:,None] + deg[None,:] - I` (Jaccard), cộng
+#         so khớp phương pháp nấu (0.40) và ẩm thực (0.20) trong 1 phép toán C/SIMD không vòng lặp Python.
+# Độ phức tạp: Time O(R^2 * V_sparse), Space O(R^2).
+def compute_similarity_matrix_vectorized(
+    recipes: Sequence[RecipeRecord],
+) -> tuple[np.ndarray, dict[str, int]]:
+    """Compute exact pairwise recipe similarity matrix `Sim(r_a, r_b) ∈ [0, 1]` via NumPy vectorization."""
+    n = len(recipes)
+    index_by_id = {rec.id: idx for idx, rec in enumerate(recipes)}
+    if n == 0:
+        return np.zeros((0, 0), dtype=np.float64), index_by_id
+
+    methods: list[str] = [(rec.cooking_method or "").lower() for rec in recipes]
+    cuisines: list[str] = [rec.cuisine_code for rec in recipes]
+
+    method_arr = np.asarray(methods, dtype=object)
+    method_nonempty = np.asarray([bool(m) for m in methods], dtype=bool)
+    method_sim = (
+        (method_arr[:, None] == method_arr[None, :])
+        & method_nonempty[:, None]
+        & method_nonempty[None, :]
+    ).astype(np.float64)
+
+    cuisine_arr = np.asarray(cuisines, dtype=object)
+    cuisine_sim = (cuisine_arr[:, None] == cuisine_arr[None, :]).astype(np.float64)
+
+    vocab: dict[str, int] = {}
+    main_sets: list[set[str]] = []
+    for rec in recipes:
+        s = {ri.ingredient_id for ri in rec.ingredients if ri.category != "pantry"}
+        main_sets.append(s)
+        for iid in s:
+            if iid not in vocab:
+                vocab[iid] = len(vocab)
+
+    if vocab:
+        mat = np.zeros((n, len(vocab)), dtype=np.float64)
+        for row_idx, s in enumerate(main_sets):
+            for iid in s:
+                mat[row_idx, vocab[iid]] = 1.0
+        inter = mat @ mat.T
+        degrees = mat.sum(axis=1)
+        union = degrees[:, None] + degrees[None, :] - inter
+        ing_sim = np.where(union > 0.0, inter / union, 0.0)
+    else:
+        ing_sim = np.zeros((n, n), dtype=np.float64)
+
+    sim_matrix = np.round((0.40 * method_sim) + (0.20 * cuisine_sim) + (0.40 * ing_sim), 4)
+    np.fill_diagonal(sim_matrix, 1.0)
+    return sim_matrix, index_by_id
+
+
+# THUẬT TOÁN: Đa dạng hóa Top-K bằng Maximal Marginal Relevance (MMR, `TP 09`, `MATH-06`)
+# Cơ chế: Tính trước ma trận tương đồng `Sim` vector hóa (hoặc gọi `similarity_fn` tùy biến),
+#         chọn tham lam món tối đa hóa `λ * Rel(r) - (1 - λ) * max_{s ∈ D} Sim(r, s)` đồng thời
+#         bảo toàn tuyệt đối nhóm `ready` trước `missing` và không bao giờ khôi phục món `BLOCKED`.
+# Độ phức tạp: Time O(K * R + R^2), Space O(R^2).
 def rerank_with_mmr(
     items: list[RecommendationItem],
     recipes_by_id: dict[str, RecipeRecord],
@@ -71,9 +132,31 @@ def rerank_with_mmr(
     if not items or top_k <= 0:
         return []
 
+    sim_matrix: np.ndarray | None = None
+    idx_by_id: dict[str, int] = {}
+    if similarity_fn is None:
+        ordered_recipes = [
+            recipes_by_id[it.recipe.id]
+            for it in items
+            if it.recipe.id in recipes_by_id
+        ]
+        # Deduplicate preserving order
+        seen_rids: set[str] = set()
+        unique_recipes: list[RecipeRecord] = []
+        for rec in ordered_recipes:
+            if rec.id not in seen_rids:
+                seen_rids.add(rec.id)
+                unique_recipes.append(rec)
+        sim_matrix, idx_by_id = compute_similarity_matrix_vectorized(unique_recipes)
+
     def _sim(id_a: str, id_b: str) -> float:
         if similarity_fn is not None:
             return similarity_fn(id_a, id_b)
+        if sim_matrix is not None:
+            ia = idx_by_id.get(id_a)
+            ib = idx_by_id.get(id_b)
+            if ia is not None and ib is not None:
+                return float(sim_matrix[ia, ib])
         ra = recipes_by_id.get(id_a)
         rb = recipes_by_id.get(id_b)
         if ra is None or rb is None:

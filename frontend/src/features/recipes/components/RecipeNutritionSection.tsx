@@ -231,6 +231,14 @@ export const RecipeNutritionSection: React.FC<RecipeNutritionSectionProps> = ({
                 </p>
               )}
 
+              {usdaNutrition.raw_portion_note_vi && (
+                <p data-testid="usda-raw-portion-note" className="text-sm text-muted">{usdaNutrition.raw_portion_note_vi}</p>
+              )}
+              {!!usdaNutrition.excluded_optional_notes_vi?.length && (
+                <ul className="list-disc pl-4 text-sm text-muted">
+                  {usdaNutrition.excluded_optional_notes_vi.map((note) => <li key={note}>{note}</li>)}
+                </ul>
+              )}
               {usdaNutrition.source_urls.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <span className="text-[12px] font-semibold text-muted">

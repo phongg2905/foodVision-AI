@@ -252,7 +252,7 @@ class FallbackConfig:
     top_k: int | None = None
     ambiguity_margin: float | None = None
     ood_min_margin: float | None = None
-    crop_padding_ratio: float = 0.0
+    crop_padding_ratio: float = 0.12
     strict_bbox: bool = False
 
 

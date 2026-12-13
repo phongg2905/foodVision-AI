@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 import os
 from pathlib import Path
+import threading
 from typing import Any
 
 import numpy as np
@@ -92,6 +93,7 @@ class OpenCLIPEmbeddingProvider:
         self._preprocess: Any = None
         self._tokenizer: Any = None
         self._torch: Any = None
+        self._load_lock = threading.Lock()
 
     @property
     def model_source(self) -> str:
@@ -105,35 +107,38 @@ class OpenCLIPEmbeddingProvider:
     def _ensure_loaded(self) -> None:
         if self._model is not None:
             return
-        if not self._model_name:
-            raise FallbackModelError("CLIP model_name is not configured")
-        if self._weights_path and not Path(self._weights_path).is_file():
-            raise FallbackModelError("Configured CLIP weights_path does not exist")
-        try:
-            import open_clip  # type: ignore[import-not-found]
-            import torch
-        except ImportError as exc:
-            raise FallbackModelError("open_clip or torch is not installed") from exc
+        with self._load_lock:
+            if self._model is not None:
+                return
+            if not self._model_name:
+                raise FallbackModelError("CLIP model_name is not configured")
+            if self._weights_path and not Path(self._weights_path).is_file():
+                raise FallbackModelError("Configured CLIP weights_path does not exist")
+            try:
+                import open_clip  # type: ignore[import-not-found]
+                import torch
+            except ImportError as exc:
+                raise FallbackModelError("open_clip or torch is not installed") from exc
 
-        try:
-            pretrained_arg = None if self._weights_path else self._pretrained
-            model, _, preprocess = open_clip.create_model_and_transforms(
-                self._model_name,
-                pretrained=pretrained_arg,
-                device=self._device,
-            )
-            if self._weights_path:
-                state = torch.load(
-                    self._weights_path, map_location=self._device, weights_only=True
+            try:
+                pretrained_arg = None if self._weights_path else self._pretrained
+                model, _, preprocess = open_clip.create_model_and_transforms(
+                    self._model_name,
+                    pretrained=pretrained_arg,
+                    device=self._device,
                 )
-                model.load_state_dict(state, strict=False)
-            model.eval()
-            self._model = model
-            self._preprocess = preprocess
-            self._tokenizer = open_clip.get_tokenizer(self._model_name)
-            self._torch = torch
-        except Exception as exc:
-            raise FallbackModelError("Failed to initialize OpenCLIP model") from exc
+                if self._weights_path:
+                    state = torch.load(
+                        self._weights_path, map_location=self._device, weights_only=True
+                    )
+                    model.load_state_dict(state, strict=False)
+                model.eval()
+                self._preprocess = preprocess
+                self._tokenizer = open_clip.get_tokenizer(self._model_name)
+                self._torch = torch
+                self._model = model
+            except Exception as exc:
+                raise FallbackModelError("Failed to initialize OpenCLIP model") from exc
 
     def encode_image(self, rgb_image: np.ndarray) -> np.ndarray:
         self._ensure_loaded()

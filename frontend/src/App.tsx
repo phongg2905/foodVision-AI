@@ -110,6 +110,8 @@ const AppContent: React.FC = () => {
     isAuthenticated ? user?.id : null,
     Boolean(authNotice),
     kitchenPreferences?.allergic_ingredient_ids,
+    kitchenPreferences?.excluded_allergen_ids,
+    kitchenPreferences?.available_equipment,
     kitchenPreferences?.favorite_ingredient_ids,
   ]);
   const kitchenSearchEnabled = submittedKitchenKey === kitchenDraftKey;
@@ -558,6 +560,8 @@ const AppContent: React.FC = () => {
                     knownCatalogIngredients={kitchen.knownCatalogIngredients}
                     excludedPantryIds={kitchen.excludedPantryIds}
                     allergicIngredientIds={kitchenPreferences?.allergic_ingredient_ids}
+                    excludedAllergenIds={kitchenPreferences?.excluded_allergen_ids}
+                    availableEquipment={kitchenPreferences?.available_equipment}
                     favoriteIngredientIds={kitchenPreferences?.favorite_ingredient_ids}
                     authSyncKey={user?.id ?? 'guest'}
                     mainIngredientIds={kitchen.mainIngredientIds}

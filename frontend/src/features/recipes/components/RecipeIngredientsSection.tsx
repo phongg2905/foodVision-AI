@@ -57,7 +57,7 @@ export const RecipeIngredientsSection: React.FC<
             return (
               <li
                 key={prepKey}
-                className="flex flex-wrap items-center justify-between gap-2 py-1"
+                className="flex flex-wrap flex-wrap items-center justify-between gap-2 py-1"
               >
                 <label className="flex min-h-[44px] flex-1 cursor-pointer flex-wrap items-center gap-2.5 py-1.5 select-none">
                   <input
@@ -112,6 +112,9 @@ export const RecipeIngredientsSection: React.FC<
                     currentServings
                   )}
                 </span>
+                {item.scaling_hint_vi && (
+                  <p data-testid={'spice-scaling-hint-' + item.ingredient_id} className="basis-full text-xs text-muted">{item.scaling_hint_vi}</p>
+                )}
               </li>
             );
           })}
@@ -144,7 +147,7 @@ export const RecipeIngredientsSection: React.FC<
             return (
               <li
                 key={prepKey}
-                className="flex items-center justify-between gap-2 py-1"
+                className="flex flex-wrap items-center justify-between gap-2 py-1"
               >
                 <label className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-2.5 py-1.5 select-none">
                   <input
@@ -178,6 +181,9 @@ export const RecipeIngredientsSection: React.FC<
                     currentServings
                   )}
                 </span>
+                {item.scaling_hint_vi && (
+                  <p data-testid={'spice-scaling-hint-' + item.ingredient_id} className="basis-full text-xs text-muted">{item.scaling_hint_vi}</p>
+                )}
               </li>
             );
           })}

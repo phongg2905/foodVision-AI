@@ -12,6 +12,8 @@ import {
 import { resolveIngredientNameById } from '../../shared/utils/ingredientLookup';
 import { postRecommendations } from '../../shared/api/recommendationsApi';
 import {
+  AllergenCode,
+  BlockedSummary,
   CuisineCode,
   Ingredient,
   MaxDurationFilter,
@@ -67,6 +69,8 @@ export interface RecommendationResultsViewProps {
   knownCatalogIngredients?: Ingredient[];
   excludedPantryIds: string[];
   allergicIngredientIds?: string[];
+  excludedAllergenIds?: AllergenCode[];
+  availableEquipment?: string[] | null;
   favoriteIngredientIds?: string[];
   authSyncKey?: string;
   mainIngredientIds: string[];
@@ -91,6 +95,8 @@ export const RecommendationResultsView: React.FC<
   knownCatalogIngredients = [],
   excludedPantryIds,
   allergicIngredientIds,
+  excludedAllergenIds,
+  availableEquipment,
   favoriteIngredientIds,
   authSyncKey = '',
   mainIngredientIds,
@@ -111,6 +117,8 @@ export const RecommendationResultsView: React.FC<
     useState<MaxDurationFilter>(null);
   const [includeMissing, setIncludeMissing] = useState(true);
   const [diversify, setDiversify] = useState(false);
+  const [allowSubstitutions, setAllowSubstitutions] = useState(false);
+  const [blockedSummary, setBlockedSummary] = useState<BlockedSummary | null>(null);
   const [showStudioFilters, setShowStudioFilters] = useState(false);
   const [showScoringGuide, setShowScoringGuide] = useState(false);
   const [showAllMissing, setShowAllMissing] = useState(false);
@@ -133,11 +141,13 @@ export const RecommendationResultsView: React.FC<
   const safetyKey = JSON.stringify([
     allergicIngredientIds === undefined ? null : allergicIdsKey,
     authSyncKey,
+    excludedAllergenIds,
+    availableEquipment,
   ]);
   const queryKey = JSON.stringify([ingredientIdsKey, mainIdsKey, pantryIdsKey,
     allergicIngredientIds === undefined ? null : allergicIdsKey,
     favoriteIngredientIds === undefined ? null : favoriteIdsKey,
-    authSyncKey, desiredMinutes, cuisineKey, effectiveMaxMinutes, includeMissing, diversify, scanId, embeddedInStudio]);
+    authSyncKey, desiredMinutes, cuisineKey, effectiveMaxMinutes, includeMissing, diversify, allowSubstitutions, scanId, embeddedInStudio, safetyKey]);
   // Luôn xóa ngay kết quả cũ khi thay đổi dị ứng/tài khoản hoặc khi lỗi;
   // với thao tác tinh chỉnh thông thường trong cùng ngữ cảnh an toàn thì giữ kết quả cũ làm mờ nhẹ để tránh chớp về (0).
   const canKeepStaleItems =
@@ -159,6 +169,8 @@ export const RecommendationResultsView: React.FC<
     mainIngredientIds,
     excludedPantryIds,
     allergicIngredientIds,
+  excludedAllergenIds,
+  availableEquipment,
     favoriteIngredientIds,
     cuisineCodes,
     desiredMinutes,
@@ -166,6 +178,7 @@ export const RecommendationResultsView: React.FC<
     embeddedInStudio,
     includeMissing,
     diversify,
+    allowSubstitutions,
     scanId,
   });
   latestFiltersRef.current = {
@@ -173,6 +186,8 @@ export const RecommendationResultsView: React.FC<
     mainIngredientIds,
     excludedPantryIds,
     allergicIngredientIds,
+  excludedAllergenIds,
+  availableEquipment,
     favoriteIngredientIds,
     cuisineCodes,
     desiredMinutes,
@@ -180,6 +195,7 @@ export const RecommendationResultsView: React.FC<
     embeddedInStudio,
     includeMissing,
     diversify,
+    allowSubstitutions,
     scanId,
   };
 
@@ -189,6 +205,8 @@ export const RecommendationResultsView: React.FC<
       mainIngredientIds: currentMainIds,
       excludedPantryIds: currentExcludedPantry,
       allergicIngredientIds: currentAllergicIds,
+      excludedAllergenIds: currentAllergenCodes,
+      availableEquipment: currentEquipment,
       favoriteIngredientIds: currentFavoriteIds,
       cuisineCodes: currentCuisines,
       desiredMinutes: currentDesiredMinutes,
@@ -196,11 +214,13 @@ export const RecommendationResultsView: React.FC<
       embeddedInStudio: currentEmbedded,
       includeMissing: currentIncludeMissing,
       diversify: currentDiversify,
+      allowSubstitutions: currentAllowSubstitutions,
       scanId: currentScanId,
     } = latestFiltersRef.current;
 
     if (!searchEnabled || currentSelected.length === 0) {
       setItems([]);
+      setBlockedSummary(null);
       setLoadedQueryKey(null);
       setLoadedSafetyKey(null);
       setErrorMessage(null);
@@ -234,6 +254,9 @@ export const RecommendationResultsView: React.FC<
         max_total_minutes: currentMaxMinutes,
         include_missing: currentEmbedded ? true : currentIncludeMissing,
         diversify: currentDiversify,
+        allow_substitutions: currentAllowSubstitutions,
+        ...(currentAllergenCodes !== undefined ? { excluded_allergen_ids: currentAllergenCodes } : {}),
+        ...(currentEquipment !== undefined ? { available_equipment: currentEquipment } : {}),
         limit: 20,
         ...(currentScanId ? { scan_id: currentScanId } : {}),
       },
@@ -242,6 +265,7 @@ export const RecommendationResultsView: React.FC<
       .then((res) => {
         if (!isCancelled && !controller.signal.aborted) {
           setItems(res.items);
+          setBlockedSummary(res.blocked_summary ?? null);
           setLoadedQueryKey(queryKey);
           setLoadedSafetyKey(safetyKey);
         }
@@ -278,6 +302,22 @@ export const RecommendationResultsView: React.FC<
     setShowAllMissing(false);
   }, [ingredientIdsKey, cuisineKey, effectiveMaxMinutes, diversify]);
 
+  const substitutionsControl = (
+    <label data-testid="toggle-substitutions" className="inline-flex min-h-[44px] items-center gap-2 rounded-control-sm border border-border-strong bg-surface px-2.5 text-sm">
+      <input type="checkbox" checked={allowSubstitutions} onChange={(event) => setAllowSubstitutions(event.target.checked)} />
+      Gợi ý nguyên liệu thay thế
+    </label>
+  );
+  const blockedNotice = loadedQueryKey === queryKey && !errorMessage && blockedSummary && blockedSummary.total_blocked > 0 && (
+    <InlineAlert tone="warning" data-testid="contrastive-blocked-summary">
+      Đã lọc {blockedSummary.total_blocked} món
+      {blockedSummary.allergen > 0 && ' · Dị ứng: ' + blockedSummary.allergen}
+      {blockedSummary.equipment > 0 && ' · Thiếu thiết bị: ' + blockedSummary.equipment}
+      {blockedSummary.time > 0 && ' · Vượt thời gian: ' + blockedSummary.time}
+      {blockedSummary.cuisine > 0 && ' · Khác ẩm thực: ' + blockedSummary.cuisine}
+    </InlineAlert>
+  );
+
   const handleToggleMain = (ingredientId: string) => {
     if (mainIngredientIds.includes(ingredientId)) {
       onMainIngredientIdsChange(
@@ -294,6 +334,7 @@ export const RecommendationResultsView: React.FC<
     setMaxTotalMinutes(null);
     setIncludeMissing(true);
     setDiversify(false);
+    setAllowSubstitutions(false);
     setStudioTab('all');
   };
 
@@ -627,7 +668,8 @@ export const RecommendationResultsView: React.FC<
                 <span>Đổi vị</span>
               </label>
 
-              {hasStudioFilter && (
+              {substitutionsControl}
+              {(hasStudioFilter || allowSubstitutions) && (
                 <button
                   type="button"
                   data-testid="reset-recommend-filters"
@@ -686,6 +728,7 @@ export const RecommendationResultsView: React.FC<
           </div>
         )}
 
+        {blockedNotice}
         {errorMessage && (
           <InlineAlert
             tone="danger"
@@ -967,6 +1010,8 @@ export const RecommendationResultsView: React.FC<
         missingCount={missingItems.length}
       />
 
+      {substitutionsControl}
+      {blockedNotice}
       {errorMessage && (
         <InlineAlert
           tone="danger"

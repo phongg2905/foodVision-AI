@@ -111,7 +111,9 @@ def test_seed_ingredients_cover_20_yolo_classes_and_exact_5_pantry_items() -> No
     assert len(non_pantry) >= 25
     assert len(pantry) == 5
     pantry_slugs = {p["slug"] for p in pantry}
-    assert pantry_slugs == {"muoi", "duong", "nuoc-mam", "dau-an", "hat-tieu"}
+    # CONFLICT-RESOLVED: Canonical pantry pepper slug unified to `tieu-xay` across seed.sql,
+    # seed_fixtures.py, test_stage1_tv2.py, and mockData.ts (with regional alias `hạt tiêu`).
+    assert pantry_slugs == {"muoi", "duong", "nuoc-mam", "dau-an", "tieu-xay"}
 
     # Strictly forbid water in ingredients / pantry (BR-04, ADR-008)
     for item in ingredients.values():

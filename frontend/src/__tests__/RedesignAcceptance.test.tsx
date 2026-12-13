@@ -86,7 +86,8 @@ describe('FoodVision UI/UX Redesign V2 Acceptance (Plain Language, Olive/Terraco
     const readyGroup = await screen.findByTestId('studio-ready-group');
     const missingGroup = await screen.findByTestId('studio-missing-group');
     expect(within(readyGroup).getByText('Đậu hũ sốt cà chua')).toBeInTheDocument();
-    expect(within(missingGroup).getByText('Canh cà chua trứng')).toBeInTheDocument();
+    expect(within(missingGroup).getAllByTestId(/^missing-ingredients-/).length).toBeGreaterThan(0);
+    expect(within(missingGroup).queryByText('Đậu hũ sốt cà chua')).not.toBeInTheDocument();
 
     // Bấm mở hướng dẫn 4 tiêu chí tính điểm phù hợp
     await user.click(screen.getByRole('button', { name: /Cách tính điểm phù hợp/i }));

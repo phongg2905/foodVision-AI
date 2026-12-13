@@ -77,6 +77,8 @@ def get_my_preferences(
             allergic_ingredient_ids=[],
             kitchen_spice_ids=default_spices,
             favorite_ingredient_ids=[],
+            excluded_allergen_ids=[],
+            available_equipment=None,
             updated_at=None,
         )
     return UserPreferencesView(
@@ -84,6 +86,12 @@ def get_my_preferences(
         allergic_ingredient_ids=list(existing.allergic_ingredient_ids),
         kitchen_spice_ids=list(existing.kitchen_spice_ids),
         favorite_ingredient_ids=list(existing.favorite_ingredient_ids),
+        excluded_allergen_ids=list(existing.excluded_allergen_ids),  # type: ignore[arg-type]
+        available_equipment=(
+            list(existing.available_equipment)
+            if existing.available_equipment is not None
+            else None
+        ),
         updated_at=existing.updated_at,
     )
 
@@ -94,9 +102,10 @@ def update_my_preferences(
     user_id: str = Depends(get_required_user_id),
     repo: CatalogRepository = Depends(get_catalog_repo),
 ) -> UserPreferencesView:
-    """Create or update the authenticated user's 3-list ingredient personalization profile (`ADR-013`)."""
+    """Create or update the authenticated user's 3-list ingredient personalization profile (`ADR-013`, `TP 04`)."""
     existing = repo.get_user_preferences(user_id)
     default_spices = sorted(repo.get_active_pantry_ingredients().keys())
+    fields_set = payload.model_fields_set
 
     next_allergic = (
         list(payload.allergic_ingredient_ids)
@@ -113,6 +122,16 @@ def update_my_preferences(
         if payload.favorite_ingredient_ids is not None
         else (list(existing.favorite_ingredient_ids) if existing is not None else [])
     )
+    next_excluded_allergens = (
+        list(payload.excluded_allergen_ids)
+        if payload.excluded_allergen_ids is not None
+        else (list(existing.excluded_allergen_ids) if existing is not None else [])
+    )
+    next_equipment = (
+        payload.available_equipment
+        if "available_equipment" in fields_set
+        else (existing.available_equipment if existing is not None else None)
+    )
 
     _validate_preference_ingredient_lists(
         repo=repo,
@@ -127,8 +146,8 @@ def update_my_preferences(
             allergic_ingredient_ids=next_allergic,
             kitchen_spice_ids=next_spices,
             favorite_ingredient_ids=next_favorites,
-            excluded_allergen_ids=list(existing.excluded_allergen_ids) if existing else [],
-            available_equipment=existing.available_equipment if existing else None,
+            excluded_allergen_ids=next_excluded_allergens,
+            available_equipment=next_equipment,
         )
     )
     return UserPreferencesView(
@@ -136,5 +155,9 @@ def update_my_preferences(
         allergic_ingredient_ids=list(saved.allergic_ingredient_ids),
         kitchen_spice_ids=list(saved.kitchen_spice_ids),
         favorite_ingredient_ids=list(saved.favorite_ingredient_ids),
+        excluded_allergen_ids=list(saved.excluded_allergen_ids),  # type: ignore[arg-type]
+        available_equipment=(
+            list(saved.available_equipment) if saved.available_equipment is not None else None
+        ),
         updated_at=saved.updated_at,
     )

@@ -32,7 +32,7 @@ export function renderIngredientQuantity(
   const isScaled = currentServings !== baseServings;
 
   if (!hasGrams) {
-    return rawDisplay || 'Vừa đủ';
+    return item.scaled_display_quantity?.trim() || rawDisplay || 'Vừa đủ';
   }
 
   const normalizedDisplay = rawDisplay.toLowerCase().replace(/\s+/g, '');

@@ -47,7 +47,7 @@ export function normalizeSpaceTab(rawTab: string | null): RoutableSpace {
   if (rawTab === 'history') {
     return 'history';
   }
-  if (rawTab === 'preferences' || rawTab === 'account') {
+  if (rawTab === 'preferences' || rawTab === 'account' || rawTab === 'profile') {
     return 'preferences';
   }
   if (rawTab === 'admin') {
