@@ -1,9 +1,13 @@
 import React from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { Clock, LayoutGrid, List, RotateCcw, X } from 'lucide-react';
+import { RecipeSearchBox } from '../../../shared/components/RecipeSearchBox';
 import { CuisineCode, MaxDurationFilter } from '../../../shared/api/types';
+import { Button } from '../../../shared/ui';
+import { CUISINE_LABELS } from '../../../shared/utils/cuisineLabels';
 
 export interface RecipeFilterBarProps {
   searchQuery: string;
+  appliedQuery?: string;
   onSearchQueryChange: (value: string) => void;
   selectedCuisine: CuisineCode | null;
   onCuisineChange: (value: CuisineCode | null) => void;
@@ -11,24 +15,39 @@ export interface RecipeFilterBarProps {
   onMaxMinutesChange: (value: MaxDurationFilter) => void;
   onResetFilters: () => void;
   totalCount: number;
+  pageSize?: number;
+  currentPage?: number;
+  visibleCount?: number;
+  isLoading?: boolean;
+  standalonePage?: boolean;
+  searchResetKey?: number;
+  viewMode?: 'editorial' | 'compact';
+  onViewModeChange?: (mode: 'editorial' | 'compact') => void;
 }
 
-const CUISINE_OPTIONS: Array<{ value: CuisineCode | null; label: string }> = [
-  { value: null, label: 'Ẩm thực: Tất cả' },
-  { value: 'VN', label: 'Ẩm thực: Món Việt' },
-  { value: 'EU', label: 'Ẩm thực: Món Âu' },
-  { value: 'US', label: 'Ẩm thực: Món Mỹ' },
+const CUISINE_QUICK_OPTIONS: ReadonlyArray<{
+  value: CuisineCode | null;
+  label: string;
+}> = [
+  { value: null, label: 'Tất cả' },
+  { value: 'VN', label: CUISINE_LABELS.VN },
+  { value: 'EU', label: CUISINE_LABELS.EU },
+  { value: 'US', label: CUISINE_LABELS.US },
 ];
 
-const DURATION_OPTIONS: Array<{ value: MaxDurationFilter; label: string }> = [
-  { value: null, label: 'Thời gian: Mọi mốc' },
-  { value: 15, label: 'Thời gian: ≤ 15 phút' },
-  { value: 30, label: 'Thời gian: ≤ 30 phút' },
-  { value: 60, label: 'Thời gian: ≤ 60 phút' },
+const DURATION_QUICK_OPTIONS: ReadonlyArray<{
+  value: MaxDurationFilter;
+  label: string;
+}> = [
+  { value: null, label: 'Mọi mốc' },
+  { value: 15, label: '≤ 15 phút' },
+  { value: 30, label: '≤ 30 phút' },
+  { value: 60, label: '≤ 60 phút' },
 ];
 
 export const RecipeFilterBar: React.FC<RecipeFilterBarProps> = ({
   searchQuery,
+  appliedQuery,
   onSearchQueryChange,
   selectedCuisine,
   onCuisineChange,
@@ -36,121 +55,226 @@ export const RecipeFilterBar: React.FC<RecipeFilterBarProps> = ({
   onMaxMinutesChange,
   onResetFilters,
   totalCount,
+  pageSize = 12,
+  currentPage = 1,
+  visibleCount,
+  isLoading = false,
+  standalonePage = false,
+  searchResetKey = 0,
+  viewMode = 'editorial',
+  onViewModeChange,
 }) => {
+  const activeQuery = (appliedQuery ?? searchQuery).trim();
   const hasActiveFilter =
-    searchQuery.trim().length > 0 ||
+    activeQuery.length > 0 ||
     selectedCuisine !== null ||
     selectedMaxMinutes !== null;
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIndex = totalCount > 0 ? (safePage - 1) * pageSize + 1 : 0;
+  const endIndex =
+    totalCount > 0
+      ? Math.min(
+          totalCount,
+          visibleCount !== undefined && visibleCount > 0
+            ? startIndex + visibleCount - 1
+            : safePage * pageSize
+        )
+      : 0;
 
   return (
     <section
       id="special-recipes"
       aria-label="Bộ lọc tra cứu công thức"
-      className="scroll-mt-6 border-t border-[#CDB9A2]/80 pt-10"
+      className={
+        standalonePage
+          ? 'scroll-mt-6 space-y-3'
+          : 'scroll-mt-6 space-y-3 border-t border-border pt-6'
+      }
     >
-      <div className="pb-6 text-center">
-        <h2 className="font-serif text-[30px] font-bold tracking-tight text-[#181512] sm:text-[36px]">
-          Công Thức Đặc Biệt Cho Bạn
-        </h2>
-        <p className="mx-auto mt-1.5 max-w-[56ch] text-[14px] leading-relaxed text-[#4A4037]">
-          Tuyển chọn thực đơn Việt, Âu, Mỹ đã kiểm duyệt định lượng và thời gian
-          chế biến rõ ràng cho gian bếp gia đình.
-        </p>
-      </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-0.5">
+        {standalonePage ? (
+          <h1 className="font-serif text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
+            Kho Công Thức
+          </h1>
+        ) : (
+          <h2 className="font-serif text-[24px] font-bold leading-tight text-ink sm:text-[28px]">
+            Khám phá công thức
+          </h2>
+        )}
 
-      {/* Thanh Tìm kiếm & Lọc sạch không icon rườm rà */}
-      <div className="mx-auto max-w-4xl">
-        <div className="rounded-[18px] bg-[#FFF8F0] px-4 py-3 shadow-[0_10px_28px_rgba(24,21,18,0.06)] sm:px-5">
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12 md:items-center md:divide-x md:divide-[#E4D5C3]">
-            <div className="flex min-h-[40px] items-center gap-2.5 px-1 md:col-span-6 md:pr-4">
-              <Search
-                className="h-4 w-4 shrink-0 text-[#6B5E52]"
-                aria-hidden="true"
-              />
-              <input
-                id="recipe-search-input"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchQueryChange(e.target.value)}
-                placeholder="Tìm tên món: canh cà chua, bò lúc lắc..."
-                aria-label="Tìm tên món ăn"
-                maxLength={100}
-                className="w-full border-0 bg-transparent p-0 text-[14px] text-[#181512] placeholder:text-[#6B5E52] focus:outline-none focus:ring-0"
-              />
-            </div>
-
-            <div className="relative flex min-h-[40px] items-center border-t border-[#EAE0D3] pt-2.5 md:col-span-3 md:border-t-0 md:px-4 md:pt-0">
-              <select
-                id="cuisine-select"
-                aria-label="Chọn nền ẩm thực"
-                value={selectedCuisine ?? ''}
-                onChange={(e) =>
-                  onCuisineChange(
-                    e.target.value ? (e.target.value as CuisineCode) : null
-                  )
-                }
-                className="min-h-[38px] w-full cursor-pointer appearance-none bg-transparent pr-6 text-[13.5px] font-medium text-[#181512] focus:outline-none"
-              >
-                {CUISINE_OPTIONS.map((opt) => (
-                  <option key={opt.value ?? 'ALL'} value={opt.value ?? ''}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-1 h-4 w-4 text-[#595047] md:right-3"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div className="relative flex min-h-[40px] items-center border-t border-[#EAE0D3] pt-2.5 md:col-span-3 md:border-t-0 md:pl-4 md:pt-0">
-              <select
-                id="duration-select"
-                aria-label="Chọn thời gian nấu tối đa"
-                value={selectedMaxMinutes ?? ''}
-                onChange={(e) =>
-                  onMaxMinutesChange(
-                    e.target.value
-                      ? (Number(e.target.value) as MaxDurationFilter)
-                      : null
-                  )
-                }
-                className="min-h-[38px] w-full cursor-pointer appearance-none bg-transparent pr-6 text-[13.5px] font-medium text-[#181512] focus:outline-none"
-              >
-                {DURATION_OPTIONS.map((opt) => (
-                  <option
-                    key={opt.value ?? 'ALL_TIME'}
-                    value={opt.value ?? ''}
-                  >
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-1 h-4 w-4 text-[#595047]"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
-          <p className="text-[13px] text-[#4A4037]">
-            Hiển thị{' '}
-            <strong className="font-bold text-[#181512] tabular-nums">
-              {totalCount}
-            </strong>{' '}
-            công thức món ăn
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className="text-[13.5px] text-muted tabular-nums">
+            {isLoading && totalCount === 0 ? (
+              <span>Đang tải danh sách công thức…</span>
+            ) : totalCount === 0 ? (
+              <span>0 công thức phù hợp</span>
+            ) : totalPages > 1 ? (
+              <>
+                Hiển thị{' '}
+                <strong className="font-semibold text-ink">
+                  {startIndex}–{endIndex}
+                </strong>{' '}
+                / <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
+                công thức · Trang {safePage}/{totalPages}
+              </>
+            ) : (
+              <>
+                Hiển thị{' '}
+                <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
+                công thức
+              </>
+            )}
           </p>
 
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="inline-flex min-h-[36px] items-center rounded-full px-3 text-[12.5px] font-semibold text-[#B4490E] transition hover:bg-[#FFF8F0]/70 hover:underline"
+          {onViewModeChange && (
+            <div
+              role="group"
+              aria-label="Chế độ hiển thị danh sách"
+              className="inline-flex items-center rounded-chip border border-border bg-surface p-0.5"
             >
-              Xóa bộ lọc
-            </button>
+              <button
+                type="button"
+                data-testid="catalog-view-editorial"
+                aria-pressed={viewMode === 'editorial'}
+                onClick={() => onViewModeChange('editorial')}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-semibold transition sm:min-h-[32px] ${
+                  viewMode === 'editorial'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Lưới ảnh</span>
+              </button>
+              <button
+                type="button"
+                data-testid="catalog-view-compact"
+                aria-pressed={viewMode === 'compact'}
+                onClick={() => onViewModeChange('compact')}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-semibold transition sm:min-h-[32px] ${
+                  viewMode === 'compact'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Gọn</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-card border border-border bg-surface p-3 shadow-card sm:p-4">
+        <RecipeSearchBox
+          value={searchQuery}
+          onSubmit={onSearchQueryChange}
+          resetKey={searchResetKey}
+          enableSlashShortcut={standalonePage}
+          placeholder="Tìm tên món ăn…"
+        />
+
+        <div className="mt-2.5 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+            <div
+              role="group"
+              aria-label="Chọn nền ẩm thực"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <span className="hidden text-[12.5px] font-medium text-muted lg:inline">
+                Ẩm thực:
+              </span>
+              {CUISINE_QUICK_OPTIONS.map((opt) => {
+                const isActive = selectedCuisine === opt.value;
+                return (
+                  <button
+                    key={opt.value ?? 'ALL'}
+                    type="button"
+                    data-testid={`cuisine-filter-${opt.value ?? 'all'}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      onCuisineChange(
+                        isActive && opt.value !== null ? null : opt.value
+                      )
+                    }
+                    className={`inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-chip border px-3 text-[13px] font-medium transition sm:min-h-[36px] ${
+                      isActive
+                        ? 'border-primary bg-primary text-white shadow-sm'
+                        : 'border-border bg-canvas text-ink hover:border-primary/50 hover:bg-warm/70'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="hidden h-5 w-px bg-border lg:inline-block"
+            />
+
+            <div
+              role="group"
+              aria-label="Chọn thời gian nấu tối đa"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <span className="hidden items-center gap-1 text-[12.5px] font-medium text-muted lg:inline-flex">
+                <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Thời gian:</span>
+              </span>
+              {DURATION_QUICK_OPTIONS.map((opt) => {
+                const isActive = selectedMaxMinutes === opt.value;
+                return (
+                  <button
+                    key={opt.value ?? 'ALL_TIME'}
+                    type="button"
+                    data-testid={`duration-filter-${opt.value ?? 'all'}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      onMaxMinutesChange(
+                        isActive && opt.value !== null ? null : opt.value
+                      )
+                    }
+                    className={`inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-chip border px-3 text-[13px] font-medium tabular-nums transition sm:min-h-[36px] ${
+                      isActive
+                        ? 'border-primary bg-primary text-white shadow-sm'
+                        : 'border-border bg-canvas text-ink hover:border-primary/50 hover:bg-warm/70'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {hasActiveFilter && (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 lg:pt-0">
+              {activeQuery && (
+                <button
+                  type="button"
+                  className="fv-filter-chip min-h-[44px] sm:min-h-[34px]"
+                  onClick={() => onSearchQueryChange('')}
+                  aria-label="Bỏ từ khóa tìm kiếm"
+                >
+                  <span>“{activeQuery}”</span>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+                onClick={onResetFilters}
+                className="min-h-[44px] rounded-chip text-primary hover:bg-primary-soft hover:text-primary-hover sm:min-h-[34px]"
+              >
+                Xóa bộ lọc
+              </Button>
+            </div>
           )}
         </div>
       </div>

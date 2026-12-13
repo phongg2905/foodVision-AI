@@ -22,13 +22,13 @@ export const SelectedIngredientsList: React.FC<
   const mainSet = new Set(mainIngredientIds);
 
   return (
-    <section aria-label="Danh sách nguyên liệu chính đã chọn">
+    <section aria-label="Danh sách nguyên liệu đang có">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h2 className="whitespace-nowrap font-serif text-[17px] font-bold text-[#181512]">
+          <h2 className="whitespace-nowrap font-serif text-[17px] font-bold text-ink">
             Nguyên liệu trong tủ bếp
           </h2>
-          <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-[#F5EADF] px-2 text-xs font-bold text-[#9E3D08] tabular-nums">
+          <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-primary-soft px-2 text-xs font-bold text-primary-hover tabular-nums">
             {selectedIngredients.length}
           </span>
         </div>
@@ -37,7 +37,7 @@ export const SelectedIngredientsList: React.FC<
           <button
             type="button"
             onClick={onClearAll}
-            className="inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-[8px] px-2 text-[12px] font-semibold text-[#9E3D08] transition hover:bg-[#F5EADF]"
+            className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-chip px-2.5 text-[12.5px] font-semibold text-danger transition hover:bg-danger-soft"
           >
             Bỏ chọn hết
           </button>
@@ -47,7 +47,7 @@ export const SelectedIngredientsList: React.FC<
       {selectedIngredients.length === 0 ? (
         <p
           data-testid="selected-ingredients-empty"
-          className="mt-2.5 rounded-[8px] bg-[#F5EADF] px-3.5 py-3 text-[12.5px] text-[#4A4037]"
+          className="mt-2.5 rounded-control-sm border border-border bg-canvas px-3.5 py-3 text-[13px] text-muted"
         >
           Chưa chọn nguyên liệu nào. Hãy tìm hoặc tích nhanh nguyên liệu phía
           trên.
@@ -56,7 +56,7 @@ export const SelectedIngredientsList: React.FC<
         <>
           <ul
             data-testid="selected-ingredients-chips"
-            className="mt-3 flex flex-wrap gap-1.5"
+            className="mt-3 flex flex-wrap gap-2"
           >
             {selectedIngredients.map((item) => {
               const isMain = mainSet.has(item.id);
@@ -64,17 +64,17 @@ export const SelectedIngredientsList: React.FC<
                 <li
                   key={item.id}
                   data-testid={`selected-chip-${item.slug}`}
-                  className={`inline-flex min-h-[36px] items-stretch overflow-hidden rounded-[8px] text-[13px] font-medium transition ${
+                  className={`inline-flex min-h-[42px] items-stretch overflow-hidden rounded-chip border text-[13.5px] font-medium transition ${
                     isMain
-                      ? 'bg-[#C65112] text-white shadow-sm'
-                      : 'bg-[#2B241E] text-[#FFF8F0]'
+                      ? 'border-primary bg-primary-soft font-semibold text-primary-hover'
+                      : 'border-olive-hover bg-olive-soft text-olive-deep'
                   }`}
                 >
                   {onToggleMainIngredient ? (
                     <button
                       type="button"
                       data-testid={`toggle-main-${item.slug}`}
-                      aria-label={`Ưu tiên ${item.name_vi} làm nguyên liệu chính`}
+                      aria-label={`Ưu tiên dùng ${item.name_vi}`}
                       aria-pressed={isMain}
                       title={
                         isMain
@@ -82,27 +82,27 @@ export const SelectedIngredientsList: React.FC<
                           : 'Bấm để ưu tiên làm món chính'
                       }
                       onClick={() => onToggleMainIngredient(item.id)}
-                      className={`inline-flex min-h-[36px] items-center gap-1.5 py-1.5 pl-3 pr-2.5 transition ${
-                        isMain ? 'hover:bg-[#A8430D]' : 'hover:bg-[#3B322A]'
-                      }`}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 py-1.5 pl-3 pr-2.5 transition"
                     >
                       <Star
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          isMain ? 'fill-white text-white' : 'text-[#F3C19D]'
+                          isMain
+                            ? 'fill-primary text-primary'
+                            : 'text-olive'
                         }`}
                         aria-hidden="true"
                       />
                       <span>{item.name_vi}</span>
                       {isMain && (
-                        <span className="rounded-[4px] bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
-                          Chính
+                        <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                          Ưu tiên
                         </span>
                       )}
                     </button>
                   ) : (
-                    <span className="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 pl-3 pr-2">
+                    <span className="inline-flex min-h-[42px] items-center gap-1.5 py-1.5 pl-3 pr-2">
                       <Check
-                        className="h-3.5 w-3.5 shrink-0 stroke-[2.5]"
+                        className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-olive"
                         aria-hidden="true"
                       />
                       <span>{item.name_vi}</span>
@@ -113,10 +113,10 @@ export const SelectedIngredientsList: React.FC<
                     type="button"
                     aria-label={`Xóa ${item.name_vi}`}
                     onClick={() => onRemoveIngredient(item.id)}
-                    className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center border-l px-2 transition ${
+                    className={`inline-flex min-h-[42px] min-w-[36px] items-center justify-center border-l px-2 transition ${
                       isMain
-                        ? 'border-white/25 text-white/90 hover:bg-[#963906] hover:text-white'
-                        : 'border-white/15 text-[#E8D8C6] hover:bg-[#181512] hover:text-white'
+                        ? 'border-brand-border text-primary-hover hover:bg-primary-soft-hover'
+                        : 'border-olive-border text-olive-strong hover:bg-olive-soft-hover'
                     }`}
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -127,13 +127,13 @@ export const SelectedIngredientsList: React.FC<
           </ul>
 
           {onToggleMainIngredient && (
-            <p className="mt-2 text-[11px] leading-relaxed text-[#595047]">
+            <p className="mt-2 text-[12px] leading-relaxed text-muted">
               Bấm{' '}
               <Star
-                className="mx-0.5 inline h-3 w-3 fill-current text-[#9E3D08]"
+                className="mx-0.5 inline h-3 w-3 fill-current text-primary"
                 aria-hidden="true"
               />{' '}
-              trên nguyên liệu muốn ưu tiên làm món chính (tùy chọn).
+              để ưu tiên dùng nguyên liệu này (không bắt buộc).
             </p>
           )}
         </>

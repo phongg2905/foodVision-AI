@@ -321,7 +321,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222202",
@@ -331,7 +331,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222203",
@@ -341,7 +341,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 15,
     "cook_minutes": 45,
     "total_minutes": 60,
-    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222204",
@@ -351,7 +351,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222205",
@@ -361,7 +361,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222206",
@@ -371,7 +371,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 5,
     "cook_minutes": 8,
     "total_minutes": 13,
-    "cover_image_url": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222207",
@@ -381,7 +381,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 12,
     "total_minutes": 22,
-    "cover_image_url": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222208",
@@ -391,7 +391,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 25,
     "total_minutes": 35,
-    "cover_image_url": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222209",
@@ -401,7 +401,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222210",
@@ -411,7 +411,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 25,
     "total_minutes": 35,
-    "cover_image_url": "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222211",
@@ -421,7 +421,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 12,
     "total_minutes": 22,
-    "cover_image_url": "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222212",
@@ -431,7 +431,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 8,
     "cook_minutes": 10,
     "total_minutes": 18,
-    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222213",
@@ -441,7 +441,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 30,
     "total_minutes": 40,
-    "cover_image_url": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222214",
@@ -451,7 +451,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 15,
     "cook_minutes": 30,
     "total_minutes": 45,
-    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222215",
@@ -461,7 +461,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 8,
     "cook_minutes": 10,
     "total_minutes": 18,
-    "cover_image_url": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222216",
@@ -471,7 +471,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 6,
     "cook_minutes": 8,
     "total_minutes": 14,
-    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222217",
@@ -481,7 +481,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 10,
     "cook_minutes": 0,
     "total_minutes": 10,
-    "cover_image_url": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222218",
@@ -491,7 +491,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 8,
     "cook_minutes": 12,
     "total_minutes": 20,
-    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222219",
@@ -501,7 +501,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   },
   {
     "id": "22222222-2222-4222-8222-222222222220",
@@ -511,7 +511,7 @@ export const MOCK_RECIPES: RecipeSummary[] = [
     "prep_minutes": 5,
     "cook_minutes": 7,
     "total_minutes": 12,
-    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+    "cover_image_url": null
   }
 ];
 
@@ -1222,7 +1222,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Món đậu hũ sốt cà chua thanh đạm, đưa cơm.",
     "country_code": "VN",
     "base_servings": 2,
@@ -1329,7 +1329,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Canh trứng cà chua thanh mát nấu nhanh trong 15 phút.",
     "country_code": "VN",
     "base_servings": 2,
@@ -1402,7 +1402,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 15,
     "cook_minutes": 45,
     "total_minutes": 60,
-    "cover_image_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt ba chỉ kho trứng gà đậm đà truyền thống.",
     "country_code": "VN",
     "base_servings": 4,
@@ -1475,7 +1475,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Trứng gà xào cà chua mềm mọng hoàn thành trong 15 phút.",
     "country_code": "VN",
     "base_servings": 2,
@@ -1568,7 +1568,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Mì Spaghetti sốt cà chua thịt bò băm đậm vị kiểu Âu.",
     "country_code": "IT",
     "base_servings": 2,
@@ -1660,7 +1660,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 5,
     "cook_minutes": 8,
     "total_minutes": 13,
-    "cover_image_url": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Món rau củ kiểu Âu nhanh gọn trong 13 phút dậy mùi bơ tỏi.",
     "country_code": "FR",
     "base_servings": 2,
@@ -1738,7 +1738,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 12,
     "total_minutes": 22,
-    "cover_image_url": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Bánh burger nhân bò áp chảo kèm phô mai Cheddar, xà lách và cà chua tươi.",
     "country_code": "US",
     "base_servings": 2,
@@ -1834,7 +1834,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 25,
     "total_minutes": 35,
-    "cover_image_url": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Khoai tây và bắp ngọt trộn bơ tỏi nướng vàng thơm lừng kiểu Mỹ.",
     "country_code": "US",
     "base_servings": 2,
@@ -1912,7 +1912,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 20,
     "total_minutes": 30,
-    "cover_image_url": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt gà hấp cùng sả đập dập thơm thanh, giữ trọn vị ngọt tự nhiên.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2000,7 +2000,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 25,
     "total_minutes": 35,
-    "cover_image_url": "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt gà kho đậm đà với sả băm và nghệ tươi vàng ươm đưa cơm.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2088,7 +2088,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 12,
     "total_minutes": 22,
-    "cover_image_url": "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt gà xào sả ớt thơm nồng, cay ấm chuẩn cơm gia đình Việt.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2176,7 +2176,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 8,
     "cook_minutes": 10,
     "total_minutes": 18,
-    "cover_image_url": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Tôm tươi rang mặn ngọt bóng đẹp cùng tỏi phi và hành lá thơm lừng.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2273,7 +2273,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 30,
     "total_minutes": 40,
-    "cover_image_url": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Cá tươi kho gừng thái sợi ấm bụng, khử tanh và đậm đà vị mắm tiêu.",
     "country_code": "VN",
     "base_servings": 3,
@@ -2379,7 +2379,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 15,
     "cook_minutes": 30,
     "total_minutes": 45,
-    "cover_image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Canh hầm thịt heo mềm ngọt kết hợp khoai tây bùi béo và cà rốt thanh mát.",
     "country_code": "VN",
     "base_servings": 3,
@@ -2485,7 +2485,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 8,
     "cook_minutes": 10,
     "total_minutes": 18,
-    "cover_image_url": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt bò xào mềm cùng bông cải xanh giòn ngọt và nấm tươi giàu dinh dưỡng.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2582,7 +2582,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 6,
     "cook_minutes": 8,
     "total_minutes": 14,
-    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Bắp cải xào giòn ngọt cùng nấm tươi và tỏi phi thanh đạm hoàn tất trong 14 phút.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2661,7 +2661,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 10,
     "cook_minutes": 0,
     "total_minutes": 10,
-    "cover_image_url": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Dưa leo đập dập trộn tỏi ớt chua ngọt giòn rụm giải ngấy trong 10 phút.",
     "country_code": "VN",
     "base_servings": 2,
@@ -2744,7 +2744,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 8,
     "cook_minutes": 12,
     "total_minutes": 20,
-    "cover_image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Thịt bò áp chảo bơ tỏi cùng ớt chuông giòn ngọt và hành tây kiểu Âu.",
     "country_code": "FR",
     "base_servings": 2,
@@ -2841,7 +2841,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 5,
     "cook_minutes": 10,
     "total_minutes": 15,
-    "cover_image_url": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Bắp ngọt tách hạt áp chảo thơm ngậy bơ lạt và tỏi phi kiểu Mỹ trong 15 phút.",
     "country_code": "US",
     "base_servings": 2,
@@ -2929,7 +2929,7 @@ export const MOCK_RECIPE_DETAILS: Record<string, RecipeDetail> = {
     "prep_minutes": 5,
     "cook_minutes": 7,
     "total_minutes": 12,
-    "cover_image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "cover_image_url": null,
     "description": "Rau muống xào tỏi xanh giòn chuẩn bữa cơm gia đình Việt trong 12 phút.",
     "country_code": "VN",
     "base_servings": 2,

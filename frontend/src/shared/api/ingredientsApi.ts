@@ -1,9 +1,4 @@
 import { apiGetWithFallback, ApiClientError } from './client';
-import {
-  MOCK_ALL_INGREDIENTS,
-  MOCK_MAIN_INGREDIENTS,
-  MOCK_PANTRY_INGREDIENTS,
-} from './mockData';
 import { IngredientListParams, PagedIngredients } from './types';
 import { matchesIngredientQuery } from '../utils/vietnamese';
 
@@ -11,9 +6,9 @@ import { matchesIngredientQuery } from '../utils/vietnamese';
  * Bộ lọc dự phòng cho GET /api/v1/ingredients hỗ trợ tiếng Việt có dấu, không dấu
  * và từ đồng nghĩa vùng miền (ADR-004, FR-18, AC-07).
  */
-export function filterMockIngredients(
+export async function filterMockIngredients(
   params: IngredientListParams
-): PagedIngredients {
+): Promise<PagedIngredients> {
   if (params.category === 'pantry' && params.exclude_pantry === true) {
     throw new ApiClientError(
       422,
@@ -21,6 +16,10 @@ export function filterMockIngredients(
       'Không thể kết hợp đồng thời category=pantry và exclude_pantry=true.'
     );
   }
+
+  const { MOCK_ALL_INGREDIENTS, MOCK_MAIN_INGREDIENTS } = await import(
+    './mockData'
+  );
 
   const limit = Math.min(Math.max(params.limit ?? 20, 1), 50);
   const offset = Math.max(params.offset ?? 0, 0);
@@ -53,7 +52,8 @@ export function filterMockIngredients(
 export async function searchMainIngredients(
   query: string,
   limit = 20,
-  offset = 0
+  offset = 0,
+  signal?: AbortSignal
 ): Promise<PagedIngredients> {
   const trimmed = query.trim();
   return apiGetWithFallback<PagedIngredients>(
@@ -70,7 +70,8 @@ export async function searchMainIngredients(
         exclude_pantry: true,
         limit,
         offset,
-      })
+      }),
+    signal
   );
 }
 
@@ -78,7 +79,7 @@ export async function searchMainIngredients(
  * Tải danh sách 5 gia vị sẵn có trong bếp (category=pantry, KHÔNG gửi exclude_pantry=true)
  * theo FR-05 & ADR-008.
  */
-export async function listPantryIngredients(): Promise<PagedIngredients> {
+export async function listPantryIngredients(signal?: AbortSignal): Promise<PagedIngredients> {
   return apiGetWithFallback<PagedIngredients>(
     '/ingredients',
     {
@@ -86,11 +87,15 @@ export async function listPantryIngredients(): Promise<PagedIngredients> {
       limit: 10,
       offset: 0,
     },
-    () => ({
-      items: MOCK_PANTRY_INGREDIENTS,
-      total: MOCK_PANTRY_INGREDIENTS.length,
-      limit: 10,
-      offset: 0,
-    })
+    async () => {
+      const { MOCK_PANTRY_INGREDIENTS } = await import('./mockData');
+      return {
+        items: MOCK_PANTRY_INGREDIENTS,
+        total: MOCK_PANTRY_INGREDIENTS.length,
+        limit: 10,
+        offset: 0,
+      };
+    },
+    signal
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RecipeDetailView } from '../RecipeDetailView';
@@ -51,8 +51,17 @@ describe('RecipeDetailView (FR-02, FR-08, BR-03, BR-05, TC-03, TC-15, DEF-09, F5
     expect(within(pantryList).queryByText('Đậu hũ')).not.toBeInTheDocument();
 
     const stepsList = screen.getByTestId('recipe-steps-list');
+    const nutrition = screen.getByText('Dinh dưỡng & nguồn tham khảo').closest('details')!;
+    expect(nutrition).not.toHaveAttribute('open');
+    expect(stepsList.compareDocumentPosition(nutrition) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
     expect(stepsList.querySelectorAll('li')).toHaveLength(2);
     expect(stepsList).toHaveTextContent('Cắt đậu hũ thành miếng vuông vừa ăn');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hoàn thành bước 1' }));
+    expect(screen.getByRole('progressbar', { name: 'Tiến độ nấu món' })).toHaveAttribute('value', '1');
+    expect(screen.getByText(/Đã hoàn thành 1\/2 bước/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu lại' }));
+    expect(screen.getByRole('checkbox', { name: 'Hoàn thành bước 1' })).not.toBeChecked();
 
     expect(screen.getByTestId('recipe-source-footer')).toHaveTextContent(
       'CC-BY-4.0'

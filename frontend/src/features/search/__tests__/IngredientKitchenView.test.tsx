@@ -61,7 +61,7 @@ describe('IngredientKitchenView (FR-18, FR-05, AC-07, AC-08, F1)', () => {
     const onRecommend = vi.fn();
     render(<StatefulKitchenHarness onRecommend={onRecommend} />);
 
-    const input = screen.getByLabelText('Nhập tên nguyên liệu chính');
+    const input = screen.getByLabelText('Nhập nguyên liệu đang có');
 
     // 1. Tìm bằng từ đồng nghĩa miền Bắc "đậu phụ" -> trả về "Đậu hũ"
     await user.type(input, 'đậu phụ');
@@ -112,7 +112,7 @@ describe('IngredientKitchenView (FR-18, FR-05, AC-07, AC-08, F1)', () => {
 
     const pantrySlugs = ['muoi', 'duong', 'nuoc-mam', 'dau-an', 'tieu-xay'];
     for (const slug of pantrySlugs) {
-      const label = screen.getByTestId(`pantry-toggle-${slug}`);
+      const label = await screen.findByTestId(`pantry-toggle-${slug}`);
       const checkbox = label.querySelector('input[type="checkbox"]');
       expect(checkbox).toBeChecked();
     }
@@ -165,7 +165,7 @@ describe('IngredientKitchenView (FR-18, FR-05, AC-07, AC-08, F1)', () => {
     const user = userEvent.setup();
     render(<StatefulKitchenHarness />);
 
-    const input = screen.getByLabelText('Nhập tên nguyên liệu chính');
+    const input = screen.getByLabelText('Nhập nguyên liệu đang có');
     await user.type(input, 'đậu phụ');
 
     await waitFor(() => {

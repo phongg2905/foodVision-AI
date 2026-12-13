@@ -1,10 +1,15 @@
-import { ApiClientError, apiPostMultipartWithFallback } from './client';
+import {
+  ApiClientError,
+  apiPostMultipartWithFallback,
+  getRegisteredAccessToken,
+} from './client';
 import {
   Detection,
   DetectResponse,
   REVIEW_CONFIDENCE_THRESHOLD,
   SuggestedIngredient,
 } from './types';
+import { recordMockScanSession } from './userFeaturesApi';
 import {
   inspectImageFile,
   ValidImageInspection,
@@ -12,6 +17,7 @@ import {
 
 export interface DetectImageOptions {
   saveHistory?: boolean;
+  signal?: AbortSignal;
 }
 
 export interface DetectImageWithMetaResult {
@@ -69,17 +75,17 @@ export function normalizeDetectResponse(raw: DetectResponse): DetectResponse {
     (raw.clear_ingredients?.length ?? 0) === 0 &&
     (raw.uncertain_ingredients?.length ?? 0) === 0;
 
-  const clear = bothServerTiersEmpty
-    ? suggested.filter(
-        (item) => item.max_confidence >= REVIEW_CONFIDENCE_THRESHOLD
-      )
-    : (raw.clear_ingredients ?? []);
-
-  const uncertain = bothServerTiersEmpty
-    ? suggested.filter(
-        (item) => item.max_confidence < REVIEW_CONFIDENCE_THRESHOLD
-      )
-    : (raw.uncertain_ingredients ?? []);
+  const reviewIds = new Set((raw.uncertain_ingredients ?? []).map((item) => item.ingredient_id));
+  const tiers = bothServerTiersEmpty ? suggested : [...(raw.clear_ingredients ?? []), ...(raw.uncertain_ingredients ?? [])];
+  const unique = new Map<string, SuggestedIngredient>();
+  for (const item of tiers) {
+    if (!item.ingredient_id || !Number.isFinite(item.max_confidence)) continue;
+    if (item.max_confidence < REVIEW_CONFIDENCE_THRESHOLD) reviewIds.add(item.ingredient_id);
+    const previous = unique.get(item.ingredient_id);
+    if (!previous || item.max_confidence > previous.max_confidence) unique.set(item.ingredient_id, item);
+  }
+  const clear = [...unique.values()].filter((item) => !reviewIds.has(item.ingredient_id));
+  const uncertain = [...unique.values()].filter((item) => reviewIds.has(item.ingredient_id));
 
   return {
     scan_id: raw.scan_id ?? null,
@@ -251,7 +257,9 @@ export async function detectIngredientsFromImage(
   file: File,
   options?: DetectImageOptions
 ): Promise<DetectImageWithMetaResult> {
+  if (options?.signal?.aborted) throw new DOMException('Scan cancelled', 'AbortError');
   const inspection = await inspectImageFile(file);
+  if (options?.signal?.aborted) throw new DOMException('Scan cancelled', 'AbortError');
   if (!inspection.ok) {
     throw new ApiClientError(
       inspection.status,
@@ -267,7 +275,29 @@ export async function detectIngredientsFromImage(
   const rawResponse = await apiPostMultipartWithFallback<DetectResponse>(
     '/ai/detect',
     formData,
-    () => buildMockDetectResponse(file, inspection)
+    () => {
+      if (options?.saveHistory && !getRegisteredAccessToken()) {
+        throw new ApiClientError(
+          401,
+          'UNAUTHORIZED',
+          'Cần đăng nhập tài khoản để lưu lịch sử quét ảnh cá nhân.'
+        );
+      }
+      const mocked = buildMockDetectResponse(file, inspection);
+      if (options?.saveHistory) {
+        const savedScanId = recordMockScanSession(
+          mocked.model_version,
+          mocked.detections,
+          mocked.clear_ingredients.map((item) => item.ingredient_id)
+        );
+        return {
+          ...mocked,
+          scan_id: savedScanId,
+        };
+      }
+      return mocked;
+    },
+    options?.signal
   );
 
   return {
