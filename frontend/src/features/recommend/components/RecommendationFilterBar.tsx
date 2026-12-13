@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
 import { CuisineCode, MaxDurationFilter } from '../../../shared/api/types';
+import { SelectInput } from '../../../shared/ui';
+import { CUISINE_PILLS } from '../../../shared/utils/cuisineLabels';
 
 export interface RecommendationFilterBarProps {
   cuisineCodes: CuisineCode[];
@@ -16,12 +17,6 @@ export interface RecommendationFilterBarProps {
   readyCount: number;
   missingCount: number;
 }
-
-const CUISINE_PILLS: Array<{ code: CuisineCode; label: string }> = [
-  { code: 'VN', label: 'Món Việt' },
-  { code: 'EU', label: 'Món Âu' },
-  { code: 'US', label: 'Món Mỹ' },
-];
 
 export const RecommendationFilterBar: React.FC<
   RecommendationFilterBarProps
@@ -56,19 +51,19 @@ export const RecommendationFilterBar: React.FC<
   return (
     <section
       aria-label="Bộ lọc danh sách gợi ý món ăn"
-      className="border-b border-[#CDB9A2] pb-3.5"
+      className="border-b border-border pb-3.5"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             data-testid="filter-cuisine-all"
             aria-pressed={cuisineCodes.length === 0}
             onClick={() => onCuisineCodesChange([])}
-            className={`inline-flex min-h-[34px] items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium transition ${
+            className={`inline-flex min-h-[38px] items-center rounded-chip border px-3.5 py-1 text-[13px] font-semibold transition ${
               cuisineCodes.length === 0
-                ? 'bg-[#181512] text-[#FFF8F0]'
-                : 'bg-[#FFF8F0]/80 text-[#3B3027] hover:bg-[#FFF8F0]'
+                ? 'border-primary bg-primary text-white'
+                : 'border-border bg-surface text-ink hover:bg-warm'
             }`}
           >
             Tất cả ẩm thực
@@ -83,10 +78,10 @@ export const RecommendationFilterBar: React.FC<
                 data-testid={`filter-cuisine-${pill.code}`}
                 aria-pressed={isActive}
                 onClick={() => toggleCuisine(pill.code)}
-                className={`inline-flex min-h-[34px] items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium transition ${
+                className={`inline-flex min-h-[38px] items-center rounded-chip border px-3.5 py-1 text-[13px] font-semibold transition ${
                   isActive
-                    ? 'bg-[#B4490E] text-white'
-                    : 'bg-[#FFF8F0]/80 text-[#3B3027] hover:bg-[#FFF8F0]'
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-surface text-ink hover:bg-warm'
                 }`}
               >
                 {pill.label}
@@ -96,55 +91,51 @@ export const RecommendationFilterBar: React.FC<
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative inline-flex items-center rounded-full bg-[#FFF8F0]/85 px-3.5 py-1 text-[12.5px]">
-            <select
-              aria-label="Thời gian nấu tối đa"
-              data-testid="filter-max-minutes"
-              value={maxTotalMinutes ?? ''}
-              onChange={(e) =>
-                onMaxTotalMinutesChange(
-                  e.target.value
-                    ? (Number(e.target.value) as MaxDurationFilter)
-                    : null
-                )
-              }
-              className="min-h-[26px] cursor-pointer appearance-none bg-transparent pr-5 font-medium text-[#181512] focus:outline-none"
-            >
-              <option value="">Giới hạn: Mọi mốc</option>
-              <option value="15">Giới hạn: ≤ 15 phút</option>
-              <option value="30">Giới hạn: ≤ 30 phút</option>
-              <option value="60">Giới hạn: ≤ 60 phút</option>
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#595047]"
-              aria-hidden="true"
-            />
-          </div>
+          <SelectInput
+            label="Thời gian nấu tối đa"
+            srOnlyLabel
+            aria-label="Thời gian nấu tối đa"
+            data-testid="filter-max-minutes"
+            value={maxTotalMinutes ?? ''}
+            onChange={(e) =>
+              onMaxTotalMinutesChange(
+                e.target.value
+                  ? (Number(e.target.value) as MaxDurationFilter)
+                  : null
+              )
+            }
+            className="!min-h-[38px] cursor-pointer rounded-chip py-1 pl-3 pr-8 text-[13px] font-medium"
+          >
+            <option value="">Thời gian tối đa: Không giới hạn</option>
+            <option value="15">Giới hạn: ≤ 15 phút</option>
+            <option value="30">Giới hạn: ≤ 30 phút</option>
+            <option value="60">Giới hạn: ≤ 60 phút</option>
+          </SelectInput>
 
           <label
             data-testid="toggle-only-ready"
-            className={`inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium transition select-none ${
+            className={`inline-flex min-h-[38px] cursor-pointer items-center rounded-chip border px-3.5 py-1 text-[13px] font-semibold transition select-none ${
               !includeMissing
-                ? 'bg-[#181512] text-[#FFF8F0]'
-                : 'bg-[#FFF8F0]/85 text-[#3B3027] hover:bg-[#FFF8F0]'
+                ? 'border-olive bg-olive-soft text-olive-strong'
+                : 'border-border-strong bg-surface text-ink hover:bg-warm'
             }`}
           >
             <input
               type="checkbox"
-              aria-label="Chỉ hiện món nấu được ngay"
+              aria-label="Chỉ hiện món đủ loại nguyên liệu"
               checked={!includeMissing}
               onChange={(e) => onIncludeMissingChange(!e.target.checked)}
               className="sr-only"
             />
-            <span>Chỉ món nấu ngay</span>
+            <span>Chỉ món đủ nguyên liệu</span>
           </label>
 
           <label
             data-testid="toggle-mmr-diversify"
-            className={`inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium transition select-none ${
+            className={`inline-flex min-h-[38px] cursor-pointer items-center rounded-chip border px-3.5 py-1 text-[13px] font-semibold transition select-none ${
               diversify
-                ? 'bg-[#B4490E] text-white'
-                : 'bg-[#FFF8F0]/85 text-[#3B3027] hover:bg-[#FFF8F0]'
+                ? 'border-primary bg-primary text-white'
+                : 'border-border-strong bg-surface text-ink hover:bg-warm'
             }`}
           >
             <input
@@ -159,13 +150,14 @@ export const RecommendationFilterBar: React.FC<
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#4A4037]">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
         <p>
           Tìm thấy{' '}
-          <strong className="font-bold text-[#181512] tabular-nums">
+          <strong className="font-bold text-ink tabular-nums">
             {totalCount}
           </strong>{' '}
-          món ({readyCount} nấu được ngay · {missingCount} còn thiếu nguyên liệu)
+          món ({readyCount} đủ loại nguyên liệu · {missingCount} cần chuẩn bị
+          thêm)
         </p>
 
         {hasActiveFilter && (
@@ -173,7 +165,7 @@ export const RecommendationFilterBar: React.FC<
             type="button"
             data-testid="reset-recommend-filters"
             onClick={onResetFilters}
-            className="font-semibold text-[#B4490E] hover:underline"
+            className="font-semibold text-primary hover:underline"
           >
             Đặt lại bộ lọc
           </button>

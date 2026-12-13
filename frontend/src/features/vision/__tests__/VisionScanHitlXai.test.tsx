@@ -217,10 +217,10 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByTestId('kitchen-camera-mode-tab'));
-    expect(screen.getByTestId('vision-scan-panel')).toBeInTheDocument();
+    await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
+    expect(await screen.findByTestId('vision-scan-panel')).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('demo-fixture-basket-hitl'));
+    await user.click(await screen.findByTestId('demo-fixture-basket-hitl'));
 
     await waitFor(() => {
       expect(screen.getByTestId('bbox-upright-stage')).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     );
 
     expect(screen.getByTestId('hitl-review-badge')).toHaveTextContent(
-      'Cần kiểm tra lại'
+      'Cần bạn xác nhận'
     );
 
     expect(screen.getByTestId('hitl-apply-btn')).toHaveTextContent(
@@ -245,6 +245,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     );
 
     // TC-08: Đổi nhãn Dưa leo (...1207) trùng sang Cà chua (...1101) -> tự khử trùng lặp UUID (vẫn là 2)
+    await user.click(screen.getAllByText('Sửa tên')[0]);
     const relabelSelect = screen.getByTestId(
       'hitl-relabel-select-11111111-1111-4111-8111-111111111207'
     );
@@ -271,9 +272,13 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       expect(screen.getByTestId('selected-chip-ca-chua')).toBeInTheDocument();
       expect(screen.getByTestId('selected-chip-dau-hu')).toBeInTheDocument();
       expect(screen.getByTestId('selected-chip-trung-ga')).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId('recommendation-score-dau-hu-sot-ca-chua')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('kitchen-find-recipes'));
+    await waitFor(() => {
       expect(
         screen.getByTestId('recommendation-score-dau-hu-sot-ca-chua')
-      ).toHaveTextContent('82.5 điểm');
+      ).toHaveTextContent('83/100');
     });
 
     const xaiBlock = screen.getByTestId('score-xai-dau-hu-sot-ca-chua');
@@ -304,8 +309,8 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByTestId('kitchen-camera-mode-tab'));
-    await user.click(screen.getByTestId('demo-fixture-portrait-exif'));
+    await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
+    await user.click(await screen.findByTestId('demo-fixture-portrait-exif'));
 
     await waitFor(() => {
       expect(screen.getByTestId('exif-orientation-badge')).toBeInTheDocument();
@@ -323,8 +328,8 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByTestId('kitchen-camera-mode-tab'));
-    await user.click(screen.getByTestId('demo-fixture-blur-empty'));
+    await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
+    await user.click(await screen.findByTestId('demo-fixture-blur-empty'));
 
     await waitFor(() => {
       expect(screen.getByTestId('hitl-empty-detections')).toBeInTheDocument();
@@ -335,7 +340,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       expect(
         screen.queryByTestId('vision-scan-panel')
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Nhập tên nguyên liệu chính')).toHaveFocus();
+      expect(screen.getByLabelText('Nhập nguyên liệu đang có')).toHaveFocus();
     });
 
     import.meta.env.VITE_API_MOCK_MODE = 'false';
@@ -354,7 +359,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       )
     );
 
-    await user.click(screen.getByTestId('kitchen-camera-mode-tab'));
+    await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
     const fileInput = screen.getByTestId('vision-file-input');
     const validFile = new File([FALLBACK_64X64_PNG_BYTES], 'kitchen.png', {
       type: 'image/png',
@@ -375,7 +380,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       expect(
         screen.queryByTestId('vision-scan-panel')
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Nhập tên nguyên liệu chính')).toHaveFocus();
+      expect(screen.getByLabelText('Nhập nguyên liệu đang có')).toHaveFocus();
     });
   });
 });

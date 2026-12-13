@@ -1,80 +1,108 @@
 import {
+  ApiClientError,
   apiDeleteWithFallback,
   apiGetWithFallback,
   apiPostWithFallback,
-  apiPutWithFallback,
+  getRegisteredAccessToken,
 } from './client';
-import { MOCK_PANTRY_INGREDIENTS, MOCK_RECIPES } from './mockData';
 import {
+  Detection,
+  FavoriteCreate,
   FavoriteView,
   FeedbackCreate,
   FeedbackView,
   PagedFavorites,
   PagedScanSessions,
   PersonalizationStateView,
-  UserPreferencesUpdate,
-  UserPreferencesView,
+  RecipeSummary,
+  ScanSessionDetail,
+  ScanSessionSummary,
 } from './types';
 
-let mockPrefs: UserPreferencesView = {
-  user_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  allergic_ingredient_ids: [],
-  kitchen_spice_ids: MOCK_PANTRY_INGREDIENTS.map((i) => i.id),
-  favorite_ingredient_ids: [],
-  excluded_allergen_ids: [],
-  available_equipment: null,
-  updated_at: null,
-};
+interface MockUserBucket {
+  favorites: FavoriteView[];
+  feedbacks: Array<
+    FeedbackView & {
+      scan_id: string | null;
+      note: string | null;
+    }
+  >;
+  scans: ScanSessionDetail[];
+  learnedRecipeIds: Set<string>;
+}
 
-const mockFavoritesMap = new Map<string, FavoriteView>();
-let mockFeedbackCount = 0;
+const mockStoreByToken = new Map<string, MockUserBucket>();
 
-export async function getUserPreferences(
-  signal?: AbortSignal
-): Promise<UserPreferencesView> {
-  return apiGetWithFallback<UserPreferencesView>(
-    '/preferences',
-    {},
-    () => ({ ...mockPrefs }),
-    signal
+function requireMockBucket(): MockUserBucket {
+  const token = getRegisteredAccessToken();
+  if (!token) {
+    throw new ApiClientError(
+      401,
+      'UNAUTHORIZED',
+      'Vui lòng đăng nhập tài khoản để sử dụng tính năng cá nhân.'
+    );
+  }
+  let bucket = mockStoreByToken.get(token);
+  if (!bucket) {
+    bucket = {
+      favorites: [],
+      feedbacks: [],
+      scans: [],
+      learnedRecipeIds: new Set(),
+    };
+    mockStoreByToken.set(token, bucket);
+  }
+  return bucket;
+}
+
+export function recordMockScanSession(
+  modelVersion: string,
+  detections: Detection[],
+  confirmedIngredientIds: string[]
+): string {
+  const bucket = requireMockBucket();
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `88888888-8888-4888-8888-${String(Date.now()).slice(-12).padStart(12, '0')}`;
+  bucket.scans.unshift({
+    id,
+    model_version: modelVersion,
+    created_at: new Date().toISOString(),
+    detections,
+    confirmed_ingredient_ids: confirmedIngredientIds,
+  });
+  return id;
+}
+
+export function resetMockUserFeaturesStore(): void {
+  mockStoreByToken.clear();
+}
+
+async function findMockRecipeSummary(recipeId: string): Promise<RecipeSummary> {
+  const { MOCK_RECIPES } = await import('./mockData');
+  const found = MOCK_RECIPES.find((item) => item.id === recipeId);
+  if (found) {
+    return {
+      id: found.id,
+      slug: found.slug,
+      name_vi: found.name_vi,
+      cuisine_code: found.cuisine_code,
+      prep_minutes: found.prep_minutes,
+      cook_minutes: found.cook_minutes,
+      total_minutes: found.total_minutes,
+      cover_image_url: found.cover_image_url,
+    };
+  }
+  throw new ApiClientError(
+    404,
+    'RECIPE_NOT_FOUND',
+    'Không tìm thấy công thức đã xuất bản.'
   );
 }
 
-export async function updateUserPreferences(
-  payload: UserPreferencesUpdate,
-  signal?: AbortSignal
-): Promise<UserPreferencesView> {
-  return apiPutWithFallback<UserPreferencesUpdate, UserPreferencesView>(
-    '/preferences',
-    payload,
-    () => {
-      mockPrefs = {
-        ...mockPrefs,
-        ...(payload.allergic_ingredient_ids !== undefined
-          ? { allergic_ingredient_ids: payload.allergic_ingredient_ids }
-          : {}),
-        ...(payload.kitchen_spice_ids !== undefined
-          ? { kitchen_spice_ids: payload.kitchen_spice_ids }
-          : {}),
-        ...(payload.favorite_ingredient_ids !== undefined
-          ? { favorite_ingredient_ids: payload.favorite_ingredient_ids }
-          : {}),
-        ...(payload.excluded_allergen_ids !== undefined
-          ? { excluded_allergen_ids: payload.excluded_allergen_ids }
-          : {}),
-        ...(payload.available_equipment !== undefined
-          ? { available_equipment: payload.available_equipment }
-          : {}),
-        updated_at: new Date().toISOString(),
-      };
-      return { ...mockPrefs };
-    },
-    signal
-  );
-}
-
-export async function listUserFavorites(
-  limit = 50,
+export async function listFavorites(
+  limit = 20,
   offset = 0,
   signal?: AbortSignal
 ): Promise<PagedFavorites> {
@@ -82,10 +110,10 @@ export async function listUserFavorites(
     '/favorites',
     { limit, offset },
     () => {
-      const items = Array.from(mockFavoritesMap.values());
+      const bucket = requireMockBucket();
       return {
-        items: items.slice(offset, offset + limit),
-        total: items.length,
+        items: bucket.favorites.slice(offset, offset + limit),
+        total: bucket.favorites.length,
         limit,
         offset,
       };
@@ -94,67 +122,109 @@ export async function listUserFavorites(
   );
 }
 
-export async function addUserFavorite(
+export async function addFavorite(
   recipeId: string,
   signal?: AbortSignal
 ): Promise<FavoriteView> {
-  return apiPostWithFallback<{ recipe_id: string }, FavoriteView>(
+  const payload: FavoriteCreate = { recipe_id: recipeId };
+  return apiPostWithFallback<FavoriteCreate, FavoriteView>(
     '/favorites',
-    { recipe_id: recipeId },
-    () => {
-      const existing = mockFavoritesMap.get(recipeId);
-      if (existing) return existing;
-      const summary =
-        MOCK_RECIPES.find((r) => r.id === recipeId) ?? MOCK_RECIPES[0];
+    payload,
+    async () => {
+      const bucket = requireMockBucket();
+      const existing = bucket.favorites.find(
+        (item) => item.recipe_id === recipeId
+      );
+      if (existing) {
+        return existing;
+      }
       const created: FavoriteView = {
         recipe_id: recipeId,
         created_at: new Date().toISOString(),
-        recipe: summary,
+        recipe: await findMockRecipeSummary(recipeId),
       };
-      mockFavoritesMap.set(recipeId, created);
-      mockFeedbackCount += 1;
+      bucket.favorites.unshift(created);
       return created;
     },
     signal
   );
 }
 
-export async function removeUserFavorite(
+export async function removeFavorite(
   recipeId: string,
   signal?: AbortSignal
 ): Promise<void> {
-  return apiDeleteWithFallback<void>(
+  return apiDeleteWithFallback(
     `/favorites/${encodeURIComponent(recipeId)}`,
     () => {
-      mockFavoritesMap.delete(recipeId);
+      const bucket = requireMockBucket();
+      bucket.favorites = bucket.favorites.filter(
+        (item) => item.recipe_id !== recipeId
+      );
     },
     signal
   );
 }
 
 export async function submitRecipeFeedback(
-  payload: FeedbackCreate,
+  input: FeedbackCreate,
   signal?: AbortSignal
 ): Promise<FeedbackView> {
+  const cleanNote = input.note?.trim() ? input.note.trim().slice(0, 500) : null;
+  const payload: FeedbackCreate = {
+    recipe_id: input.recipe_id,
+    scan_id: input.scan_id ?? null,
+    rating: Math.min(Math.max(Math.round(input.rating), 1), 5),
+    note: cleanNote,
+  };
+
   return apiPostWithFallback<FeedbackCreate, FeedbackView>(
     '/feedback',
     payload,
     () => {
-      if (payload.rating !== 3) {
-        mockFeedbackCount += 1;
+      const bucket = requireMockBucket();
+      if (payload.rating !== 3) bucket.learnedRecipeIds.add(payload.recipe_id);
+      const existing = bucket.feedbacks.find(
+        (fb) =>
+          fb.recipe_id === payload.recipe_id &&
+          (fb.scan_id ?? null) === (payload.scan_id ?? null)
+      );
+      if (existing) {
+        existing.rating = payload.rating;
+        existing.note = cleanNote;
+        return {
+          id: existing.id,
+          recipe_id: existing.recipe_id,
+          rating: existing.rating,
+          created_at: existing.created_at,
+        };
       }
-      return {
-        id: `fb-${Date.now()}`,
+
+      const createdId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `99999999-9999-4999-8999-${String(Date.now()).slice(-12).padStart(12, '0')}`;
+      const record = {
+        id: createdId,
         recipe_id: payload.recipe_id,
+        scan_id: payload.scan_id ?? null,
         rating: payload.rating,
+        note: cleanNote,
         created_at: new Date().toISOString(),
+      };
+      bucket.feedbacks.unshift(record);
+      return {
+        id: record.id,
+        recipe_id: record.recipe_id,
+        rating: record.rating,
+        created_at: record.created_at,
       };
     },
     signal
   );
 }
 
-export async function listUserScanSessions(
+export async function listScanSessions(
   limit = 20,
   offset = 0,
   signal?: AbortSignal
@@ -162,85 +232,107 @@ export async function listUserScanSessions(
   return apiGetWithFallback<PagedScanSessions>(
     '/scan-sessions',
     { limit, offset },
-    () => ({ items: [], total: 0, limit, offset }),
-    signal
-  );
-}
-
-export async function deleteUserScanSession(
-  scanId: string,
-  signal?: AbortSignal
-): Promise<void> {
-  return apiDeleteWithFallback<void>(
-    `/scan-sessions/${encodeURIComponent(scanId)}`,
-    () => undefined,
-    signal
-  );
-}
-
-export async function getPersonalizationState(
-  signal?: AbortSignal
-): Promise<PersonalizationStateView> {
-  return apiGetWithFallback<PersonalizationStateView>(
-    '/personalization/state',
-    {},
-    () => ({
-      user_id: mockPrefs.user_id,
-      personalization_enabled: true,
-      feedback_count: mockFeedbackCount,
-      is_cold_start: mockFeedbackCount < 5,
-      effective_lambda:
-        mockFeedbackCount < 5
-          ? 0
-          : Math.min(0.25, ((mockFeedbackCount - 4) / 21) * 0.25),
-      model_version: 'fv-lr-pers-v1.0',
-      schema_version: 'lr-feature-v1.0',
-      theta_by_feature: {},
-      updated_at: new Date().toISOString(),
-    }),
-    signal
-  );
-}
-
-export async function resetPersonalizationState(
-  signal?: AbortSignal
-): Promise<PersonalizationStateView> {
-  return apiDeleteWithFallback<PersonalizationStateView>(
-    '/personalization/state',
     () => {
-      mockFeedbackCount = 0;
+      const bucket = requireMockBucket();
+      const summaries: ScanSessionSummary[] = bucket.scans
+        .slice(offset, offset + limit)
+        .map((scan) => ({
+          id: scan.id,
+          model_version: scan.model_version,
+          created_at: scan.created_at,
+          ingredients_count: scan.confirmed_ingredient_ids.length,
+        }));
       return {
-        user_id: mockPrefs.user_id,
-        personalization_enabled: true,
-        feedback_count: 0,
-        is_cold_start: true,
-        effective_lambda: 0,
-        model_version: 'fv-lr-pers-v1.0',
-        schema_version: 'lr-feature-v1.0',
-        theta_by_feature: {},
-        updated_at: new Date().toISOString(),
+        items: summaries,
+        total: bucket.scans.length,
+        limit,
+        offset,
       };
     },
     signal
   );
 }
 
-export async function seedDemoPersonalization(
+export async function getScanSessionDetail(
+  scanId: string,
   signal?: AbortSignal
-): Promise<PersonalizationStateView> {
-  const demoSignals: Array<{ recipeId: string; rating: number }> = [
-    { recipeId: '22222222-2222-4222-8222-222222222222', rating: 5 },
-    { recipeId: '22222222-2222-4222-8222-222222222202', rating: 5 },
-    { recipeId: '22222222-2222-4222-8222-222222222204', rating: 5 },
-    { recipeId: '22222222-2222-4222-8222-222222222201', rating: 5 },
-    { recipeId: '22222222-2222-4222-8222-222222222203', rating: 1 },
-    { recipeId: '22222222-2222-4222-8222-222222222208', rating: 1 },
-  ];
-  for (const item of demoSignals) {
-    await submitRecipeFeedback(
-      { recipe_id: item.recipeId, rating: item.rating },
-      signal
-    );
-  }
+): Promise<ScanSessionDetail> {
+  return apiGetWithFallback<ScanSessionDetail>(
+    `/scan-sessions/${encodeURIComponent(scanId)}`,
+    {},
+    () => {
+      const bucket = requireMockBucket();
+      const found = bucket.scans.find((item) => item.id === scanId);
+      if (!found) {
+        throw new ApiClientError(
+          404,
+          'SCAN_NOT_FOUND',
+          'Không tìm thấy phiên quét hoặc phiên quét không thuộc tài khoản hiện tại.'
+        );
+      }
+      return found;
+    },
+    signal
+  );
+}
+
+export async function deleteScanSession(
+  scanId: string,
+  signal?: AbortSignal
+): Promise<void> {
+  return apiDeleteWithFallback(
+    `/scan-sessions/${encodeURIComponent(scanId)}`,
+    () => {
+      const bucket = requireMockBucket();
+      const idx = bucket.scans.findIndex((item) => item.id === scanId);
+      if (idx === -1) {
+        throw new ApiClientError(
+          404,
+          'SCAN_NOT_FOUND',
+          'Không tìm thấy phiên quét cần xóa.'
+        );
+      }
+      bucket.scans.splice(idx, 1);
+      // ADR-012 / TC-47: Cascade xóa feedback gắn với scan_id, giữ nguyên feedback độc lập (scan_id = null)
+      bucket.feedbacks = bucket.feedbacks.filter((fb) => fb.scan_id !== scanId);
+    },
+    signal
+  );
+}
+
+export function getPersonalizationState(signal?: AbortSignal): Promise<PersonalizationStateView> {
+  return apiGetWithFallback('/personalization/state', {}, () => {
+    const feedbackCount = requireMockBucket().learnedRecipeIds.size;
+    return {
+      user_id: getRegisteredAccessToken()?.replace(/^user:/, '') ?? '',
+      feedback_count: feedbackCount,
+      is_cold_start: feedbackCount < 5,
+      effective_lambda: feedbackCount < 5 ? 0 : Math.min(0.25, ((feedbackCount - 4) / 21) * 0.25),
+      theta_by_feature: {},
+    };
+  }, signal);
+}
+
+export async function resetPersonalizationState(signal?: AbortSignal): Promise<PersonalizationStateView> {
+  await apiDeleteWithFallback('/personalization/state', () => {
+    requireMockBucket().learnedRecipeIds.clear();
+  }, signal);
   return getPersonalizationState(signal);
+}
+
+export async function seedDemoPersonalization(signal?: AbortSignal): Promise<void> {
+  await apiPostWithFallback('/personalization/demo-seed', {}, () => {
+    requireMockBucket();
+    if (getRegisteredAccessToken() !== 'user:00000000-0000-4000-8000-000000000001') {
+      throw new ApiClientError(403, 'FORBIDDEN', 'Cần quyền quản trị để nạp dữ liệu demo.');
+    }
+    for (const suffix of ['a1', 'b2']) {
+      const token = 'user:00000000-0000-4000-8000-0000000000' + suffix;
+      const bucket = mockStoreByToken.get(token) ?? {
+        favorites: [], feedbacks: [], scans: [], learnedRecipeIds: new Set<string>(),
+      };
+      bucket.learnedRecipeIds = new Set(Array.from({ length: 10 }, (_, index) => 'demo-' + index));
+      mockStoreByToken.set(token, bucket);
+    }
+  }, signal);
 }

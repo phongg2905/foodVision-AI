@@ -1,10 +1,25 @@
-import React, { useState } from 'react';
-import { CuisineCode, RecipeSummary } from '../../../shared/api/types';
+import React from 'react';
+import { Clock, Heart, Loader2 } from 'lucide-react';
+import { RecipeSummary } from '../../../shared/api/types';
+import { CUISINE_LABELS } from '../../../shared/utils/cuisineLabels';
 import { resolveRecipeCoverUrl } from '../../../shared/utils/recipeCover';
+import { RecipeImage } from '../../../shared/components/RecipeImage';
+import { AppLink } from '../../../shared/ui';
+import {
+  buildRecipeDetailUrl,
+  DetailReturnSpace,
+} from '../../../shared/utils/appRoutes';
 
 export interface RecipeCardProps {
   recipe: RecipeSummary;
   onSelectRecipe?: (recipeId: string) => void;
+  detailReturnTab?: DetailReturnSpace;
+  headingLevel?: 'h2' | 'h3';
+  variant?: 'editorial' | 'compact';
+  isFavorited?: boolean;
+  isFavoritePending?: boolean;
+  onToggleFavorite?: (recipeId: string) => void;
+  isGuest?: boolean;
 }
 
 const RECIPE_BLURB_BY_SLUG: Record<string, string> = {
@@ -12,10 +27,14 @@ const RECIPE_BLURB_BY_SLUG: Record<string, string> = {
     'Canh nóng thanh nhẹ với vân trứng mềm tơi và vị chua dịu từ cà chua chín.',
   'dau-hu-sot-ca-chua':
     'Đậu hũ chiên vàng ngoài giòn trong mềm quyện sốt cà chua sánh đậm đưa cơm.',
+  'dau-hu-nhoi-thit-sot-ca':
+    'Đậu hũ nhồi thịt băm đậm vị om trong sốt cà chua chín đỏ thơm nức chuẩn cơm nhà.',
+  'dau-hu-nhoi-thit-sot-ca-chua':
+    'Đậu hũ nhồi thịt băm đậm vị om trong sốt cà chua chín đỏ thơm nức chuẩn cơm nhà.',
   'thit-kho-trung':
     'Thịt ba chỉ kho mềm đậm vị nước mắm truyền thống cùng trứng gà béo bùi.',
   'trung-xao-ca-chua':
-    'Trứng gà đảo tơi mềm quyện sốt cà chua mọng ngọt, hoàn thiện nhanh trong 15 phút.',
+    'Trứng gà đảo tơi mềm quyện sốt cà chua mọng ngọt, hoàn thiện nhanh gọn.',
   'mi-y-sot-ca-chua-thit-bam':
     'Sợi mì Ý dai mềm áo đẫm sốt thịt bò băm cà chua ninh thơm kiểu Âu.',
   'bong-cai-xanh-nam-ap-chao-bo-toi':
@@ -32,91 +51,253 @@ const RECIPE_BLURB_BY_SLUG: Record<string, string> = {
     'Thịt bò thái mỏng xào nhanh tay cùng bông cải xanh giòn và nấm ngọt tự nhiên.',
   'thit-heo-ham-khoai-tay-ca-rot':
     'Thịt heo hầm mềm ngọt nước cùng khoai tây bở bùi và cà rốt thanh dịu.',
+  'dua-leo-tron-toi-ot':
+    'Dưa leo đập dập trộn tỏi ớt chua ngọt giòn mát, giải ngấy cho bữa cơm gia đình.',
+  'rau-muong-xao-toi':
+    'Rau muống xanh giòn xào lửa lớn dậy mùi tỏi phi thơm nức chuẩn cơm nhà.',
+  'bap-cai-xao-nam-toi':
+    'Bắp cải ngọt dịu đảo nhanh cùng nấm tươi và tỏi thơm thanh đạm dễ ăn.',
+  'tom-rang-hanh-toi':
+    'Tôm săn chắc áo vị mặn ngọt hài hòa cùng hành lá và tỏi phi thơm.',
+  'ga-xao-sa-ot':
+    'Thịt gà xào săn thấm đẫm hương sả băm và vị cay ấm đưa cơm.',
+  'ca-chua-nhoi-thit-sot-trung':
+    'Cà chua chín mềm nhồi nhân thịt đậm đà quyện nước sốt sánh mịn.',
+  'ga-hap-sa':
+    'Thịt gà hấp giữ trọn vị ngọt tự nhiên cùng hương sả đập dập thanh nhẹ.',
+  'ga-kho-sa-nghe':
+    'Thịt gà kho vàng ươm sắc nghệ tươi và sả thơm, đậm đà cho bữa chính.',
+  'ca-kho-gung':
+    'Cá kho thấm vị nước màu truyền thống kết hợp gừng thái sợi ấm bụng.',
 };
 
-const CUISINE_LABELS: Record<CuisineCode, string> = {
-  VN: 'Món Việt',
-  EU: 'Món Âu',
-  US: 'Món Mỹ',
-};
-
-const CUISINE_DESC_MAP: Record<CuisineCode, string> = {
-  VN: 'Hương vị cơm nhà Việt Nam hài hòa, nguyên liệu tươi ngon dễ chuẩn bị',
-  EU: 'Phong cách ẩm thực Châu Âu thanh lịch, cân bằng dưỡng chất mỗi ngày',
-  US: 'Phong cách chế biến hiện đại, gọn gàng và phù hợp bữa ăn bận rộn',
-};
+function formatPrepCookSummary(
+  prepMinutes: number,
+  cookMinutes: number,
+  totalMinutes: number
+): string {
+  if (prepMinutes > 0 && cookMinutes > 0) {
+    return `Sơ chế ${prepMinutes}p · Nấu ${cookMinutes}p`;
+  }
+  if (prepMinutes > 0 && cookMinutes === 0) {
+    return `Sơ chế ${prepMinutes}p · Không cần nấu`;
+  }
+  if (prepMinutes === 0 && cookMinutes > 0) {
+    return `Nấu ${cookMinutes}p`;
+  }
+  return `Hoàn thiện ${totalMinutes}p`;
+}
 
 export const RecipeCard: React.FC<RecipeCardProps> = ({
   recipe,
   onSelectRecipe,
+  detailReturnTab = 'recipes',
+  headingLevel = 'h3',
+  variant = 'editorial',
+  isFavorited = false,
+  isFavoritePending = false,
+  onToggleFavorite,
+  isGuest = false,
 }) => {
-  const [imageError, setImageError] = useState(false);
-  const resolvedCoverUrl = resolveRecipeCoverUrl(
-    recipe.slug,
-    recipe.cover_image_url
+  const HeadingTag = headingLevel;
+  const authenticBlurb = RECIPE_BLURB_BY_SLUG[recipe.slug];
+  const timeBreakdown = formatPrepCookSummary(
+    recipe.prep_minutes,
+    recipe.cook_minutes,
+    recipe.total_minutes
   );
+  const favoriteTitle = isFavorited
+    ? 'Bỏ khỏi món yêu thích'
+    : isGuest
+      ? 'Đăng nhập để lưu món yêu thích'
+      : 'Lưu vào món yêu thích';
 
-  const descriptionText =
-    RECIPE_BLURB_BY_SLUG[recipe.slug] ??
-    `${CUISINE_DESC_MAP[recipe.cuisine_code]}, hoàn thiện trọn vị trong ${recipe.total_minutes} phút.`;
+  if (variant === 'compact') {
+    const hasRealPhoto = Boolean(
+      resolveRecipeCoverUrl(recipe.slug, recipe.cover_image_url)
+    );
+
+    return (
+      <article
+        data-testid={`recipe-card-${recipe.slug}`}
+        className="group relative flex flex-col justify-between rounded-card border border-border bg-surface p-4 shadow-card transition duration-200 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:-translate-y-0.5 hover:border-border-hover hover:shadow-card-hover"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="rounded-chip border border-border bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink">
+              {CUISINE_LABELS[recipe.cuisine_code]}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{recipe.total_minutes} phút</span>
+            </span>
+          </div>
+
+          {onToggleFavorite && (
+            <button
+              type="button"
+              aria-pressed={isFavorited}
+              aria-busy={isFavoritePending}
+              disabled={isFavoritePending}
+              title={favoriteTitle}
+              aria-label={
+                isFavorited
+                  ? `Bỏ lưu yêu thích ${recipe.name_vi}`
+                  : `Lưu yêu thích ${recipe.name_vi}`
+              }
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite(recipe.id);
+              }}
+              className={`relative z-20 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition sm:h-9 sm:w-9 ${
+                isFavorited
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-canvas text-muted hover:border-primary hover:text-primary'
+              }`}
+            >
+              {isFavoritePending ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Heart
+                  className={`h-4 w-4 ${isFavorited ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          )}
+        </div>
+
+        <div className="mt-2.5 flex flex-1 items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <HeadingTag className="line-clamp-2 font-serif text-[18px] font-bold leading-snug text-ink transition group-hover:text-primary">
+              {onSelectRecipe ? (
+                <AppLink
+                  href={buildRecipeDetailUrl(recipe.id, detailReturnTab)}
+                  data-testid={`open-recipe-${recipe.slug}`}
+                  onNavigate={() => onSelectRecipe(recipe.id)}
+                  className="text-left after:absolute after:inset-0 after:content-[''] focus:outline-none"
+                >
+                  {recipe.name_vi}
+                </AppLink>
+              ) : (
+                recipe.name_vi
+              )}
+            </HeadingTag>
+
+            <p className="mt-1.5 text-[12.5px] font-medium text-muted tabular-nums">
+              {timeBreakdown}
+            </p>
+
+            {authenticBlurb && (
+              <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-muted">
+                {authenticBlurb}
+              </p>
+            )}
+          </div>
+
+          {hasRealPhoto && (
+            <div className="h-[66px] w-[88px] shrink-0 overflow-hidden rounded-control-sm border border-border bg-warm">
+              <RecipeImage
+                slug={recipe.slug}
+                name={recipe.name_vi}
+                url={recipe.cover_image_url}
+                compact
+                showCredit={false}
+                className="transition duration-300 group-hover:scale-105"
+              />
+            </div>
+          )}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article
       data-testid={`recipe-card-${recipe.slug}`}
-      className="group relative flex flex-col items-center pt-16"
+      className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card transition duration-200 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:-translate-y-0.5 hover:border-border-hover hover:shadow-card-hover"
     >
-      {/* Đĩa món ăn tròn lớn chồng lên đỉnh thẻ đồng bộ 100% với trang Gợi ý từ tủ bếp */}
-      <div className="relative z-10 -mb-16 h-36 w-36 shrink-0 overflow-hidden rounded-full bg-[#181512] ring-4 ring-[#FFF8F0] shadow-[0_12px_26px_rgba(24,21,18,0.16)] transition duration-300 group-hover:scale-[1.03]">
-        {resolvedCoverUrl && !imageError ? (
-          <img
-            src={resolvedCoverUrl}
-            alt={recipe.name_vi}
-            loading="lazy"
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#2A2421] font-serif text-xs font-bold text-[#EFE2D2]">
-            FoodVision
-          </div>
+      {/* Khung ảnh chữ nhật 4:3 chuẩn Editorial, sạch không dải credit đè */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border bg-warm">
+        <RecipeImage
+          slug={recipe.slug}
+          name={recipe.name_vi}
+          url={recipe.cover_image_url}
+          showCredit={false}
+          showPlaceholderLabel={false}
+          className="transition duration-300 group-hover:scale-[1.03]"
+        />
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <span className="rounded-chip border border-border/90 bg-surface/95 px-2.5 py-1 text-[12px] font-semibold text-ink shadow-sm">
+            {CUISINE_LABELS[recipe.cuisine_code]}
+          </span>
+
+          <span className="inline-flex items-center gap-1 rounded-chip border border-border/90 bg-surface/95 px-2.5 py-1 text-[12px] font-semibold text-ink tabular-nums shadow-sm">
+            <Clock className="h-3 w-3 text-primary" aria-hidden="true" />
+            <span>{recipe.total_minutes} phút</span>
+          </span>
+        </div>
+
+        {onToggleFavorite && (
+          <button
+            type="button"
+            aria-pressed={isFavorited}
+            aria-busy={isFavoritePending}
+            disabled={isFavoritePending}
+            title={favoriteTitle}
+            aria-label={
+              isFavorited
+                ? `Bỏ lưu yêu thích ${recipe.name_vi}`
+                : `Lưu yêu thích ${recipe.name_vi}`
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(recipe.id);
+            }}
+            className={`absolute bottom-2.5 right-2.5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition sm:h-10 sm:w-10 ${
+              isFavorited
+                ? 'border-primary bg-primary text-white'
+                : 'border-border bg-surface/95 text-muted hover:border-primary hover:text-primary'
+            }`}
+          >
+            {isFavoritePending ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Heart
+                className={`h-4 w-4 ${isFavorited ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
+            )}
+          </button>
         )}
       </div>
 
-      {/* Thân thẻ trắng kem #FFF8F0 căn lề trái thanh lịch chuẩn Mockup A */}
-      <div className="relative flex w-full flex-1 flex-col justify-between rounded-tl-[26px] rounded-br-[26px] rounded-tr-[6px] rounded-bl-[6px] bg-[#FFF8F0] px-5 pb-5 pt-20 text-left shadow-[0_10px_28px_rgba(24,21,18,0.06)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_16px_36px_rgba(24,21,18,0.1)]">
-        <div>
-          <h3 className="line-clamp-2 min-h-[3.2rem] font-serif text-[19px] font-bold leading-snug text-[#181512] transition group-hover:text-[#B4490E]">
-            {onSelectRecipe ? (
-              <button
-                type="button"
-                data-testid={`open-recipe-${recipe.slug}`}
-                onClick={() => onSelectRecipe(recipe.id)}
-                className="text-left after:absolute after:inset-0 after:content-[''] focus:outline-none"
-              >
-                {recipe.name_vi}
-              </button>
-            ) : (
-              recipe.name_vi
-            )}
-          </h3>
+      {/* Thân thẻ gọn sáng, không lặp thời gian hay nút Xem công thức trên mọi thẻ */}
+      <div className="flex flex-1 flex-col p-4">
+        <HeadingTag className="line-clamp-2 font-serif text-[18.5px] font-bold leading-snug text-ink transition group-hover:text-primary">
+          {onSelectRecipe ? (
+            <AppLink
+              href={buildRecipeDetailUrl(recipe.id, detailReturnTab)}
+              data-testid={`open-recipe-${recipe.slug}`}
+              onNavigate={() => onSelectRecipe(recipe.id)}
+              className="text-left after:absolute after:inset-0 after:content-[''] focus:outline-none"
+            >
+              {recipe.name_vi}
+            </AppLink>
+          ) : (
+            recipe.name_vi
+          )}
+        </HeadingTag>
 
-          <p className="mt-1 text-[12.5px] font-medium tabular-nums text-[#595047]">
-            {CUISINE_LABELS[recipe.cuisine_code]} · {recipe.total_minutes} phút
-            (Sơ chế {recipe.prep_minutes}p)
+        {authenticBlurb ? (
+          <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-muted">
+            {authenticBlurb}
           </p>
-
-          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#4A4037]">
-            {descriptionText}
+        ) : (
+          <p className="mt-1.5 text-[12.5px] font-medium text-muted tabular-nums">
+            {timeBreakdown}
           </p>
-        </div>
-
-        {onSelectRecipe && (
-          <div className="mt-4 pt-1">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#B4490E] transition group-hover:text-[#181512]">
-              <span>Xem công thức</span>
-              <span aria-hidden="true">→</span>
-            </span>
-          </div>
         )}
       </div>
     </article>

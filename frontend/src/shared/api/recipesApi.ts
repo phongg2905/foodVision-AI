@@ -1,9 +1,9 @@
 import { ApiClientError, apiGetWithFallback } from './client';
-import { MOCK_RECIPES, MOCK_RECIPE_DETAILS } from './mockData';
 import {
   PagedRecipes,
   RecipeDetail,
   RecipeListParams,
+  RecipeSummary,
   USDANutritionEstimate,
 } from './types';
 import { normalizeVietnamese } from '../utils/vietnamese';
@@ -72,12 +72,15 @@ export function scaleMockRecipeDetail(
 /**
  * Bộ lọc dự phòng trên bộ dữ liệu mẫu chuẩn OpenAPI (khi Backend chưa chạy).
  */
-export function filterMockRecipes(params: RecipeListParams): PagedRecipes {
+export function filterRecipesFromPool(
+  pool: RecipeSummary[],
+  params: RecipeListParams
+): PagedRecipes {
   const limit = Math.min(Math.max(params.limit ?? 12, 1), 50);
   const offset = Math.max(params.offset ?? 0, 0);
   const normalizedQuery = normalizeVietnamese(params.q ?? '');
 
-  const filtered = MOCK_RECIPES.filter((recipe) => {
+  const filtered = pool.filter((recipe) => {
     if (params.cuisine_code && recipe.cuisine_code !== params.cuisine_code) {
       return false;
     }
@@ -104,6 +107,13 @@ export function filterMockRecipes(params: RecipeListParams): PagedRecipes {
     limit,
     offset,
   };
+}
+
+export async function filterMockRecipes(
+  params: RecipeListParams
+): Promise<PagedRecipes> {
+  const { MOCK_RECIPES } = await import('./mockData');
+  return filterRecipesFromPool(MOCK_RECIPES, params);
 }
 
 /**
@@ -150,7 +160,8 @@ export async function getRecipeById(
     {
       servings: safeServings,
     },
-    () => {
+    async () => {
+      const { MOCK_RECIPE_DETAILS } = await import('./mockData');
       const detail = MOCK_RECIPE_DETAILS[recipeId];
       if (!detail) {
         throw new ApiClientError(

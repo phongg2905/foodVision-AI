@@ -1,44 +1,52 @@
 import { ErrorResponse } from './types';
 
 const DEFAULT_BASE_URL = '/api/v1';
-const AUTH_TOKEN_STORAGE_KEY = 'foodvision_auth_token_v1';
 
-let inMemoryAuthToken: string | null = null;
+export type AccessTokenGetter = () => string | null;
 
-export function setAuthAccessToken(token: string | null): void {
-  inMemoryAuthToken = token;
-  if (typeof window === 'undefined') return;
+let registeredTokenGetter: AccessTokenGetter | null = null;
+let unauthorizedHandler: ((token: string) => void) | null = null;
+
+export function registerUnauthorizedHandler(handler: ((token: string) => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+function reportUnauthorized(error: ApiClientError, headers?: HeadersInit): void {
+  if (error.status !== 401) return;
+  const authorization = new Headers(headers).get('Authorization');
+  const token = authorization?.startsWith('Bearer ') ? authorization.slice(7) : null;
+  // A delayed 401 from user A must never expire user B's newer session.
+  if (token && token === getRegisteredAccessToken()) unauthorizedHandler?.(token);
+}
+
+/**
+ * Đăng ký hàm lấy access_token hiện hành từ AuthProvider (F6.1).
+ * Mọi lời gọi API đều tự động đính kèm Authorization: Bearer <token> khi có phiên đăng nhập.
+ */
+export function registerAccessTokenGetter(
+  getter: AccessTokenGetter | null
+): void {
+  registeredTokenGetter = getter;
+}
+
+export function getRegisteredAccessToken(): string | null {
   try {
-    if (token) {
-      window.sessionStorage?.setItem(AUTH_TOKEN_STORAGE_KEY, token);
-    } else {
-      window.sessionStorage?.removeItem(AUTH_TOKEN_STORAGE_KEY);
-    }
+    const token = registeredTokenGetter ? registeredTokenGetter() : null;
+    return token && token.trim().length > 0 ? token.trim() : null;
   } catch {
-    // Ignore storage restriction
+    return null;
   }
 }
 
-export function getAuthAccessToken(): string | null {
-  if (inMemoryAuthToken) return inMemoryAuthToken;
-  if (typeof window === 'undefined') return null;
-  try {
-    const stored = window.sessionStorage?.getItem(AUTH_TOKEN_STORAGE_KEY);
-    if (stored) {
-      inMemoryAuthToken = stored;
-      return stored;
-    }
-  } catch {
-    // Ignore storage restriction
+function buildHeadersWithAuth(
+  baseHeaders: Record<string, string>
+): Record<string, string> {
+  const token = getRegisteredAccessToken();
+  if (!token) {
+    return { ...baseHeaders };
   }
-  return null;
-}
-
-function withAuthHeaders(base: Record<string, string>): Record<string, string> {
-  const token = getAuthAccessToken();
-  if (!token) return base;
   return {
-    ...base,
+    ...baseHeaders,
     Authorization: `Bearer ${token}`,
   };
 }
@@ -57,7 +65,7 @@ export function isForceMockMode(): boolean {
 
 export function isFallbackAllowed(): boolean {
   const mode = import.meta.env?.VITE_API_MOCK_MODE;
-  return mode !== 'false';
+  return mode === 'true';
 }
 
 export class ApiClientError extends Error {
@@ -84,8 +92,9 @@ function parseErrorEnvelope(
   body: Partial<ErrorResponse> | null
 ): ApiClientError {
   const code = body?.code ?? body?.error?.code ?? 'HTTP_ERROR';
-  const message =
-    body?.message ?? body?.error?.message ?? `Lỗi HTTP ${status}`;
+  const message = status === 401
+    ? 'Phiên đăng nhập cần được xác thực lại. Đăng nhập để tiếp tục; thao tác chưa được tự động gửi lại.'
+    : body?.message ?? body?.error?.message ?? `Lỗi HTTP ${status}`;
   const traceId = body?.request_id ?? body?.error?.trace_id;
   return new ApiClientError(status, code, message, traceId);
 }
@@ -93,10 +102,10 @@ function parseErrorEnvelope(
 async function executeJsonRequestWithFallback<T>(
   url: string,
   init: RequestInit,
-  fallbackFn: () => T
+  fallbackFn: () => T | Promise<T>
 ): Promise<T> {
   if (isForceMockMode()) {
-    return fallbackFn();
+    return await fallbackFn();
   }
 
   try {
@@ -113,7 +122,7 @@ async function executeJsonRequestWithFallback<T>(
 
     if (!response.ok) {
       const errorBody = (await response.json()) as Partial<ErrorResponse>;
-      // F3: Tuyệt đối KHÔNG nuốt lỗi HTTP 4xx/5xx sang mock data; chỉ fallback khi VITE_API_MOCK_MODE=true hoặc lỗi mạng TypeError
+      // Chỉ dùng dữ liệu mẫu khi người dùng cấu hình chế độ demo rõ ràng.
       throw parseErrorEnvelope(response.status, errorBody);
     }
 
@@ -123,22 +132,23 @@ async function executeJsonRequestWithFallback<T>(
       throw err;
     }
     if (err instanceof ApiClientError) {
+      reportUnauthorized(err, init.headers);
       throw err;
     }
     if (err instanceof TypeError && isFallbackAllowed()) {
-      return fallbackFn();
+      return await fallbackFn();
     }
     throw err;
   }
 }
 
 /**
- * Thực thi GET request tới Backend API (hỗ trợ AbortSignal).
+ * Thực thi GET request tới Backend API (hỗ trợ AbortSignal & tự động đính Bearer token).
  */
 export async function apiGetWithFallback<T>(
   path: string,
   queryParams: Record<string, string | number | boolean | undefined | null>,
-  fallbackFn: () => T,
+  fallbackFn: () => T | Promise<T>,
   signal?: AbortSignal
 ): Promise<T> {
   const searchParams = new URLSearchParams();
@@ -155,7 +165,7 @@ export async function apiGetWithFallback<T>(
     url,
     {
       method: 'GET',
-      headers: withAuthHeaders({
+      headers: buildHeadersWithAuth({
         Accept: 'application/json',
       }),
       signal,
@@ -165,12 +175,12 @@ export async function apiGetWithFallback<T>(
 }
 
 /**
- * Thực thi POST request JSON tới Backend API (hỗ trợ AbortSignal).
+ * Thực thi POST request JSON tới Backend API (hỗ trợ AbortSignal & tự động đính Bearer token).
  */
 export async function apiPostWithFallback<TBody, TRes>(
   path: string,
   body: TBody,
-  fallbackFn: () => TRes,
+  fallbackFn: () => TRes | Promise<TRes>,
   signal?: AbortSignal
 ): Promise<TRes> {
   const url = `${getApiBaseUrl()}${path}`;
@@ -179,7 +189,7 @@ export async function apiPostWithFallback<TBody, TRes>(
     url,
     {
       method: 'POST',
-      headers: withAuthHeaders({
+      headers: buildHeadersWithAuth({
         Accept: 'application/json',
         'Content-Type': 'application/json',
       }),
@@ -190,18 +200,22 @@ export async function apiPostWithFallback<TBody, TRes>(
   );
 }
 
+/**
+ * Thực thi PUT request JSON tới Backend API (hỗ trợ AbortSignal & tự động đính Bearer token).
+ */
 export async function apiPutWithFallback<TBody, TRes>(
   path: string,
   body: TBody,
-  fallbackFn: () => TRes,
+  fallbackFn: () => TRes | Promise<TRes>,
   signal?: AbortSignal
 ): Promise<TRes> {
   const url = `${getApiBaseUrl()}${path}`;
+
   return executeJsonRequestWithFallback<TRes>(
     url,
     {
       method: 'PUT',
-      headers: withAuthHeaders({
+      headers: buildHeadersWithAuth({
         Accept: 'application/json',
         'Content-Type': 'application/json',
       }),
@@ -212,18 +226,22 @@ export async function apiPutWithFallback<TBody, TRes>(
   );
 }
 
+/**
+ * Thực thi PATCH request JSON tới Backend API (hỗ trợ AbortSignal & tự động đính Bearer token).
+ */
 export async function apiPatchWithFallback<TBody, TRes>(
   path: string,
   body: TBody,
-  fallbackFn: () => TRes,
+  fallbackFn: () => TRes | Promise<TRes>,
   signal?: AbortSignal
 ): Promise<TRes> {
   const url = `${getApiBaseUrl()}${path}`;
+
   return executeJsonRequestWithFallback<TRes>(
     url,
     {
       method: 'PATCH',
-      headers: withAuthHeaders({
+      headers: buildHeadersWithAuth({
         Accept: 'application/json',
         'Content-Type': 'application/json',
       }),
@@ -234,44 +252,56 @@ export async function apiPatchWithFallback<TBody, TRes>(
   );
 }
 
-export async function apiDeleteWithFallback<TRes = void>(
+/**
+ * Thực thi DELETE request (hỗ trợ chuẩn phản hồi 204 No Content & lỗi JSON có cấu trúc).
+ */
+export async function apiDeleteWithFallback(
   path: string,
-  fallbackFn: () => TRes,
+  fallbackFn: () => void | Promise<void>,
   signal?: AbortSignal
-): Promise<TRes> {
+): Promise<void> {
   if (isForceMockMode()) {
-    return fallbackFn();
+    await fallbackFn();
+    return;
   }
+
   const url = `${getApiBaseUrl()}${path}`;
+  const headers = buildHeadersWithAuth({ Accept: 'application/json' });
+
   try {
     const response = await fetch(url, {
       method: 'DELETE',
-      headers: withAuthHeaders({ Accept: 'application/json' }),
+      headers,
       signal,
     });
+
     if (response.status === 204) {
-      return undefined as TRes;
+      return;
     }
-    const contentType = response.headers.get('content-type') ?? '';
-    if (!contentType.includes('application/json')) {
-      if (response.ok) return undefined as TRes;
+
+    if (!response.ok) {
+      const contentType = response.headers.get('content-type') ?? '';
+      if (contentType.includes('application/json')) {
+        const errorBody = (await response.json()) as Partial<ErrorResponse>;
+        throw parseErrorEnvelope(response.status, errorBody);
+      }
       throw new ApiClientError(
         response.status,
-        'NON_JSON_RESPONSE',
-        'Phản hồi từ máy chủ không đúng định dạng JSON.'
+        'HTTP_ERROR',
+        `Yêu cầu xóa không thành công (HTTP ${response.status}).`
       );
     }
-    if (!response.ok) {
-      const errorBody = (await response.json()) as Partial<ErrorResponse>;
-      throw parseErrorEnvelope(response.status, errorBody);
-    }
-    return (await response.json()) as TRes;
   } catch (err) {
-    if (isAbortError(err) || err instanceof ApiClientError) {
+    if (isAbortError(err)) {
+      throw err;
+    }
+    if (err instanceof ApiClientError) {
+      reportUnauthorized(err, headers);
       throw err;
     }
     if (err instanceof TypeError && isFallbackAllowed()) {
-      return fallbackFn();
+      await fallbackFn();
+      return;
     }
     throw err;
   }
@@ -279,7 +309,8 @@ export async function apiDeleteWithFallback<TRes = void>(
 
 /**
  * Thực thi POST multipart/form-data (VD: POST /api/v1/ai/detect).
- * Bảo toàn 100% các mã lỗi nghiệp vụ có cấu trúc từ Backend (401, 413, 415, 422, 429, 500, 503, 504).
+ * Bảo toàn 100% các mã lỗi nghiệp vụ có cấu trúc từ Backend (401, 413, 415, 422, 429, 500, 503, 504)
+ * và tự động đính kèm Authorization: Bearer <token> khi lưu lịch sử quét (save_history=true).
  */
 export async function apiPostMultipartWithFallback<TRes>(
   path: string,
@@ -292,13 +323,12 @@ export async function apiPostMultipartWithFallback<TRes>(
   }
 
   const url = `${getApiBaseUrl()}${path}`;
+  const headers = buildHeadersWithAuth({ Accept: 'application/json' });
 
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: withAuthHeaders({
-        Accept: 'application/json',
-      }),
+      headers,
       body: formData,
       signal,
     });
@@ -324,6 +354,7 @@ export async function apiPostMultipartWithFallback<TRes>(
       throw err;
     }
     if (err instanceof ApiClientError) {
+      reportUnauthorized(err, headers);
       throw err;
     }
     if (err instanceof TypeError && isFallbackAllowed()) {

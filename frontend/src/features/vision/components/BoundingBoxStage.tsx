@@ -39,7 +39,7 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
       <div
         data-testid="bbox-upright-stage"
         data-exif-orientation={exifOrientation}
-        className="relative inline-block max-w-full overflow-hidden rounded-[14px] bg-[#181512] shadow-[0_12px_30px_rgba(24,21,18,0.14)]"
+        className="relative inline-block max-w-full overflow-hidden rounded-panel bg-stage shadow-popover"
       >
         <img
           src={imageUrl}
@@ -90,20 +90,20 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
                   width: `${((x2 - x1) * 100).toFixed(2)}%`,
                   height: `${((y2 - y1) * 100).toFixed(2)}%`,
                 }}
-                className={`absolute rounded-[6px] transition-all ${
+                className={`absolute rounded-[6px] shadow-[0_0_0_1px_rgba(24,21,18,0.6)] transition-[border-color,background-color,box-shadow] duration-150 ${
                   showAsWarning
-                    ? 'border-[1.5px] border-dashed border-[#FFF8F0] bg-[#B4490E]/20'
-                    : 'border-[1.5px] border-[#FFF8F0]/90'
-                } ${isHighlighted ? 'ring-2 ring-[#B4490E]' : ''}`}
+                    ? 'border-[1.5px] border-dashed border-canvas bg-primary/20'
+                    : 'border-[1.5px] border-canvas/95'
+                } ${isHighlighted ? 'z-20 ring-2 ring-primary' : 'z-10'}`}
               >
                 <span
-                  className={`inline-block max-w-full truncate rounded-br-[5px] px-1.5 py-0.5 text-[10.5px] font-medium leading-tight ${
+                  className={`inline-block max-w-full truncate rounded-br-[5px] px-1.5 py-0.5 text-[12px] font-medium leading-tight ${
                     showAsWarning
-                      ? 'bg-[#B4490E] text-white'
-                      : 'bg-[#181512]/85 text-[#FFF8F0]'
+                      ? 'bg-primary text-white'
+                      : 'bg-stage/90 text-canvas'
                   }`}
                 >
-                  {displayName}
+                  #{idx + 1} {displayName}
                 </span>
               </div>
             );
@@ -114,7 +114,7 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
       {isExifRotated && (
         <p
           data-testid="exif-orientation-badge"
-          className="mt-2 text-center text-[12px] text-[#595047]"
+          className="mt-2 text-center text-[12px] text-muted"
         >
           Ảnh chụp dọc đã được tự động xoay thẳng chiều hiển thị
         </p>

@@ -195,13 +195,14 @@ export interface BlockedSummary {
 }
 
 export interface RecommendRequest {
-  ingredient_ids: string[];
-  main_ingredient_ids?: string[];
   missing_ingredient_ids?: string[];
-  desired_hours?: number;
-  allergic_ingredient_ids?: string[];
   excluded_allergen_ids?: AllergenCode[];
   available_equipment?: string[] | null;
+  allow_substitutions?: boolean;
+  ingredient_ids: string[];
+  main_ingredient_ids?: string[];
+  desired_hours?: number;
+  allergic_ingredient_ids?: string[];
   kitchen_spice_ids?: string[] | null;
   excluded_pantry_ids?: string[];
   favorite_ingredient_ids?: string[];
@@ -209,32 +210,31 @@ export interface RecommendRequest {
   cuisine_codes?: CuisineCode[];
   include_missing?: boolean;
   diversify?: boolean;
-  allow_substitutions?: boolean;
   limit?: number;
   scan_id?: string | null;
 }
 
 export interface RecommendationItem {
+  base_score?: number | null;
+  personalization_breakdown?: PersonalizationBreakdown | null;
+  substitution_notes?: string[];
   recipe: RecipeSummary;
   availability: AvailabilityStatus;
   reasoning_status: ReasoningStatus;
   score: number;
-  base_score?: number | null;
   matched_ingredient_ids: string[];
   missing_required_ingredient_ids: string[];
   missing_optional_ingredient_ids: string[];
   score_breakdown: ScoreBreakdown;
   score_contributions: ScoreContributions;
-  personalization_breakdown?: PersonalizationBreakdown | null;
-  substitution_notes?: string[];
   explanation_vi: string;
 }
 
 export interface RecommendResponse {
+  blocked_summary?: BlockedSummary | null;
   items: RecommendationItem[];
   total: number;
   limit: number;
-  blocked_summary?: BlockedSummary | null;
 }
 
 /* ============================================================================
@@ -278,25 +278,48 @@ export interface DetectResponse {
 }
 
 /* ============================================================================
-   User Profile, Preferences, Favorites, Feedback, Scan History & Admin CMS
+   GĐ4 - Hồ sơ Cá nhân hóa 3 Danh sách Nguyên liệu (/preferences — ADR-013)
+   Khớp 100% với backend/app/schemas/preferences.py
    ============================================================================ */
 
 export interface UserPreferencesView {
+  excluded_allergen_ids?: AllergenCode[];
+  available_equipment?: string[] | null;
   user_id: string;
   allergic_ingredient_ids: string[];
   kitchen_spice_ids: string[];
   favorite_ingredient_ids: string[];
-  excluded_allergen_ids: AllergenCode[];
-  available_equipment: string[] | null;
   updated_at: string | null;
 }
 
 export interface UserPreferencesUpdate {
+  excluded_allergen_ids?: AllergenCode[];
+  available_equipment?: string[] | null;
   allergic_ingredient_ids?: string[];
   kitchen_spice_ids?: string[];
   favorite_ingredient_ids?: string[];
-  excluded_allergen_ids?: AllergenCode[];
-  available_equipment?: string[] | null;
+}
+
+/* ============================================================================
+   GĐ4 - Yêu thích (/favorites), Đánh giá (/feedback) & Lịch sử quét (/scan-sessions)
+   Khớp 100% với backend/app/schemas/user_features.py
+   ============================================================================ */
+
+export interface PersonalizationStateView {
+  user_id: string;
+  personalization_enabled?: boolean;
+  feedback_count: number;
+  is_cold_start: boolean;
+  effective_lambda: number;
+  model_version?: string | null;
+  schema_version?: string | null;
+  theta_by_feature?: Record<string, number>;
+  updated_at?: string | null;
+  min_feedback_for_blend?: number;
+}
+
+export interface FavoriteCreate {
+  recipe_id: string;
 }
 
 export interface FavoriteView {
@@ -329,8 +352,8 @@ export interface FeedbackView {
 export interface ScanSessionSummary {
   id: string;
   model_version: string;
-  detection_count: number;
   created_at: string;
+  ingredients_count: number;
 }
 
 export interface PagedScanSessions {
@@ -340,23 +363,88 @@ export interface PagedScanSessions {
   offset: number;
 }
 
-export interface PersonalizationStateView {
-  user_id: string;
-  personalization_enabled: boolean;
-  feedback_count: number;
-  is_cold_start: boolean;
-  effective_lambda: number;
-  model_version: string | null;
-  schema_version: string | null;
-  theta_by_feature: Record<string, number>;
-  updated_at: string | null;
+export interface ScanSessionDetail {
+  id: string;
+  model_version: string;
+  created_at: string;
+  detections: Detection[];
+  confirmed_ingredient_ids: string[];
+}
+
+/* ============================================================================
+   GĐ4 - Quản trị Hệ thống Admin CMS (/api/v1/admin/* — FR-13..FR-17)
+   Khớp 100% với backend/app/schemas/admin.py (extra="forbid")
+   ============================================================================ */
+
+export type RecipeStatus = 'draft' | 'published' | 'archived';
+export type IngredientRole = 'core' | 'secondary' | 'spice' | 'optional';
+export type DishRole = 'main' | 'sub';
+export type AIModelStatus = 'draft' | 'active' | 'archived';
+export type AuditEntityType =
+  | 'recipes'
+  | 'ingredients'
+  | 'ai_models'
+  | 'ai_labels'
+  | 'nutrition_tags';
+
+export interface RecipeIngredientInput {
+  ingredient_id: string;
+  is_required: boolean;
+  role?: IngredientRole | null;
+  dish_role?: DishRole | null;
+  weight?: number | null;
+  grams?: number | null;
+  display_quantity?: string | null;
+  sort_order?: number;
+}
+
+export interface RecipeStepInput {
+  step_no: number;
+  instruction: string;
+  estimated_minutes?: number | null;
+}
+
+export interface RecipeCreate {
+  slug: string;
+  name_vi: string;
+  description?: string | null;
+  cuisine_code: CuisineCode;
+  country_code?: string | null;
+  prep_minutes: number;
+  cook_minutes: number;
+  cover_image_path?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  content_license?: string | null;
+  ingredients: RecipeIngredientInput[];
+  steps: RecipeStepInput[];
+}
+
+export interface RecipePatch {
+  slug?: string | null;
+  name_vi?: string | null;
+  description?: string | null;
+  cuisine_code?: CuisineCode | null;
+  country_code?: string | null;
+  prep_minutes?: number | null;
+  cook_minutes?: number | null;
+  cover_image_path?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  content_license?: string | null;
+  ingredients?: RecipeIngredientInput[] | null;
+  steps?: RecipeStepInput[] | null;
+}
+
+export interface RecipeStatusPatch {
+  status: RecipeStatus;
 }
 
 export interface AdminRecipeView {
   id: string;
   slug: string;
   name_vi: string;
-  status: 'draft' | 'published' | 'archived';
+  status: RecipeStatus;
   updated_at: string;
 }
 
@@ -367,30 +455,107 @@ export interface PagedAdminRecipes {
   offset: number;
 }
 
-export interface AdminAIModel {
+export interface AdminRecipeDetail extends RecipeDetail {
+  status: RecipeStatus;
+  author_id: string;
+  updated_at: string;
+}
+
+export interface IngredientCreate {
+  slug: string;
+  name_vi: string;
+  category: IngredientCategory;
+  is_active?: boolean;
+  aliases?: string[];
+}
+
+export interface IngredientPatch {
+  slug?: string | null;
+  name_vi?: string | null;
+  category?: IngredientCategory | null;
+  is_active?: boolean | null;
+  aliases?: string[] | null;
+}
+
+export interface NutritionTagCreate {
+  code: string;
+  name_vi: string;
+  description: string;
+  is_active?: boolean;
+}
+
+export interface NutritionTagPatch {
+  name_vi?: string | null;
+  description?: string | null;
+  is_active?: boolean | null;
+}
+
+export interface IngredientTagMapping {
+  nutrition_tag_id: string;
+  source_url: string;
+  note?: string | null;
+}
+
+export interface IngredientTagMapRequest {
+  tags: IngredientTagMapping[];
+}
+
+export interface AIModel {
   id: string;
   version: string;
   family: string;
   dataset_version: string;
-  status: 'draft' | 'active' | 'archived';
+  status: AIModelStatus;
   confidence_threshold: number;
 }
 
-export interface PagedAdminAIModels {
-  items: AdminAIModel[];
+export interface AIModelCreate {
+  version: string;
+  family: string;
+  dataset_version: string;
+  artifact_ref: string;
+  confidence_threshold?: number;
+  class_count?: number;
+}
+
+export interface AIModelStatusPatch {
+  status: AIModelStatus;
+}
+
+export interface PagedAIModels {
+  items: AIModel[];
   total: number;
   limit: number;
   offset: number;
 }
 
-export interface PagedNutritionTags {
-  items: NutritionTag[];
+export interface AILabel {
+  id: string;
+  model_id: string;
+  class_index: number;
+  class_name: string;
+  ingredient_id: string;
+}
+
+export interface AILabelCreate {
+  model_id: string;
+  class_index: number;
+  class_name: string;
+  ingredient_id: string;
+}
+
+export interface AILabelPatch {
+  ingredient_id: string;
+}
+
+export interface PagedAILabels {
+  items: AILabel[];
   total: number;
   limit: number;
   offset: number;
 }
 
-export interface AdminAuditLog {
+export interface AuditLog {
   id: string;
   actor_id: string;
   action: string;
@@ -399,8 +564,8 @@ export interface AdminAuditLog {
   created_at: string;
 }
 
-export interface PagedAdminAuditLogs {
-  items: AdminAuditLog[];
+export interface PagedAuditLogs {
+  items: AuditLog[];
   total: number;
   limit: number;
   offset: number;

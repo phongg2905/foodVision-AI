@@ -35,21 +35,18 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     });
   });
 
-  it('Cập nhật trực tiếp lưới gợi ý 4 cột khi chọn Đậu hũ + Cà chua trên thanh tủ bếp ngang, đặt món chính & thời gian 30p rồi xem Chi tiết', async () => {
+  it('Tìm món sau khi chọn Đậu hũ, Cà chua, nguyên liệu chính và thời gian, rồi xem chi tiết', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?tab=kitchen');
     render(<App />);
 
-    await user.click(screen.getByTestId('nav-tab-kitchen'));
-
-    await waitFor(() => {
-      expect(
-        screen.getByTestId('kitchen-studio-workspace')
-      ).toBeInTheDocument();
-      expect(screen.getByTestId('suggestion-item-dau-hu')).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByTestId('suggestion-item-dau-hu'));
+    await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
     await user.click(screen.getByTestId('suggestion-item-ca-chua'));
+    await user.click(screen.getByTestId('toggle-main-dau-hu'));
+    await user.click(screen.getByTestId('studio-time-trigger'));
+    await user.click(screen.getByTestId('desired-time-preset-30'));
+    expect(screen.queryByTestId('recommend-studio-grid')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('kitchen-find-recipes'));
 
     await waitFor(() => {
       expect(screen.getByTestId('recommend-studio-grid')).toBeInTheDocument();
@@ -57,10 +54,6 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
         screen.getByTestId('recommendation-card-dau-hu-sot-ca-chua')
       ).toBeInTheDocument();
     });
-
-    await user.click(screen.getByTestId('toggle-main-dau-hu'));
-    await user.click(screen.getByTestId('studio-time-trigger'));
-    await user.click(screen.getByTestId('desired-time-preset-30'));
 
     await user.click(screen.getByTestId('studio-tab-ready'));
     expect(
@@ -84,6 +77,11 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     expect(
       screen.getByTestId('detail-recommendation-summary')
     ).toBeInTheDocument();
+    const scoreDetails = screen.getByTestId('detail-recommendation-summary');
+    expect(scoreDetails).not.toHaveAttribute('open');
+    expect(screen.getByTestId('recipe-main-ingredients').compareDocumentPosition(scoreDetails) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(screen.getByText(/Vì sao món này được gợi ý/));
+    expect(scoreDetails).toHaveAttribute('open');
 
     await user.click(screen.getByTestId('recipe-detail-back-btn'));
 
@@ -122,7 +120,8 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByTestId('nav-tab-kitchen'));
+    await user.click(screen.getByTestId('open-navigation-drawer'));
+    await user.click(screen.getByTestId('drawer-nav-kitchen'));
     expect(window.location.search).toBe('?tab=kitchen');
 
     await waitFor(() => {
@@ -135,6 +134,7 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     // Bấm xóa hết để thử starter combo 1-chạm
     await user.click(screen.getByRole('button', { name: 'Xóa Đậu hũ' }));
     await user.click(screen.getByTestId('starter-combo-tofu'));
+    await user.click(await screen.findByTestId('kitchen-find-recipes'));
 
     await waitFor(() => {
       expect(
@@ -171,4 +171,23 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
       ).toBeInTheDocument();
     });
   });
+  it('gõ trên header chỉ mở gợi ý; Enter xác nhận rồi mới chuyển sang kho công thức', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByTestId('home-view');
+    const input = screen.getByRole('combobox', { name: 'Tìm nhanh công thức trên thanh đầu trang' });
+    await user.type(input, 'canh');
+    await screen.findByRole('option', { name: /Canh cà chua trứng/ });
+    expect(screen.getByTestId('home-view')).toBeInTheDocument();
+    expect(window.location.search).toBe('');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(await screen.findByTestId('recipes-page-view')).toBeInTheDocument();
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('tab')).toBe('recipes');
+    expect(params.get('q')).toBe('Canh cà chua trứng');
+    expect(screen.getByRole('combobox', { name: 'Tìm tên món ăn' })).toHaveValue('Canh cà chua trứng');
+    expect(await screen.findByTestId('recipe-card-canh-ca-chua-trung')).toBeInTheDocument();
+    expect(screen.queryByTestId('recipe-card-dau-hu-sot-ca-chua')).not.toBeInTheDocument();
+  });
+
 });

@@ -1,24 +1,36 @@
-import React from 'react';
-import { LogIn, Search, ShieldCheck, User, X } from 'lucide-react';
-import { AuthUser } from '../../features/auth/AuthContext';
-import { BotanicalDecor } from './BotanicalDecor';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Home,
+  Search,
+  UserRound,
+  UtensilsCrossed,
+  WifiOff,
+} from 'lucide-react';
+import { AppLink } from '../ui';
+import { buildSpaceUrl } from '../utils/appRoutes';
+import { useOnlineStatus } from '../utils/useOnlineStatus';
+import { RecipeSearchBox } from './RecipeSearchBox';
+import { isForceMockMode } from '../api/client';
+import { useAuth } from '../../features/auth/AuthContext';
+import {
+  NavigationSpace,
+  SiteNavigationDrawer,
+} from './SiteNavigationDrawer';
 
-export type ActiveTab =
-  | 'catalog'
-  | 'kitchen'
-  | 'recommendations'
-  | 'profile'
-  | 'admin';
+export type ActiveTab = NavigationSpace;
 
 export interface AppLayoutProps {
   activeTab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
   selectedMainCount: number;
+  favoritesCount?: number;
+  isVerifiedAdmin?: boolean;
+  isDetailView?: boolean;
   quickSearchQuery?: string;
   onQuickSearchChange?: (query: string) => void;
-  onQuickSearchSubmit?: () => void;
-  currentUser?: AuthUser | null;
-  onOpenAuthModal?: () => void;
+  onQuickSearchSubmit?: (query: string) => void;
+  onQuickSearchSelectRecipe?: (recipeId: string) => void;
   children: React.ReactNode;
 }
 
@@ -26,284 +38,399 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   activeTab,
   onTabChange,
   selectedMainCount,
+  favoritesCount = 0,
+  isVerifiedAdmin = false,
+  isDetailView = false,
   quickSearchQuery = '',
   onQuickSearchChange,
   onQuickSearchSubmit,
-  currentUser = null,
-  onOpenAuthModal,
+  onQuickSearchSelectRecipe,
   children,
 }) => {
-  const isKitchenStudio =
-    activeTab === 'kitchen' || activeTab === 'recommendations';
+  const { user, isAuthenticated, openAuthModal } = useAuth();
+  const isOnline = useOnlineStatus();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof document === 'undefined') return;
+    const syncHeight = () => {
+      const h = Math.round(header.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--fv-header-height', `${h}px`);
+      }
+    };
+    syncHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [isOnline]);
+
+  const isMarketingPage = !isDetailView && activeTab === 'home';
+  const showHeaderQuickSearch = Boolean(
+    onQuickSearchChange &&
+      (isDetailView || (activeTab !== 'recipes' && activeTab !== 'kitchen'))
+  );
+  const userInitial = (user?.displayName || user?.email || 'U')
+    .trim()
+    .charAt(0)
+    .toUpperCase();
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#E8D8C6] text-[#181512]">
-      {/* Nét thảo mộc mảnh tinh tế ở góc trang đúng chất NEWTASTE */}
-      <BotanicalDecor
-        variant="header-arcs"
-        className="pointer-events-none absolute left-0 top-0 h-40 w-64 text-[#A7927A]/35"
-      />
-      <BotanicalDecor
-        variant="rosemary"
-        className="pointer-events-none fixed -left-14 top-1/3 hidden h-52 w-52 text-[#9A856E]/20 2xl:block"
-      />
-      <BotanicalDecor
-        variant="basil"
-        className="pointer-events-none fixed -right-14 bottom-20 hidden h-56 w-56 text-[#9A856E]/20 2xl:block"
-      />
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-toast focus:rounded-control-sm focus:bg-surface focus:px-4 focus:py-2.5 focus:font-semibold focus:shadow-card"
+      >
+        Đến nội dung chính
+      </a>
 
-      {/* HEADER TỐI GIẢN CHUẨN MOCKUP A (Không icon thừa) */}
-      <header className="relative z-20 bg-transparent">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-          {/* Trái: Wordmark serif thanh lịch */}
-          <button
-            type="button"
-            onClick={() => onTabChange('catalog')}
-            className="inline-flex shrink-0 items-baseline gap-2 whitespace-nowrap text-left transition hover:opacity-85 focus:outline-none"
-          >
-            <span className="font-serif text-[27px] font-bold tracking-tight text-[#B4490E] sm:text-[30px]">
-              FoodVision
+      {!isOnline && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="offline-status-banner"
+          className="border-b border-warning-border bg-warning-soft px-4 py-2 text-center text-[13px] font-medium text-warning-text"
+        >
+          <span className="inline-flex items-center justify-center gap-2">
+            <WifiOff className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+            <span>
+              Đang mất kết nối mạng · Công thức đang mở vẫn xem được, các thao tác
+              tìm kiếm mới hoặc lưu thay đổi sẽ hoạt động lại khi có Internet.
             </span>
-          </button>
+          </span>
+        </div>
+      )}
 
-          {/* Giữa: 2 Không gian chính bằng chữ Serif có gạch chân cam đất */}
-          <nav
-            aria-label="Điều hướng chính"
-            className="hidden items-center gap-10 lg:flex"
-          >
-            <button
-              type="button"
-              data-testid="nav-tab-catalog"
-              aria-current={activeTab === 'catalog' ? 'page' : undefined}
-              onClick={() => onTabChange('catalog')}
-              className={`relative inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap py-1.5 font-serif text-[17px] transition ${
-                activeTab === 'catalog'
-                  ? 'font-bold text-[#181512]'
-                  : 'font-medium text-[#4A4037] hover:text-[#181512]'
-              }`}
+      {isForceMockMode() && (
+        <div
+          role="status"
+          className="border-b border-border bg-warm px-4 py-1.5 text-center text-[13px] text-muted"
+        >
+          Chế độ trải nghiệm · Dữ liệu mẫu minh họa, chưa phản ánh tủ bếp hoặc
+          tài khoản thực tế.
+        </div>
+      )}
+
+      {/* HEADER ĐỒNG NHẤT TOÀN ỨNG DỤNG */}
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-sticky border-b border-border/90 bg-canvas/95 backdrop-blur-sm"
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4 lg:gap-6">
+            <AppLink
+              href={buildSpaceUrl('home')}
+              data-testid="brand-home-btn"
+              onNavigate={() => onTabChange('home')}
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-control-sm px-1 text-left transition hover:opacity-85"
             >
-              Khám phá công thức
-              {activeTab === 'catalog' && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#B4490E]" />
-              )}
-            </button>
+              <span className="font-serif text-[25px] font-bold tracking-tight text-primary sm:text-[28px]">
+                FoodVision
+              </span>
+            </AppLink>
 
-            <button
-              type="button"
-              data-testid="nav-tab-kitchen"
-              aria-current={isKitchenStudio ? 'page' : undefined}
-              onClick={() => onTabChange('kitchen')}
-              className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap py-1.5 font-serif text-[17px] transition ${
-                isKitchenStudio
-                  ? 'font-bold text-[#181512]'
-                  : 'font-medium text-[#4A4037] hover:text-[#181512]'
-              }`}
+            <nav
+              aria-label="Điều hướng chính"
+              className="hidden items-center gap-1 md:flex"
             >
-              <span>Gợi ý từ tủ bếp</span>
-              {selectedMainCount > 0 && (
-                <span
-                  data-testid="nav-selected-badge"
-                  className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#B4490E] px-1.5 font-sans text-[11px] font-bold text-white tabular-nums"
-                >
-                  {selectedMainCount}
-                </span>
-              )}
-              {isKitchenStudio && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#B4490E]" />
-              )}
-            </button>
-          </nav>
-
-          {/* Phải: Ô tìm kiếm nhanh & nút Hồ sơ / Đăng nhập / Admin CMS */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            {onQuickSearchChange && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  onQuickSearchSubmit?.();
-                }}
-                className="hidden min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-[#FFF8F0] px-4 py-1.5 shadow-[0_4px_14px_rgba(24,21,18,0.05)] transition focus-within:ring-2 focus-within:ring-[#B4490E] sm:flex sm:w-52 lg:w-56"
-              >
-                <Search
-                  className="h-3.5 w-3.5 shrink-0 text-[#6B5E52]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={quickSearchQuery}
-                  onChange={(e) => onQuickSearchChange(e.target.value)}
-                  placeholder="Tìm món ăn..."
-                  aria-label="Tìm nhanh công thức trên thanh đầu trang"
-                  className="w-full border-0 bg-transparent p-0 text-[13px] text-[#181512] placeholder:text-[#6B5E52] focus:outline-none focus:ring-0"
-                />
-                {quickSearchQuery.length > 0 && (
-                  <button
-                    type="button"
-                    aria-label="Xóa tìm nhanh"
-                    onClick={() => onQuickSearchChange('')}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#595047] hover:text-[#181512]"
+              {(
+                [
+                  ['home', 'Trang chủ'],
+                  ['kitchen', 'Hôm nay nấu gì?'],
+                  ['recipes', 'Công thức'],
+                ] as const
+              ).map(([space, label]) => {
+                const isCurrent = !isDetailView && activeTab === space;
+                return (
+                  <AppLink
+                    key={space}
+                    href={buildSpaceUrl(space)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onNavigate={() => onTabChange(space)}
+                    className={`inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-control-sm px-3 text-[14px] font-semibold transition lg:px-3.5 ${
+                      isCurrent
+                        ? 'bg-surface text-primary shadow-sm ring-1 ring-border'
+                        : 'text-muted hover:bg-warm/70 hover:text-ink'
+                    }`}
                   >
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                )}
-              </form>
+                    <span>{label}</span>
+                  </AppLink>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Phải: Tìm công thức theo tên món (nhất quán trên mọi màn ngoài kho công thức) + Nút Tài khoản */}
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 sm:flex-initial">
+            {showHeaderQuickSearch && (
+              <div className="hidden sm:block sm:w-52 lg:w-72">
+                <RecipeSearchBox
+                  compact
+                  value={quickSearchQuery}
+                  onSubmit={(query) => onQuickSearchSubmit?.(query)}
+                  onSelectRecipeId={onQuickSearchSelectRecipe}
+                  label="Tìm nhanh công thức trên thanh đầu trang"
+                  placeholder="Tìm món theo tên…"
+                />
+              </div>
             )}
 
-            {currentUser?.role === 'admin' && (
+            {activeTab !== 'recipes' &&
+              (isDetailView || activeTab !== 'kitchen') && (
+              <AppLink
+                href={buildSpaceUrl('recipes')}
+                aria-label="Tìm trong kho công thức"
+                onNavigate={() => {
+                  onQuickSearchChange?.('');
+                  onTabChange('recipes');
+                }}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border-strong bg-surface text-ink transition hover:border-primary hover:text-primary sm:hidden"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </AppLink>
+            )}
+
+            {!isAuthenticated && (
               <button
                 type="button"
-                data-testid="nav-tab-admin"
-                onClick={() => onTabChange('admin')}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
-                  activeTab === 'admin'
-                    ? 'bg-[#181512] text-white'
-                    : 'bg-[#FFF8F0] text-[#4A4037] hover:text-[#B4490E]'
-                }`}
+                data-testid="header-direct-signin-btn"
+                onClick={() => openAuthModal('signin')}
+                className="hidden h-11 shrink-0 items-center gap-2 rounded-control border border-border-strong bg-surface px-3.5 text-[13.5px] font-semibold text-ink transition hover:border-primary hover:bg-primary-soft/50 hover:text-primary lg:inline-flex"
               >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden md:inline">Admin CMS</span>
+                <UserRound className="h-[17px] w-[17px]" aria-hidden="true" />
+                <span>Đăng nhập</span>
               </button>
             )}
 
-            {currentUser ? (
-              <button
-                type="button"
-                data-testid="nav-tab-profile"
-                onClick={() => onTabChange('profile')}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
-                  activeTab === 'profile'
-                    ? 'bg-[#B4490E] text-white'
-                    : 'bg-[#FFF8F0] text-[#181512] hover:bg-[#EFE2D2]'
-                }`}
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              id="open-navigation"
+              data-testid="open-navigation-drawer"
+              aria-controls="site-navigation"
+              aria-expanded={isDrawerOpen}
+              aria-haspopup="dialog"
+              onClick={() => setIsDrawerOpen(true)}
+              className={`group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border-strong bg-surface text-ink transition hover:border-ink hover:bg-warm/55 ${
+                isAuthenticated
+                  ? 'lg:w-auto lg:gap-2 lg:px-3.5'
+                  : 'lg:hidden'
+              }`}
+            >
+              <svg
+                className="lg:hidden"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                aria-hidden="true"
               >
-                <User className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="max-w-[110px] truncate">
-                  {currentUser.displayName}
-                </span>
-              </button>
-            ) : (
-              onOpenAuthModal && (
-                <button
-                  type="button"
-                  data-testid="nav-login-btn"
-                  onClick={onOpenAuthModal}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FFF8F0] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#181512] shadow-[0_4px_14px_rgba(24,21,18,0.05)] transition hover:bg-[#B4490E] hover:text-white"
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span
+                id="navigation-trigger-mobile"
+                className="sr-only lg:hidden"
+              >
+                Mở menu điều hướng
+              </span>
+
+              {isAuthenticated && user ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="hidden h-6 w-6 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-white lg:inline-flex"
+                  >
+                    {userInitial}
+                  </span>
+                  <span
+                    id="navigation-trigger-desktop"
+                    className="hidden max-w-[120px] truncate text-[13.5px] font-semibold lg:inline"
+                  >
+                    {user.displayName || 'Tài khoản'}
+                  </span>
+                </>
+              ) : (
+                <span
+                  id="navigation-trigger-desktop"
+                  className="sr-only"
                 >
-                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Đăng nhập</span>
-                </button>
-              )
-            )}
+                  Tài khoản
+                </span>
+              )}
+            </button>
           </div>
         </div>
-
-        {/* Thanh điều hướng 2 cột cân đối cho Mobile & Tablet (< lg) */}
-        <nav
-          aria-label="Điều hướng di động"
-          className="grid grid-cols-2 border-y border-[#CDB9A2]/80 px-2 lg:hidden"
-        >
-          <button
-            type="button"
-            aria-current={activeTab === 'catalog' ? 'page' : undefined}
-            onClick={() => onTabChange('catalog')}
-            className={`relative flex min-h-[44px] items-center justify-center px-2 text-center font-serif text-[15px] transition ${
-              activeTab === 'catalog'
-                ? 'font-bold text-[#181512]'
-                : 'font-medium text-[#4A4037]'
-            }`}
-          >
-            <span>Khám phá công thức</span>
-            {activeTab === 'catalog' && (
-              <span className="absolute bottom-0 left-6 right-6 h-[2px] rounded-full bg-[#B4490E]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            aria-current={isKitchenStudio ? 'page' : undefined}
-            onClick={() => onTabChange('kitchen')}
-            className={`relative flex min-h-[44px] items-center justify-center gap-1.5 px-2 text-center font-serif text-[15px] tabular-nums transition ${
-              isKitchenStudio
-                ? 'font-bold text-[#181512]'
-                : 'font-medium text-[#4A4037]'
-            }`}
-          >
-            <span>Gợi ý từ tủ bếp</span>
-            {selectedMainCount > 0 && (
-              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#B4490E] px-1.5 font-sans text-[11px] font-bold text-white">
-                {selectedMainCount}
-              </span>
-            )}
-            {isKitchenStudio && (
-              <span className="absolute bottom-0 left-6 right-6 h-[2px] rounded-full bg-[#B4490E]" />
-            )}
-          </button>
-        </nav>
       </header>
 
-      {/* Nội dung chính */}
-      <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
+      <SiteNavigationDrawer
+        isOpen={isDrawerOpen}
+        activeSpace={activeTab}
+        selectedMainCount={selectedMainCount}
+        favoritesCount={favoritesCount}
+        isVerifiedAdmin={isVerifiedAdmin}
+        triggerRef={menuTriggerRef}
+        onClose={() => setIsDrawerOpen(false)}
+        onSelectSpace={(space) => onTabChange(space)}
+        onHandoffToAuth={(view) => openAuthModal(view)}
+      />
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`relative z-10 mx-auto min-h-[calc(100vh-4.375rem)] w-full max-w-7xl flex-1 px-4 pt-4 sm:px-6 lg:px-8 ${
+          isDetailView ? 'pb-12' : 'pb-24 md:pb-12'
+        }`}
+      >
         {children}
       </main>
 
-      {/* FOOTER BIÊN TẬP TỐI GIẢN (Không hộp thừa, không nút mạng xã hội giả) */}
-      <footer className="relative z-10 border-t border-[#CDB9A2]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <span className="font-serif text-[22px] font-bold tracking-tight text-[#B4490E]">
+      {/* MARKETING FOOTER GỌN 2 CỘT VS COMPACT APP FOOTER */}
+      {isMarketingPage ? (
+        <footer className="relative z-10 mt-8 border-t border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start">
+              <div className="md:col-span-5">
+                <span className="font-serif text-[22px] font-bold tracking-tight text-primary">
+                  FoodVision
+                </span>
+                <p className="mt-1.5 max-w-[40ch] text-[13.5px] leading-relaxed text-muted">
+                  Trợ lý bếp thông minh giúp gia đình Việt tận dụng nguyên liệu
+                  sẵn có và lên thực đơn tròn vị mỗi ngày.
+                </p>
+              </div>
+
+              <div className="md:col-span-7 md:text-right">
+                <p className="inline-block max-w-[54ch] text-left text-[13px] leading-relaxed text-muted md:text-right">
+                  Thông tin dinh dưỡng mang tính tham khảo từ công thức đã kiểm
+                  duyệt và không thay thế việc kiểm tra nhãn dị ứng thực tế
+                  trước khi nấu.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-border pt-4 text-[12.5px] text-muted sm:flex-row">
+              <span>© 2026 FoodVision AI.</span>
+              <a
+                href="/recipes/CREDITS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center underline underline-offset-2 transition hover:text-primary sm:min-h-[32px]"
+              >
+                Nguồn &amp; giấy phép ảnh
+              </a>
+            </div>
+          </div>
+        </footer>
+      ) : (
+        <footer
+          data-testid="compact-app-footer"
+          className="relative z-10 mt-6 border-t border-border bg-surface"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 text-[13px] text-muted sm:flex-row sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <span className="font-serif text-[17px] font-bold text-primary">
                 FoodVision
               </span>
-              <p className="mt-2.5 max-w-[42ch] text-[13px] leading-relaxed text-[#4A4037]">
-                Trợ lý bếp thông minh giúp gia đình Việt tận dụng nguyên liệu
-                sẵn có trong tủ lạnh và lên thực đơn tròn vị mỗi ngày.
-              </p>
+              <span aria-hidden="true" className="text-border">
+                ·
+              </span>
+              <span>
+                Công thức kiểm duyệt · Luôn kiểm tra định lượng &amp; thành phần
+                dị ứng trước khi nấu
+              </span>
             </div>
 
-            <div className="md:col-span-3">
-              <h3 className="font-serif text-[16px] font-bold text-[#181512]">
-                Điều hướng
-              </h3>
-              <ul className="mt-2 space-y-1 text-[13px] text-[#4A4037]">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onTabChange('catalog')}
-                    className="inline-flex min-h-[34px] items-center transition hover:text-[#B4490E]"
-                  >
-                    Khám phá công thức
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onTabChange('kitchen')}
-                    className="inline-flex min-h-[34px] items-center transition hover:text-[#B4490E]"
-                  >
-                    Gợi ý từ tủ bếp
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div className="md:col-span-4">
-              <h3 className="font-serif text-[16px] font-bold text-[#181512]">
-                Nguyên tắc minh bạch
-              </h3>
-              <p className="mt-2.5 text-[13px] leading-relaxed text-[#4A4037]">
-                Chỉ truy xuất công thức đã kiểm duyệt định lượng, tự động đối
-                chiếu 5 gia vị cơ bản và tuân thủ miễn trừ dinh dưỡng an toàn
-                (BR-03).
-              </p>
+            <div className="flex flex-wrap items-center gap-4 text-[13px] font-medium">
+              <AppLink
+                href={buildSpaceUrl('home')}
+                onNavigate={() => onTabChange('home')}
+                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
+              >
+                Trang chủ
+              </AppLink>
+              <AppLink
+                href={buildSpaceUrl('kitchen')}
+                onNavigate={() => onTabChange('kitchen')}
+                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
+              >
+                Hôm nay nấu gì?
+              </AppLink>
+              <AppLink
+                href={buildSpaceUrl('recipes')}
+                onNavigate={() => onTabChange('recipes')}
+                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
+              >
+                Công thức
+              </AppLink>
+              <a
+                href="/recipes/CREDITS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center underline underline-offset-2 hover:text-primary sm:min-h-[36px]"
+              >
+                Nguồn ảnh
+              </a>
             </div>
           </div>
-
-          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[#CDB9A2]/70 pt-5 text-[12px] text-[#595047] sm:flex-row">
-            <span>© 2026 FoodVision AI.</span>
-            <span>Dữ liệu công thức kiểm duyệt · Chính sách BR-03</span>
+        </footer>
+      )}
+      {/* THANH ĐIỀU HƯỚNG ĐÁY CHO DI ĐỘNG (< md), ẨN KHI ĐANG Ở CHI TIẾT CÔNG THỨC ĐỂ TRÁNH ĐÈ THANH NẤU */}
+      {!isDetailView && (
+        <nav
+          aria-label="Điều hướng nhanh di động"
+          data-testid="mobile-bottom-nav"
+          className="fv-mobile-bottom-nav fixed inset-x-0 bottom-0 z-sticky border-t border-border bg-surface/95 pt-1.5 shadow-[0_-6px_20px_rgba(36,33,29,0.08)] backdrop-blur-sm md:hidden"
+        >
+          <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
+            {(
+              [
+                {
+                  space: 'home' as const,
+                  label: 'Trang chủ',
+                  icon: <Home className="h-[18px] w-[18px]" aria-hidden="true" />,
+                },
+                {
+                  space: 'kitchen' as const,
+                  label: 'Tủ bếp',
+                  icon: <UtensilsCrossed className="h-[18px] w-[18px]" aria-hidden="true" />,
+                },
+                {
+                  space: 'recipes' as const,
+                  label: 'Công thức',
+                  icon: <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />,
+                },
+              ]
+            ).map((item) => {
+              const isCurrent = activeTab === item.space;
+              return (
+                <AppLink
+                  key={item.space}
+                  href={buildSpaceUrl(item.space)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  onNavigate={() => onTabChange(item.space)}
+                  className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-control-sm px-2 py-1 text-[12px] font-semibold transition ${
+                    isCurrent
+                      ? 'bg-primary-soft text-primary-hover'
+                      : 'text-muted hover:bg-canvas hover:text-ink'
+                  }`}
+                >
+                  <span className="relative inline-flex items-center justify-center">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </AppLink>
+              );
+            })}
           </div>
-        </div>
-      </footer>
+        </nav>
+      )}
     </div>
   );
 };

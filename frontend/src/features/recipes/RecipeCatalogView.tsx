@@ -1,12 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { SearchX, RotateCcw } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { RotateCcw, SearchX } from 'lucide-react';
 import {
   CuisineCode,
   MaxDurationFilter,
   RecipeSummary,
 } from '../../shared/api/types';
+import {
+  buildCatalogUrl,
+  parseCatalogFiltersFromSearch,
+} from '../../shared/utils/appRoutes';
+import { CUISINE_LABELS } from '../../shared/utils/cuisineLabels';
+import { safeScrollToTop } from '../../shared/utils/useAppRoute';
 import { listRecipes } from '../../shared/api/recipesApi';
-import { NewtasteHero } from './components/NewtasteHero';
+import {
+  Button,
+  EmptyState,
+  InlineAlert,
+  RecipeCardSkeleton,
+} from '../../shared/ui';
 import { RecipeFilterBar } from './components/RecipeFilterBar';
 import { RecipeCard } from './components/RecipeCard';
 import { RecipePagination } from './components/RecipePagination';
@@ -15,20 +26,51 @@ export interface RecipeCatalogViewProps {
   pageSize?: number;
   externalSearchQuery?: string;
   onExternalSearchQueryChange?: (query: string) => void;
-  onOpenKitchen?: () => void;
-  onApplyStarterSlugs?: (slugs: string[]) => void;
+  initialCuisine?: CuisineCode | null;
+  initialMaxMinutes?: MaxDurationFilter;
+  initialPage?: number;
+  presetRevision?: number;
+  syncUrl?: boolean;
+  onFiltersSync?: (filters: {
+    query: string;
+    cuisine: CuisineCode | null;
+    maxMinutes: MaxDurationFilter;
+    page: number;
+  }) => void;
   onSelectRecipe?: (recipeId: string) => void;
+  favoriteRecipeIds?: Set<string>;
+  pendingFavoriteIds?: Set<string>;
+  isFavoriteStateLoading?: boolean;
+  onToggleFavorite?: (recipeId: string) => void;
+  isGuest?: boolean;
 }
 
 export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
-  pageSize = 8,
+  pageSize = 12,
   externalSearchQuery,
   onExternalSearchQueryChange,
-  onOpenKitchen,
-  onApplyStarterSlugs,
+  initialCuisine = null,
+  initialMaxMinutes = null,
+  initialPage = 1,
+  presetRevision = 0,
+  syncUrl = false,
+  onFiltersSync,
   onSelectRecipe,
+  favoriteRecipeIds,
+  pendingFavoriteIds,
+  isFavoriteStateLoading = false,
+  onToggleFavorite,
+  isGuest = false,
 }) => {
-  const [internalQuery, setInternalQuery] = useState('');
+  const initialFromUrl = useRef(
+    syncUrl && typeof window !== 'undefined'
+      ? parseCatalogFiltersFromSearch(window.location.search)
+      : null
+  ).current;
+
+  const [internalQuery, setInternalQuery] = useState(
+    () => initialFromUrl?.query ?? ''
+  );
   const searchQuery =
     externalSearchQuery !== undefined ? externalSearchQuery : internalQuery;
 
@@ -40,39 +82,116 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
     }
   };
 
-  const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
+  const [appliedQuery, setAppliedQuery] = useState(searchQuery);
   const [selectedCuisine, setSelectedCuisine] = useState<CuisineCode | null>(
-    null
+    () => initialCuisine ?? initialFromUrl?.cuisine ?? null
   );
   const [selectedMaxMinutes, setSelectedMaxMinutes] =
-    useState<MaxDurationFilter>(null);
-  const [offset, setOffset] = useState(0);
+    useState<MaxDurationFilter>(
+      () => initialMaxMinutes ?? initialFromUrl?.maxMinutes ?? null
+    );
+  const [offset, setOffset] = useState(() => {
+    const startPage =
+      initialPage > 1 ? initialPage : (initialFromUrl?.page ?? 1);
+    return Math.max(0, (startPage - 1) * pageSize);
+  });
 
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchResetKey, setSearchResetKey] = useState(0);
+  const [retryTick, setRetryTick] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'editorial' | 'compact'>('editorial');
+  const prevSearchQueryRef = useRef(searchQuery);
+  const lastPresetRevisionRef = useRef(presetRevision);
+  const onFiltersSyncRef = useRef(onFiltersSync);
+  onFiltersSyncRef.current = onFiltersSync;
+
+  const currentPage = Math.floor(offset / pageSize) + 1;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(searchQuery);
+    if (presetRevision !== lastPresetRevisionRef.current) {
+      lastPresetRevisionRef.current = presetRevision;
+      prevSearchQueryRef.current = searchQuery;
+      setAppliedQuery(searchQuery);
+      setSelectedCuisine(initialCuisine);
+      setSelectedMaxMinutes(initialMaxMinutes);
+      setOffset(Math.max(0, (initialPage - 1) * pageSize));
+      return;
+    }
+    if (searchQuery !== prevSearchQueryRef.current) {
+      prevSearchQueryRef.current = searchQuery;
+      setAppliedQuery(searchQuery);
       setOffset(0);
-    }, 200);
-    return () => window.clearTimeout(timer);
-  }, [searchQuery]);
+    }
+  }, [
+    presetRevision,
+    searchQuery,
+    initialCuisine,
+    initialMaxMinutes,
+    initialPage,
+    pageSize,
+  ]);
+
+  useEffect(() => {
+    onFiltersSyncRef.current?.({
+      query: appliedQuery,
+      cuisine: selectedCuisine,
+      maxMinutes: selectedMaxMinutes,
+      page: currentPage,
+    });
+    if (
+      !syncUrl ||
+      typeof window === 'undefined' ||
+      !window.history?.replaceState
+    ) {
+      return;
+    }
+    try {
+      const targetUrl = buildCatalogUrl({
+        query: appliedQuery,
+        cuisine: selectedCuisine,
+        maxMinutes: selectedMaxMinutes,
+        page: currentPage,
+      });
+      const currentUrl = `${window.location.pathname || '/'}${window.location.search || ''}`;
+      if (targetUrl !== currentUrl) {
+        window.history.replaceState(window.history.state, '', targetUrl);
+      }
+    } catch {
+      // Bỏ qua trong môi trường hạn chế History API
+    }
+  }, [
+    syncUrl,
+    appliedQuery,
+    selectedCuisine,
+    selectedMaxMinutes,
+    currentPage,
+  ]);
+
+  const handleSearchSubmit = (query: string) => {
+    setSearchQuery(query);
+    setAppliedQuery(query);
+    setOffset(0);
+  };
 
   useEffect(() => {
     let isCancelled = false;
+    const controller = new AbortController();
     setIsLoading(true);
     setErrorMessage(null);
 
-    listRecipes({
-      q: debouncedQuery,
-      cuisine_code: selectedCuisine,
-      max_total_minutes: selectedMaxMinutes,
-      limit: pageSize,
-      offset,
-    })
+    listRecipes(
+      {
+        q: appliedQuery,
+        cuisine_code: selectedCuisine,
+        max_total_minutes: selectedMaxMinutes,
+        limit: pageSize,
+        offset,
+      },
+      controller.signal
+    )
       .then((response) => {
         if (isCancelled) return;
         setRecipes(response.items);
@@ -94,8 +213,16 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
 
     return () => {
       isCancelled = true;
+      controller.abort();
     };
-  }, [debouncedQuery, selectedCuisine, selectedMaxMinutes, pageSize, offset]);
+  }, [
+    appliedQuery,
+    selectedCuisine,
+    selectedMaxMinutes,
+    pageSize,
+    offset,
+    retryTick,
+  ]);
 
   const handleCuisineChange = (cuisine: CuisineCode | null) => {
     setSelectedCuisine(cuisine);
@@ -107,100 +234,146 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
     setOffset(0);
   };
 
+  const handlePageOffsetChange = (nextOffset: number) => {
+    setOffset(nextOffset);
+    safeScrollToTop();
+  };
+
   const handleResetFilters = () => {
+    setSearchResetKey((n) => n + 1);
     setSearchQuery('');
-    setDebouncedQuery('');
+    setAppliedQuery('');
     setSelectedCuisine(null);
     setSelectedMaxMinutes(null);
     setOffset(0);
   };
 
-  return (
-    <div className="space-y-6">
-      {onOpenKitchen && (
-        <NewtasteHero
-          onOpenKitchen={onOpenKitchen}
-          onApplyPreset={onApplyStarterSlugs}
-        />
-      )}
+  const activeFilterParts: string[] = [];
+  if (appliedQuery.trim()) activeFilterParts.push(`“${appliedQuery.trim()}”`);
+  if (selectedCuisine) activeFilterParts.push(CUISINE_LABELS[selectedCuisine]);
+  if (selectedMaxMinutes) activeFilterParts.push(`≤ ${selectedMaxMinutes} phút`);
 
+  const emptyDescription =
+    activeFilterParts.length > 0
+      ? `Chưa có công thức khớp ${activeFilterParts.join(' · ')}. Hãy thử bỏ bớt điều kiện lọc hoặc đổi từ khóa.`
+      : 'Thử tìm kiếm với từ khóa khác hoặc mở rộng bộ lọc nền ẩm thực và thời gian chế biến.';
+
+  return (
+    <div data-testid="recipes-page-view" className="space-y-4">
       <RecipeFilterBar
+        standalonePage
+        isLoading={isLoading}
         searchQuery={searchQuery}
-        onSearchQueryChange={setSearchQuery}
+        appliedQuery={appliedQuery}
+        onSearchQueryChange={handleSearchSubmit}
+        searchResetKey={searchResetKey}
         selectedCuisine={selectedCuisine}
         onCuisineChange={handleCuisineChange}
         selectedMaxMinutes={selectedMaxMinutes}
         onMaxMinutesChange={handleMaxMinutesChange}
         onResetFilters={handleResetFilters}
         totalCount={total}
+        pageSize={pageSize}
+        currentPage={currentPage}
+        visibleCount={recipes.length}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
 
       {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-[12px] border border-[#C65112]/40 bg-[#FFF8F0] p-4 text-sm text-[#8F2D0A]"
+        <InlineAlert
+          tone="danger"
+          action={
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => setRetryTick((n) => n + 1)}
+            >
+              Thử tải lại công thức
+            </Button>
+          }
         >
           {errorMessage}
-        </div>
+        </InlineAlert>
       )}
 
-      {isLoading ? (
+      {isLoading && recipes.length > 0 && (
+        <p role="status" className="text-sm text-muted">
+          Đang cập nhật công thức… Danh sách trước vẫn hiển thị cho đến khi tải
+          xong.
+        </p>
+      )}
+      {errorMessage && recipes.length > 0 && (
+        <p className="text-sm text-muted">
+          Đang hiển thị danh sách tải thành công trước đó; kết quả chưa cập nhật
+          theo bộ lọc mới.
+        </p>
+      )}
+      {isLoading && recipes.length === 0 ? (
         <div
           aria-label="Đang tải danh sách công thức"
-          className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+          className={
+            viewMode === 'editorial'
+              ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+              : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+          }
         >
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="flex flex-col items-center pt-14">
-              <div className="z-10 -mb-14 h-32 w-32 animate-pulse rounded-full bg-[#D6C3AE]" />
-              <div className="h-52 w-full animate-pulse rounded-tl-[28px] rounded-br-[28px] rounded-tr-[6px] rounded-bl-[6px] bg-[#FFF8F0] shadow-sm" />
-            </div>
+          {Array.from({ length: viewMode === 'editorial' ? 8 : 9 }).map((_, index) => (
+            <RecipeCardSkeleton key={index} compact={viewMode === 'compact'} />
           ))}
         </div>
-      ) : recipes.length === 0 ? (
-        <div
+      ) : errorMessage && recipes.length === 0 ? null : recipes.length === 0 ? (
+        <EmptyState
           data-testid="recipes-empty-state"
-          className="mx-auto flex max-w-lg flex-col items-center justify-center py-12 text-center"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF8F0] text-[#9E3D08] shadow-sm">
-            <SearchX className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h3 className="mt-4 font-serif text-xl font-bold text-[#181512]">
-            Không tìm thấy công thức phù hợp
-          </h3>
-          <p className="mt-1.5 max-w-md text-sm text-[#4A4037]">
-            Thử tìm kiếm với từ khóa khác hoặc mở rộng bộ lọc nền ẩm thực và
-            thời gian chế biến.
-          </p>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="mt-5 inline-flex min-h-[40px] items-center gap-2 rounded-tl-[14px] rounded-br-[14px] rounded-tr-[4px] rounded-bl-[4px] bg-[#C65112] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#A8430D]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        </div>
+          icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
+          title="Không tìm thấy công thức phù hợp"
+          description={emptyDescription}
+          action={
+            <Button
+              variant="primary"
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+              onClick={handleResetFilters}
+            >
+              Xóa bộ lọc
+            </Button>
+          }
+        />
       ) : (
         <>
           <div
+            aria-busy={isLoading}
             data-testid="recipe-catalog-grid"
-            className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+            data-view-mode={viewMode}
+            className={
+              viewMode === 'editorial'
+                ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+            }
           >
             {recipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
+                variant={viewMode}
+                headingLevel="h2"
                 onSelectRecipe={onSelectRecipe}
+                isFavorited={favoriteRecipeIds?.has(recipe.id)}
+                isFavoritePending={isFavoriteStateLoading || pendingFavoriteIds?.has(recipe.id)}
+                onToggleFavorite={onToggleFavorite}
+                isGuest={isGuest}
               />
             ))}
           </div>
 
-          <RecipePagination
-            total={total}
-            limit={pageSize}
-            offset={offset}
-            onOffsetChange={setOffset}
-          />
+          {!errorMessage && (
+            <RecipePagination
+              total={total}
+              limit={pageSize}
+              offset={offset}
+              isLoading={isLoading}
+              onOffsetChange={handlePageOffsetChange}
+            />
+          )}
         </>
       )}
     </div>

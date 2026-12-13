@@ -89,7 +89,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
     ).toBeInTheDocument();
     expect(
       within(readySection).getByTestId('availability-badge-dau-hu-sot-ca-chua')
-    ).toHaveTextContent('Nấu được ngay');
+    ).toHaveTextContent('Đủ loại nguyên liệu');
 
     expect(
       within(missingSection).getByText('Canh cà chua trứng')
@@ -98,7 +98,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
       within(missingSection).getByTestId(
         'missing-ingredients-canh-ca-chua-trung'
       )
-    ).toHaveTextContent('Thiếu: Trứng gà');
+    ).toHaveTextContent('Cần thêm: Trứng gà');
     expect(missingSection.textContent).not.toContain('Nguyên liệu (111111)');
   });
 
@@ -124,7 +124,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
       within(missingSection).getByTestId(
         'missing-ingredients-trung-xao-ca-chua'
       )
-    ).toHaveTextContent('Thiếu: Nước mắm');
+    ).toHaveTextContent('Đã báo hết: Nước mắm');
   });
 
   it('TC-35: Chọn nguyên liệu chính ưu tiên (main_ingredient_ids) và thời gian mong muốn (15 phút -> 0.25h) cập nhật điểm MCDA XAI', async () => {
@@ -157,7 +157,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
     await waitFor(() => {
       expect(
         screen.getByTestId('recommendation-score-dau-hu-sot-ca-chua')
-      ).toHaveTextContent('83.75 điểm');
+      ).toHaveTextContent('84/100');
     });
 
     // Nhập thời gian tùy chỉnh 20 phút (0.3333h) cho món 30 phút (0.5h) -> T = 20/30 = 0.6667 -> đóng góp 10.0
@@ -190,7 +190,7 @@ describe('RecommendationResultsView (FR-06, FR-07, TC-09..TC-14, TC-32..TC-35, F
       ).not.toBeInTheDocument();
     });
 
-    // TC-33: Bật "Chỉ hiện món nấu được ngay" -> ẩn toàn bộ section missing
+    // TC-33: Bật "Chỉ hiện món đủ loại nguyên liệu" -> ẩn toàn bộ section missing
     await user.click(screen.getByTestId('toggle-only-ready'));
     await waitFor(() => {
       expect(
