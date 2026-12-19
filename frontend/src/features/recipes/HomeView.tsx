@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ArrowRight,
-  Camera,
-  ShieldCheck,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { listRecipes } from '../../shared/api/recipesApi';
 import {
   CuisineCode,
@@ -34,7 +29,7 @@ export interface HomeViewProps {
   onOpenKitchen: () => void;
   onOpenCamera?: () => void;
   onOpenPreferences?: () => void;
-  onApplyStarterSlugs: (slugs: string[]) => void;
+  onApplyStarterSlugs?: (slugs: string[]) => void;
   onSelectRecipe: (recipeId: string) => void;
   favoriteRecipeIds?: Set<string>;
   pendingFavoriteIds?: Set<string>;
@@ -76,51 +71,9 @@ const EDITORIAL_CATEGORIES: readonly CategoryCardItem[] = [
   },
 ];
 
-interface HomeFeatureCard {
-  id: string;
-  icon: 'camera' | 'pantry' | 'allergy';
-  title: string;
-  summary: string;
-  actionLabel: string;
-  intent: 'camera' | 'kitchen' | 'preferences';
-}
-
-const HOME_FEATURE_CARDS: readonly HomeFeatureCard[] = [
-  {
-    id: 'f-camera',
-    icon: 'camera',
-    title: 'Quét ảnh rổ nguyên liệu',
-    summary:
-      'Chụp hoặc tải ảnh đồ ăn đang có — AI gợi ý tên nguyên liệu, để bạn xác nhận lại và không lưu ảnh gốc.',
-    actionLabel: 'Mở quét ảnh AI',
-    intent: 'camera',
-  },
-  {
-    id: 'f-pantry',
-    icon: 'pantry',
-    title: 'Tách rõ món nấu ngay & gia vị',
-    summary:
-      'Tự đối chiếu 5 gia vị bếp mặc định để thấy ngay món nấu được liền tay và món chỉ cần mua thêm 1–2 nguyên liệu.',
-    actionLabel: 'Vào tủ bếp chọn món',
-    intent: 'kitchen',
-  },
-  {
-    id: 'f-allergy',
-    icon: 'allergy',
-    title: 'Loại trừ thực phẩm dị ứng',
-    summary:
-      'Thiết lập danh sách nguyên liệu cần kiêng trong Hồ sơ để ẩn toàn bộ công thức chứa thành phần đó.',
-    actionLabel: 'Thiết lập thực phẩm cần tránh',
-    intent: 'preferences',
-  },
-];
-
 export const HomeView: React.FC<HomeViewProps> = ({
   onOpenRecipesPage,
   onOpenKitchen,
-  onOpenCamera,
-  onOpenPreferences,
-  onApplyStarterSlugs,
   onSelectRecipe,
   favoriteRecipeIds,
   pendingFavoriteIds,
@@ -195,7 +148,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <NewtasteHero
         onOpenKitchen={onOpenKitchen}
         onExploreRecipes={() => onOpenRecipesPage()}
-        onApplyPreset={onApplyStarterSlugs}
       />
 
       {/* PHÂN ĐOẠN 2: CÔNG THỨC KIỂM DUYỆT (LƯỚI CHỮ NHẬT 4/3/2/1) */}
@@ -318,73 +270,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </h3>
               </div>
             </AppLink>
-          ))}
-        </div>
-      </section>
-
-      {/* PHÂN ĐOẠN 4 (GỘP GỌN): CÁCH FOODVISION GIÚP BẠN VÀO BẾP — 3 LỐI VÀO THỰC TẾ, KHÔNG LẶP Ý */}
-      <section
-        aria-label="FoodVision giúp bạn chọn món thế nào"
-        data-testid="home-chef-feature-section"
-        className="space-y-5"
-      >
-        <h2 className="font-serif text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
-          Vào bếp gọn hơn cùng FoodVision
-        </h2>
-
-        <div
-          data-testid="home-happy-customers-section"
-          className="grid grid-cols-1 gap-4 md:grid-cols-3"
-        >
-          {HOME_FEATURE_CARDS.map((card) => (
-            <article
-              key={card.id}
-              className="flex flex-col justify-between rounded-card border border-border bg-surface p-5 shadow-card"
-            >
-              <div>
-                <div className="flex items-center gap-2.5">
-                  {card.icon === 'camera' ? (
-                    <Camera
-                      className="h-5 w-5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                  ) : card.icon === 'pantry' ? (
-                    <UtensilsCrossed
-                      className="h-5 w-5 shrink-0 text-olive"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ShieldCheck
-                      className="h-5 w-5 shrink-0 text-ink"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <h3 className="font-serif text-[18.5px] font-bold leading-snug text-ink">
-                    {card.title}
-                  </h3>
-                </div>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
-                  {card.summary}
-                </p>
-              </div>
-
-              <div className="mt-4 border-t border-border pt-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    card.intent === 'camera'
-                      ? (onOpenCamera ?? onOpenKitchen)()
-                      : card.intent === 'preferences'
-                        ? (onOpenPreferences ?? onOpenKitchen)()
-                        : onOpenKitchen()
-                  }
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-semibold text-primary transition hover:text-primary-hover sm:min-h-[38px]"
-                >
-                  <span>{card.actionLabel}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </article>
           ))}
         </div>
       </section>

@@ -12,6 +12,16 @@
   --fv-primary-soft-hover-rgb: 242 221 208;
   --fv-bg-rgb: 250 247 242;
   --fv-bg: rgb(var(--fv-bg-rgb));
+  --fv-kitchen-bg-rgb: 252 250 246;
+  --fv-kitchen-bg: rgb(var(--fv-kitchen-bg-rgb));
+  --fv-peach-soft-rgb: 255 245 236;
+  --fv-peach-soft: rgb(var(--fv-peach-soft-rgb));
+  --fv-dock-rgb: 255 248 240;
+  --fv-dock: rgb(var(--fv-dock-rgb));
+  --fv-dock-cta-rgb: 181 74 32;
+  --fv-dock-cta: rgb(var(--fv-dock-cta-rgb));
+  --fv-dock-cta-ink-rgb: 255 255 255;
+  --fv-dock-cta-ink: rgb(var(--fv-dock-cta-ink-rgb));
   --fv-surface-rgb: 255 255 255;
   --fv-surface: rgb(var(--fv-surface-rgb));
   --fv-warm-rgb: 241 232 219;
@@ -86,6 +96,7 @@
   --fv-shadow-popover: 0 16px 40px rgb(var(--fv-text-rgb) / 0.14);
   /* Documented z-index layer order (FRONTEND_RULES.md §3) */
   --fv-z-sticky: 30;
+  --fv-z-dock: 35;
   --fv-z-dropdown: 40;
   --fv-z-drawer: 50;
   --fv-z-modal: 60;
@@ -268,6 +279,343 @@
   body:has(.fv-mobile-bottom-nav) #foodvision-toast-viewport {
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
+
+  body:has(.fv-floating-basket) #foodvision-toast-viewport {
+    bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  body:has(.fv-floating-basket) #foodvision-toast-viewport {
+    bottom: 6.75rem;
+  }
+}
+
+/* ==========================================================================
+   Smart Dynamic Ingredient Basket (/?tab=kitchen — Prototype V3)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .fv-scan-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    background: var(--fv-surface);
+    box-shadow: 0 1px 3px rgb(var(--fv-ink-rgb) / 55%);
+    animation: fv-scan-sweep 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes fv-scan-sweep {
+    from { top: 3%; }
+    to { top: 96%; }
+  }
+}
+
+.fv-kitchen-shell {
+  background-color: var(--fv-kitchen-bg);
+}
+
+.fv-ing-pic {
+  display: inline-block;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+
+.fv-virtual-basket {
+  position: relative;
+  width: 84px;
+  height: 75px;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+
+.fv-virtual-basket > * {
+  position: absolute;
+}
+
+.fv-virtual-basket-base {
+  width: 83px;
+  top: -4px;
+  left: 0;
+}
+
+.fv-virtual-basket-front {
+  clip-path: polygon(0 44%, 25% 49%, 70% 49%, 100% 43%, 100% 100%, 0 100%);
+  mix-blend-mode: normal;
+}
+
+.fv-virtual-basket-food {
+  width: 32px;
+  top: 10px;
+  mix-blend-mode: normal;
+  clip-path: ellipse(45% 42%);
+}
+
+.fv-kitchen-tabs-scroll {
+  scrollbar-width: none;
+}
+
+.fv-kitchen-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.fv-ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 15px;
+}
+
+@media (max-width: 1050px) {
+  .fv-ingredient-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 840px) {
+  .fv-ingredient-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .fv-ingredient-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+
+.fv-ingredient-card[aria-pressed='true'] {
+  border-color: var(--fv-primary, #b54a20);
+  background-color: var(--fv-peach-soft, #fff5ec);
+  box-shadow: inset 0 0 0 1px var(--fv-primary, #b54a20);
+}
+
+/* Keep keyboard navigation and the last row clear of the fixed basket. */
+html:has(.fv-floating-basket) {
+  scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+}
+
+.fv-island-surface button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.fv-island-scroll {
+  scroll-padding-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  body:has(.fv-floating-basket[data-has-activity='true']) main {
+    padding-bottom: calc(14rem + env(safe-area-inset-bottom));
+  }
+}
+
+.fv-kitchen-shell > footer {
+  padding-bottom: var(--fv-kitchen-nav-height, 0px);
+}
+
+.fv-floating-basket {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(max(var(--fv-kitchen-nav-height, 4rem), var(--fv-kitchen-footer-visible, 0px)) + 12px);
+  width: min(574px, 94%);
+  z-index: var(--fv-z-dock, 35);
+  background: linear-gradient(180deg, #fffaf4 0%, #f9ecdd 100%);
+  background-color: var(--fv-dock, #fff8f0);
+  color: var(--fv-text, #24211d);
+  border: 1.5px solid rgba(181, 74, 32, 0.24);
+  box-shadow:
+    0 14px 36px rgba(84, 48, 22, 0.18),
+    0 3px 10px rgba(84, 48, 22, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform-origin: bottom center;
+  transition:
+    width 320ms cubic-bezier(0.22, 1.12, 0.36, 1),
+    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+}
+
+.fv-floating-basket[data-empty='true'][data-has-activity='false'] {
+  width: min(468px, 94%);
+}
+
+.fv-floating-basket-thumb {
+  border: 2px solid #f9ecdd;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(84, 48, 22, 0.1);
+  overflow: hidden;
+}
+
+.fv-floating-basket-count {
+  border: 2px solid #f9ecdd;
+  background-color: #f3dcc4;
+  color: #7d3416;
+}
+
+.fv-floating-basket-cta {
+  background-color: var(--fv-dock-cta, #b54a20);
+  color: var(--fv-dock-cta-ink, #ffffff);
+  box-shadow: 0 4px 12px rgba(181, 74, 32, 0.24);
+}
+
+.fv-floating-basket-cta:hover {
+  background-color: var(--fv-primary-hover, #943a17);
+  color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .fv-floating-basket {
+    bottom: max(22px, calc(var(--fv-kitchen-footer-visible, 0px) + 12px));
+  }
+}
+
+/* Dynamic Island Expanded Shell (Warm Ivory & Peach Linen matching FoodVision canvas) */
+.fv-island-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fv-z-modal, 60);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 0 max(18px, env(safe-area-inset-bottom));
+  background: rgba(46, 33, 21, 0.3);
+  backdrop-filter: blur(5px);
+  animation: fv-backdrop-in 180ms ease both;
+}
+
+@media (max-width: 767px) {
+  .fv-island-backdrop {
+    padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+.fv-island-expanded {
+  width: min(568px, 94%);
+  max-height: min(84dvh, 700px);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf1e6 100%);
+  background-color: #fffbf5;
+  color: var(--fv-text, #24211d);
+  border: 1.5px solid #e2ceba;
+  box-shadow:
+    0 26px 64px rgba(66, 38, 16, 0.22),
+    0 6px 18px rgba(66, 38, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transform-origin: bottom center;
+  animation: fv-island-morph-in 280ms cubic-bezier(0.22, 1.08, 0.36, 1) both;
+}
+
+.fv-island-surface :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--fv-primary, #b54a20) !important;
+  outline-offset: 2px;
+}
+
+.fv-island-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(181, 74, 32, 0.26) transparent;
+}
+
+.fv-island-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fv-island-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fv-island-scroll::-webkit-scrollbar-thumb {
+  background: rgba(181, 74, 32, 0.26);
+  border-radius: 9999px;
+}
+
+@keyframes fv-island-morph-in {
+  from {
+    opacity: 0.72;
+    transform: translateY(22px) scale(0.94, 0.78);
+    border-radius: 40px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+    border-radius: 28px;
+  }
+}
+
+@keyframes fv-island-view-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fv-island-view {
+  animation: fv-island-view-fade 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fv-island-activity-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fv-island-activity {
+  animation: fv-island-activity-in 210ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+
+@keyframes fv-island-count-roll {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fv-island-count-roll {
+  animation: fv-island-count-roll 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fv-island-thumb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fv-island-thumb-pop {
+  animation: fv-island-thumb-pop 220ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes fv-island-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.fv-island-countdown-bar {
+  transform-origin: left center;
+  animation: fv-island-countdown 5000ms linear forwards;
 }
 
 /* Custom Ivory & Warm Sand Scrollbar */
@@ -658,6 +1006,10 @@ select:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fv-island-countdown-bar {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

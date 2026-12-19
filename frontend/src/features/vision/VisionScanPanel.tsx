@@ -1,17 +1,16 @@
 import { useRequestScope } from '../../shared/utils/useRequestScope';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, CheckCircle2, Upload, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import { useManagedDialog } from '../../shared/utils/useManagedDialog';
 import { useAuth } from '../auth/AuthContext';
 import { ApiClientError } from '../../shared/api/client';
 import { detectIngredientsFromImage } from '../../shared/api/aiDetectApi';
 import { DetectResponse, Ingredient } from '../../shared/api/types';
+import { ScanPicker } from './components/ScanPicker';
+import { ScanExtras } from './components/ScanExtras';
+import { matchesIngredientQuery } from '../../shared/utils/vietnamese';
 import { BoundingBoxStage } from './components/BoundingBoxStage';
-import {
-  createDemoScanFile,
-  DemoFixtureKind,
-} from './utils/demoScanFixtures';
 
 export interface VisionScanPanelProps {
   catalogIngredients: Ingredient[];
@@ -66,6 +65,8 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
   const [detectResult, setDetectResult] = useState<DetectResponse | null>(null);
   const [saveHistoryOptIn, setSaveHistoryOptIn] = useState<boolean>(false);
 
+  const [extras, setExtras] = useState<Ingredient[]>([]);
+  const [relabelFilterById, setRelabelFilterById] = useState<Record<string, string>>({});
   const [checkedClearIds, setCheckedClearIds] = useState<Set<string>>(
     () => new Set()
   );
@@ -114,26 +115,42 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
     setCheckedUncertainIds(new Set());
     setRelabelMap({});
     setHoveredIngredientId(null);
+    setExtras([]);
+    setRelabelFilterById({});
     setSelectedFile(file);
     setErrorState(null);
     setDetectResult(null);
     setIsScanning(true);
 
+    let previewStarted = false;
+    const showPreview = () => {
+      if (!request.isCurrent() || previewStarted) return;
+      previewStarted = true;
+      if (typeof URL.createObjectURL !== 'function') {
+        // Older browsers without object URLs can still preview a validated file.
+        const reader = new FileReader();
+        const generation = scanGeneration.current;
+        reader.onload = () => {
+          if (mounted.current && generation === scanGeneration.current && typeof reader.result === 'string') {
+            setPreviewUrl(reader.result);
+          }
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+      previewUrlRef.current = URL.createObjectURL(file);
+      setPreviewUrl(previewUrlRef.current);
+    };
+
     try {
       const { response, inspection } = await detectIngredientsFromImage(file, {
         saveHistory: isAuthenticated && saveHistoryOptIn,
         signal: request.signal,
+        onValidated: showPreview,
       });
 
       if (!request.isCurrent()) return;
-      revokeCurrentPreview();
-      const nextUrl =
-        typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-          ? URL.createObjectURL(file)
-          : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-      previewUrlRef.current = nextUrl;
-
-      setPreviewUrl(nextUrl);
+      showPreview();
       setExifOrientation(inspection.exifOrientation);
       setDetectResult(response);
 
@@ -172,18 +189,6 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
     e.target.value = '';
     if (!file) return;
     void runDetection(file);
-  };
-
-  const handleLoadDemoFixture = async (kind: DemoFixtureKind) => {
-    const generation = ++scanGeneration.current;
-    try {
-      const demoFile = await createDemoScanFile(kind);
-      if (mounted.current && generation === scanGeneration.current) await runDetection(demoFile);
-    } catch {
-      if (mounted.current && generation === scanGeneration.current) {
-        setErrorState({ status: 500, code: 'SAMPLE_UNAVAILABLE', message: 'Chưa tải được ảnh mẫu. Bạn có thể chọn ảnh của mình hoặc nhập nguyên liệu.', canRetry: false });
-      }
-    }
   };
 
   const handleToggleClear = (id: string) => {
@@ -261,6 +266,9 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
       }
     }
 
+    for (const extra of extras) {
+      if (ingredientById.has(extra.id)) pushById(extra.id, extra.name_vi);
+    }
     return list;
   })();
 
@@ -275,7 +283,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
   const handleApplyHitl = () => {
     if (hasApplied.current || isScanning || resolvedConfirmedIngredients.length === 0 || !detectResult) return;
     hasApplied.current = true;
-    onConfirmHitlIngredients(resolvedConfirmedIngredients, detectResult.scan_id);
+    onConfirmHitlIngredients(resolvedConfirmedIngredients, extras.length ? null : detectResult.scan_id);
   };
 
   const handleResetScan = () => {
@@ -287,6 +295,8 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
     setCheckedUncertainIds(new Set());
     setRelabelMap({});
     setHoveredIngredientId(null);
+    setExtras([]);
+    setRelabelFilterById({});
     revokeCurrentPreview();
     setPreviewUrl(null);
     setSelectedFile(null);
@@ -303,43 +313,55 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
     setSaveHistoryOptIn(false);
   }, [user?.id]);
 
-  const showDiagnosticFixtures =
-    import.meta.env.DEV || import.meta.env.MODE === 'test';
-  const [relabelFilterById, setRelabelFilterById] = useState<
-    Record<string, string>
-  >({});
+  const review = detectResult && (detectResult.clear_ingredients.length > 0 ||
+    detectResult.uncertain_ingredients.length > 0);
+  const state = isScanning ? 'scanning' : errorState ? 'error' : review ? 'review' : detectResult ? 'empty' : 'pick';
+  const titles = {
+    pick: 'Quét nguyên liệu bằng AI',
+    scanning: 'Đang nhận diện nguyên liệu…',
+    review: 'Kiểm tra nguyên liệu',
+    empty: 'Chưa nhận diện được nguyên liệu',
+    error: 'Chưa thể quét ảnh',
+  };
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const previousState = useRef(state);
+  useEffect(() => {
+    if (previousState.current !== state) {
+      if (contentRef.current) contentRef.current.scrollTop = 0;
+      titleRef.current?.focus({ preventScroll: true });
+    }
+    previousState.current = state;
+  }, [state]);
 
-  const hasDetections =
-    Boolean(detectResult) &&
-    ((detectResult?.clear_ingredients.length ?? 0) > 0 ||
-      (detectResult?.uncertain_ingredients.length ?? 0) > 0);
+  const preview = previewUrl && (
+    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-card bg-canvas">
+      <img src={previewUrl} alt="Ảnh nguyên liệu đã chọn" className="block max-h-[35dvh] max-w-full object-contain" />
+      {isScanning && <span aria-hidden="true" className="fv-scan-line pointer-events-none absolute inset-0" />}
+    </div>
+  );
 
   const dialogNode = (
-    <div
-      ref={modalRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="vision-dialog-title"
-      data-testid="vision-scan-panel"
-      className="fixed inset-0 z-modal flex items-center justify-center bg-ink/50 p-0 sm:p-4 backdrop-blur-[2px]"
-    >
-      <div className="fv-safe-top fv-safe-bottom relative h-[100dvh] max-h-[100dvh] w-full max-w-3xl overflow-y-auto overscroll-contain border border-border bg-surface p-5 shadow-popover sm:h-auto sm:max-h-[90dvh] sm:rounded-hero sm:p-7">
-        <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
-          <h2
-            id="vision-dialog-title"
-            className="font-serif text-[23px] font-bold text-ink sm:text-[26px]"
-          >
-            Nhận diện nguyên liệu qua ảnh
-          </h2>
-
-          <button
-            type="button"
-            aria-label="Đóng hộp thoại quét ảnh"
-            onClick={handleClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control-sm border border-border-strong bg-canvas text-muted transition hover:bg-ink hover:text-white sm:h-10 sm:w-10"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
+    <div ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true"
+      aria-labelledby="vision-dialog-title" data-testid="vision-scan-panel" data-state={state}
+      className="fixed inset-0 z-modal flex items-center justify-center bg-ink/50 backdrop-blur-[2px] sm:p-4">
+      <div className={`fv-safe-top fv-safe-bottom flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-surface text-ink shadow-popover sm:h-auto sm:max-h-[92dvh] sm:rounded-hero ${
+        review ? 'max-w-4xl' : 'max-w-[660px]'
+      }`}>
+        <div className="flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-2 sm:px-7 sm:pt-6">
+          <div className="min-w-0">
+            <h2 ref={titleRef} tabIndex={-1} id="vision-dialog-title"
+              className="font-serif text-2xl font-bold leading-tight tracking-tight outline-none sm:text-[28px]">
+              {titles[state]}
+            </h2>
+            {state === 'pick' && <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              Đặt nguyên liệu ở nơi đủ sáng và tránh để chúng che nhau.
+            </p>}
+            {review && <p className="mt-1.5 text-sm text-muted">Chỉ những mục bạn chọn mới được thêm vào giỏ.</p>}
+          </div>
+          <button type="button" aria-label="Đóng hộp thoại quét ảnh" onClick={handleClose}
+            className="-mr-2 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-control text-muted hover:bg-warm hover:text-ink">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -349,6 +371,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
           data-testid="vision-file-input"
           accept="image/jpeg,image/png,image/webp"
           onChange={handleFileInputChange}
+          tabIndex={-1}
           className="sr-only"
         />
         <input
@@ -358,463 +381,288 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
           accept="image/jpeg,image/png,image/webp"
           capture="environment"
           onChange={handleFileInputChange}
+          tabIndex={-1}
           className="sr-only"
         />
 
-        {/* TÙY CHỌN LƯU LỊCH SỬ QUÉT OPT-IN (ADR-007) */}
-        <div
-          data-testid="vision-save-history-bar"
-          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-control bg-canvas px-4 py-3 text-[13px]"
-        >
-          {isAuthenticated ? (
-            <label className="inline-flex cursor-pointer items-center gap-2.5 text-ink select-none">
-              <input
-                type="checkbox"
-                data-testid="vision-save-history-toggle"
-                checked={saveHistoryOptIn}
-                disabled={isScanning}
-                onChange={(e) => setSaveHistoryOptIn(e.target.checked)}
-                className="h-4 w-4 rounded border-border-strong accent-primary"
-              />
-              <span className="font-medium">
-                Lưu kết quả nhận diện vào lịch sử cá nhân (không lưu ảnh gốc)
-              </span>
-            </label>
-          ) : (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className="text-muted">
-                Bảo mật ảnh chụp: tự xóa thông tin vị trí trên ảnh và không lưu
-                lịch sử khi chưa đăng nhập.
-              </span>
-              <button
-                type="button"
-                data-testid="vision-save-history-login-btn"
-                onClick={() => {
-                  handleClose();
-                  openAuthModal('signin');
-                }}
-                className="inline-flex min-h-[44px] items-center rounded-chip px-2 font-semibold text-primary hover:bg-primary-soft hover:underline sm:min-h-[34px]"
-              >
-                Đăng nhập để lưu lịch sử
-              </button>
+
+        <div ref={contentRef} className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-7 sm:pb-6">
+          {state === 'pick' && (
+            <>
+              <ScanPicker onFile={runDetection} onChoose={() => fileInputRef.current?.click()}
+                onCamera={() => cameraInputRef.current?.click()} />
+              <div data-testid="vision-save-history-bar" className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-sm leading-relaxed text-muted">
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-olive" aria-hidden="true" />
+                <div>
+                  <p>Hệ thống xóa thông tin vị trí trước khi nhận diện và không lưu ảnh gốc.</p>
+                  {isAuthenticated ? (
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                      <input type="checkbox" data-testid="vision-save-history-toggle" checked={saveHistoryOptIn}
+                        onChange={event => setSaveHistoryOptIn(event.target.checked)} className="h-4 w-4 accent-primary" />
+                      Lưu kết quả nhận diện vào lịch sử cá nhân
+                    </label>
+                  ) : (
+                    <button type="button" data-testid="vision-save-history-login-btn"
+                      onClick={() => { handleClose(); openAuthModal('signin'); }}
+                      className="min-h-11 text-left font-semibold text-primary hover:underline">
+                      Đăng nhập để lưu lịch sử
+                    </button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {isScanning && (
+            <div data-testid="vision-scanning-state" role="status" className="text-center">
+              {preview}
+              <p className="mt-4 text-sm text-muted">Bạn sẽ được kiểm tra kết quả trước khi thêm vào giỏ.</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={handleResetScan} className="min-h-11 rounded-control border border-border-strong px-4 font-semibold hover:bg-warm">Hủy quét</button>
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="min-h-11 px-4 font-semibold text-primary hover:underline">Chọn ảnh khác</button>
+              </div>
+            </div>
+          )}
+
+          {(state === 'empty' || errorState) && (
+            <div className="space-y-4">
+              {preview}
+              {errorState ? (
+                <p role="alert" data-testid="vision-error-banner" data-error-code={errorState.code}
+                  className="rounded-control bg-danger-soft p-4 text-sm text-danger">{errorState.message}</p>
+              ) : (
+                <p role="status" data-testid="hitl-empty-detections" className="text-sm leading-relaxed text-muted">
+                  Thử chụp gần hơn ở nơi đủ sáng. Đặt từng nguyên liệu tách nhau để máy ảnh nhìn rõ.
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {errorState?.canRetry && selectedFile && (
+                  <button type="button" data-testid="vision-retry-btn" onClick={() => void runDetection(selectedFile)}
+                    className="min-h-11 rounded-control bg-primary px-4 font-semibold text-white hover:bg-primary-hover">Thử lại</button>
+                )}
+                <button type="button" data-testid="vision-change-image-btn" onClick={handleResetScan}
+                  className="min-h-11 rounded-control border border-border-strong px-4 font-semibold hover:bg-warm">Quét ảnh khác</button>
+                <button type="button" data-testid="fallback-manual-input-btn" onClick={handleManual}
+                  className="min-h-11 px-3 font-semibold text-primary hover:underline">Chọn thủ công</button>
+              </div>
+            </div>
+          )}
+
+          {detectResult?.scan_id && <p className="mb-3 text-sm text-muted">Lịch sử lưu kết quả nhận diện ban đầu. Các chỉnh sửa chỉ dùng cho lần tìm món này.</p>}
+          {review && detectResult && (
+            <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 md:gap-6">
+              <div className="min-w-0 md:sticky md:top-0">
+                {previewUrl && (
+                  <BoundingBoxStage
+                    imageUrl={previewUrl}
+                    imageAlt={selectedFile?.name || 'Ảnh nguyên liệu'}
+                    detections={detectResult.detections}
+                    exifOrientation={exifOrientation}
+                    highlightedIngredientId={hoveredIngredientId}
+                    confirmedUncertainIds={checkedUncertainIds}
+                    relabelByOriginalId={relabelOverlayInfo}
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                {detectResult.clear_ingredients.length > 0 && (
+                  <h3 className="font-semibold text-olive-deep">Đã nhận diện ({detectResult.clear_ingredients.length})</h3>
+                )}
+              <div className="mt-3 divide-y divide-border border-y border-border">
+                {detectResult.clear_ingredients.map((item) => {
+                  const isChecked = checkedClearIds.has(item.ingredient_id);
+                  return (
+                    <label
+                      key={item.ingredient_id}
+                      data-testid={`hitl-clear-item-${item.ingredient_id}`}
+                      onMouseEnter={() =>
+                        setHoveredIngredientId(item.ingredient_id)
+                      }
+                      onMouseLeave={() => setHoveredIngredientId(null)}
+                      onFocusCapture={() =>
+                        setHoveredIngredientId(item.ingredient_id)
+                      }
+                      onBlurCapture={() => setHoveredIngredientId(null)}
+                      className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 py-2.5 select-none"
+                    >
+                      <span className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() =>
+                            handleToggleClear(item.ingredient_id)
+                          }
+                          className="h-5 w-5 rounded border-border-strong accent-olive"
+                        />
+                        <span className="text-[15px] font-medium text-ink">
+                          {item.name_vi}
+                        </span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1 rounded-[6px] bg-olive-soft px-2 py-0.5 text-[12px] font-semibold text-olive-strong tabular-nums">
+                        <CheckCircle2
+                          className="h-3 w-3 text-olive"
+                          aria-hidden="true"
+                        />
+                        {Math.round(item.max_confidence * 100)}%
+                      </span>
+                    </label>
+                  );
+                })}
+
+                {detectResult.uncertain_ingredients.length > 0 && (
+                  <div
+                    data-testid="hitl-uncertain-alert"
+                    className="divide-y divide-border"
+                  >
+                    <h3 className="pt-4 font-semibold text-warning">Cần xác nhận ({detectResult.uncertain_ingredients.length})</h3>
+                    {detectResult.uncertain_ingredients.map(
+                      (item, uIdx) => {
+                        const isConfirmed = checkedUncertainIds.has(
+                          item.ingredient_id
+                        );
+                        const selectedTargetId =
+                          relabelMap[item.ingredient_id] ??
+                          item.ingredient_id;
+                        const relabelQuery = (
+                          relabelFilterById[item.ingredient_id] ?? ''
+                        )
+                          .trim()
+                          .toLowerCase();
+                        const filteredRelabelCandidates = relabelQuery
+                          ? validNonPantryIngredients.filter((cand) =>
+                              cand.id === selectedTargetId || matchesIngredientQuery(cand, relabelQuery)
+                            )
+                          : validNonPantryIngredients;
+
+                        return (
+                          <div
+                            key={item.ingredient_id}
+                            data-testid={`hitl-uncertain-item-${item.ingredient_id}`}
+                            onMouseEnter={() =>
+                              setHoveredIngredientId(selectedTargetId)
+                            }
+                            onMouseLeave={() => setHoveredIngredientId(null)}
+                            onFocusCapture={() =>
+                              setHoveredIngredientId(selectedTargetId)
+                            }
+                            onBlurCapture={() =>
+                              setHoveredIngredientId(null)
+                            }
+                            className="relative py-2"
+                          >
+                            <label
+                              htmlFor={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                              className="grid min-h-[48px] min-w-0 cursor-pointer grid-cols-[auto,minmax(0,1fr)] items-center gap-x-3 pr-20"
+                            >
+                              <input
+                                id={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                                type="checkbox"
+                                data-testid={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                                checked={isConfirmed}
+                                onChange={() =>
+                                  handleToggleUncertain(item.ingredient_id)
+                                }
+                                className="row-span-2 h-5 w-5 shrink-0 rounded border-border-strong accent-primary"
+                              />
+                              <span className="block break-words text-[15px] font-medium text-ink">
+                                {relabelOverlayInfo[item.ingredient_id]
+                                  ?.name_vi ?? item.name_vi}
+                              </span>
+                              <span
+                                data-testid={
+                                  uIdx === 0
+                                    ? 'hitl-review-badge'
+                                    : undefined
+                                }
+                                className="block text-[12px] font-semibold text-warning"
+                              >
+                                {isConfirmed ? 'Đã chọn' : 'Cần bạn xác nhận'}
+                              </span>
+                            </label>
+
+                            <details className="w-full text-sm text-muted">
+                              <summary className="absolute right-0 top-2 flex min-h-12 cursor-pointer items-center rounded-control px-2 font-semibold text-primary hover:bg-warm">
+                                Sửa tên
+                              </summary>
+                              <div className="space-y-2 pb-2 pt-1">
+                                {validNonPantryIngredients.length > 8 && (
+                                  <input
+                                    type="search"
+                                    aria-label={`Lọc nhanh tên thay thế cho ${item.name_vi}`}
+                                    value={
+                                      relabelFilterById[item.ingredient_id] ??
+                                      ''
+                                    }
+                                    onChange={(e) =>
+                                      setRelabelFilterById((prev) => ({
+                                        ...prev,
+                                        [item.ingredient_id]:
+                                          e.target.value,
+                                      }))
+                                    }
+                                    placeholder="Gõ lọc tên nguyên liệu…"
+                                    className="min-h-[44px] w-full rounded-chip border border-border-strong bg-surface px-3 text-[13px] text-ink placeholder:text-muted sm:min-h-[36px]"
+                                  />
+                                )}
+                                <select
+                                  aria-label={`Đổi nhãn cho ${item.name_vi}`}
+                                  data-testid={`hitl-relabel-select-${item.ingredient_id}`}
+                                  value={selectedTargetId}
+                                  onChange={(e) =>
+                                    handleRelabelUncertain(
+                                      item.ingredient_id,
+                                      e.target.value
+                                    )
+                                  }
+                                  className="min-h-[44px] w-full cursor-pointer rounded-chip border border-border-strong bg-surface px-3 py-1.5 text-[13.5px] font-medium text-ink"
+                                >
+                                  {!ingredientById.has(item.ingredient_id) && (
+                                    <option value={item.ingredient_id}>
+                                      {item.name_vi}
+                                    </option>
+                                  )}
+                                  {filteredRelabelCandidates.map((cand) => (
+                                    <option key={cand.id} value={cand.id}>
+                                      {cand.name_vi}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </details>
+                          </div>
+                        );
+                      }
+                    )}
+                  </div>
+                )}
+              </div>
+
+                <ScanExtras ingredients={validNonPantryIngredients} selected={resolvedConfirmedIngredients}
+                  extras={extras} onChange={setExtras} />
+                <button type="button" onClick={handleManual}
+                  className="min-h-11 text-sm font-medium text-muted hover:text-ink hover:underline">Chuyển sang chọn thủ công</button>
+              </div>
             </div>
           )}
         </div>
-
-        {!detectResult && !isScanning && !errorState && (
-          <div
-            data-testid="vision-dropzone"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const dropped = e.dataTransfer.files?.[0];
-              if (dropped) {
-                void runDetection(dropped);
-              }
-            }}
-            className="mt-5 rounded-card border-2 border-dashed border-border-hover bg-canvas/60 px-6 py-9 text-center transition hover:border-primary"
-          >
-            <p className="font-serif text-[21px] font-bold text-ink">
-              <span className="sm:hidden">Chụp hoặc tải ảnh nguyên liệu</span>
-              <span className="hidden sm:inline">
-                Kéo thả ảnh nguyên liệu vào đây
-              </span>
-            </p>
-            <p className="mx-auto mt-1.5 max-w-md text-[14px] leading-relaxed text-muted">
-              Đặt nguyên liệu đủ sáng, hạn chế chồng lấp (JPG, PNG, WebP tối đa
-              5 MB). Bạn luôn kiểm tra lại danh sách trước khi thêm vào tủ bếp.
-            </p>
-
-            <div className="mt-5 flex flex-col-reverse items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-              <button
-                type="button"
-                data-testid="vision-select-file-btn"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control border border-border-strong bg-surface px-5 py-2.5 text-[14px] font-semibold text-ink transition hover:border-ink hover:bg-warm sm:border-transparent sm:bg-primary sm:text-white sm:hover:bg-primary-hover"
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Chọn ảnh từ máy</span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="vision-open-camera-btn"
-                onClick={() => cameraInputRef.current?.click()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control border border-transparent bg-primary px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-primary-hover sm:border-border-strong sm:bg-surface sm:text-ink sm:hover:border-ink sm:hover:bg-warm"
-              >
-                <Camera className="h-4 w-4" aria-hidden="true" />
-                <span>Mở máy ảnh</span>
-              </button>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-4 text-[12.5px] text-muted">
-              <span>Chưa có ảnh? Thử ảnh mẫu:</span>
-              <button
-                type="button"
-                data-testid="demo-fixture-basket-hitl"
-                onClick={() => void handleLoadDemoFixture('basket-hitl')}
-                className="inline-flex min-h-[44px] items-center rounded-chip border border-border-strong/70 bg-surface px-3 font-semibold text-primary transition hover:border-primary hover:bg-primary-soft sm:min-h-[34px]"
-              >
-                Rổ rau củ trên bàn
-              </button>
-              {showDiagnosticFixtures && (
-                <>
-                  <button
-                    type="button"
-                    data-testid="demo-fixture-portrait-exif"
-                    onClick={() => void handleLoadDemoFixture('portrait-exif')}
-                    className="inline-flex min-h-[44px] items-center rounded-chip border border-border bg-surface px-3 font-semibold text-ink transition hover:border-primary hover:text-primary sm:min-h-[34px]"
-                  >
-                    Ảnh chụp dọc điện thoại
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="demo-fixture-blur-empty"
-                    onClick={() => void handleLoadDemoFixture('blur-empty')}
-                    className="inline-flex min-h-[44px] items-center rounded-chip border border-border bg-surface px-3 font-semibold text-ink transition hover:border-primary hover:text-primary sm:min-h-[34px]"
-                  >
-                    Ảnh thiếu sáng
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        {isScanning && (
-          <div
-            data-testid="vision-scanning-state"
-            aria-live="polite"
-            className="py-14 text-center"
-          >
-            <div
-              aria-hidden="true"
-              className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-2 border-border border-t-primary"
-            />
-            <p className="font-serif text-[20px] font-bold text-ink">
-              Đang nhận diện nguyên liệu trong ảnh…
-            </p>
-            <p className="mt-1.5 text-[14px] text-muted">
-              Đang xử lý ảnh đã chọn. Bạn sẽ kiểm tra lại danh sách trước khi thêm vào tủ bếp.
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={handleResetScan} className="min-h-[44px] rounded-control border border-border-strong px-4 font-semibold text-ink">Hủy quét</button>
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="min-h-[44px] px-4 font-semibold text-primary">Chọn ảnh khác</button>
-            </div>
-          </div>
-        )}
-
-        {errorState && !isScanning && (
-          <div
-            role="alert"
-            data-testid="vision-error-banner"
-            data-error-code={errorState.code}
-            className="mt-5 rounded-panel border border-danger-border bg-danger-soft p-5"
-          >
-            <h3 className="font-serif text-[19px] font-bold text-danger">
-              Chưa thể đọc nguyên liệu từ ảnh này
-            </h3>
-            <p className="mt-1.5 max-w-[58ch] text-[14px] leading-relaxed text-ink">
-              {errorState.message}
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              {errorState.canRetry && selectedFile && (
-                <button
-                  type="button"
-                  data-testid="vision-retry-btn"
-                  onClick={() => void runDetection(selectedFile)}
-                  className="inline-flex min-h-[42px] items-center rounded-control-sm bg-primary px-4 py-2 text-[13.5px] font-semibold text-white transition hover:bg-primary-hover"
-                >
-                  Thử lại
-                </button>
-              )}
-
-              <button
-                type="button"
-                data-testid="fallback-manual-input-btn"
-                onClick={handleManual}
-                className="inline-flex min-h-[42px] items-center rounded-control-sm bg-ink px-4 py-2 text-[13.5px] font-semibold text-white transition hover:bg-ink-hover"
-              >
-                Tự gõ tên nguyên liệu
-              </button>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-[42px] items-center px-3 py-2 text-[13.5px] font-semibold text-muted hover:text-ink hover:underline"
-              >
-                Chọn ảnh khác
-              </button>
-            </div>
-          </div>
-        )}
-
-        {detectResult?.scan_id && <p className="mt-3 text-sm text-muted">Lịch sử lưu kết quả nhận diện ban đầu. Các chỉnh sửa bạn xác nhận tại đây được dùng cho lần tìm món này.</p>}
-        {detectResult && previewUrl && !isScanning && (
-          <div className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-            <div className="md:col-span-6">
-              <BoundingBoxStage
-                imageUrl={previewUrl}
-                imageAlt={selectedFile?.name || 'Ảnh nguyên liệu'}
-                detections={detectResult.detections}
-                exifOrientation={exifOrientation}
-                highlightedIngredientId={hoveredIngredientId}
-                confirmedUncertainIds={checkedUncertainIds}
-                relabelByOriginalId={relabelOverlayInfo}
-              />
-
-              <div className="mt-3 text-center">
-                <button
-                  type="button"
-                  data-testid="vision-change-image-btn"
-                  onClick={handleResetScan}
-                  className="text-[13.5px] font-semibold text-primary hover:underline"
-                >
-                  Chọn ảnh khác
-                </button>
-              </div>
-            </div>
-
-            <div className="md:col-span-6">
-              {!hasDetections ? (
-                <div
-                  data-testid="hitl-empty-detections"
-                  className="rounded-panel border border-border bg-canvas p-5"
-                >
-                  <h3 className="font-serif text-[20px] font-bold text-ink">
-                    Chưa nhìn rõ nguyên liệu trong ảnh
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                    Ảnh hơi tối, mờ hoặc nguyên liệu bị che khuất. Bạn có thể tự
-                    gõ tên nguyên liệu vào ô tìm kiếm để tìm món ngay.
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      data-testid="fallback-manual-input-btn"
-                      onClick={handleManual}
-                      className="inline-flex min-h-[42px] items-center rounded-control-sm bg-primary px-4 py-2 text-[13.5px] font-semibold text-white transition hover:bg-primary-hover"
-                    >
-                      Tự gõ tên nguyên liệu
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleResetScan}
-                      className="inline-flex min-h-[42px] items-center px-3 py-2 text-[13.5px] font-semibold text-muted hover:text-ink hover:underline"
-                    >
-                      Thử ảnh khác
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <p className="text-[14px] text-muted">
-                    Chọn những nguyên liệu bạn thấy đúng trong ảnh. Chỉ mục đã chọn được thêm vào tủ bếp.
-                  </p>
-
-                  <div className="mt-3 divide-y divide-border border-y border-border">
-                    {detectResult.clear_ingredients.map((item) => {
-                      const isChecked = checkedClearIds.has(item.ingredient_id);
-                      return (
-                        <label
-                          key={item.ingredient_id}
-                          data-testid={`hitl-clear-item-${item.ingredient_id}`}
-                          onMouseEnter={() =>
-                            setHoveredIngredientId(item.ingredient_id)
-                          }
-                          onMouseLeave={() => setHoveredIngredientId(null)}
-                          onFocusCapture={() =>
-                            setHoveredIngredientId(item.ingredient_id)
-                          }
-                          onBlurCapture={() => setHoveredIngredientId(null)}
-                          className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 py-2.5 select-none"
-                        >
-                          <span className="flex items-center gap-3">
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() =>
-                                handleToggleClear(item.ingredient_id)
-                              }
-                              className="h-5 w-5 rounded border-border-strong accent-olive"
-                            />
-                            <span className="text-[15px] font-medium text-ink">
-                              {item.name_vi}
-                            </span>
-                          </span>
-
-                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-olive-soft px-2 py-0.5 text-[12px] font-semibold text-olive-strong tabular-nums">
-                            <CheckCircle2
-                              className="h-3 w-3 text-olive"
-                              aria-hidden="true"
-                            />
-                            {Math.round(item.max_confidence * 100)}%
-                          </span>
-                        </label>
-                      );
-                    })}
-
-                    {detectResult.uncertain_ingredients.length > 0 && (
-                      <div
-                        data-testid="hitl-uncertain-alert"
-                        className="divide-y divide-border"
-                      >
-                        {detectResult.uncertain_ingredients.map(
-                          (item, uIdx) => {
-                            const isConfirmed = checkedUncertainIds.has(
-                              item.ingredient_id
-                            );
-                            const selectedTargetId =
-                              relabelMap[item.ingredient_id] ??
-                              item.ingredient_id;
-                            const relabelQuery = (
-                              relabelFilterById[item.ingredient_id] ?? ''
-                            )
-                              .trim()
-                              .toLowerCase();
-                            const filteredRelabelCandidates = relabelQuery
-                              ? validNonPantryIngredients.filter((cand) =>
-                                  cand.name_vi
-                                    .toLowerCase()
-                                    .includes(relabelQuery)
-                                )
-                              : validNonPantryIngredients;
-
-                            return (
-                              <div
-                                key={item.ingredient_id}
-                                data-testid={`hitl-uncertain-item-${item.ingredient_id}`}
-                                onMouseEnter={() =>
-                                  setHoveredIngredientId(selectedTargetId)
-                                }
-                                onMouseLeave={() => setHoveredIngredientId(null)}
-                                onFocusCapture={() =>
-                                  setHoveredIngredientId(selectedTargetId)
-                                }
-                                onBlurCapture={() =>
-                                  setHoveredIngredientId(null)
-                                }
-                                className="space-y-2 py-2.5"
-                              >
-                                <label
-                                  htmlFor={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                  className="grid min-h-[48px] min-w-0 cursor-pointer grid-cols-[auto,minmax(0,1fr)] items-center gap-x-3"
-                                >
-                                  <input
-                                    id={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                    type="checkbox"
-                                    data-testid={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                    checked={isConfirmed}
-                                    onChange={() =>
-                                      handleToggleUncertain(item.ingredient_id)
-                                    }
-                                    className="row-span-2 h-5 w-5 shrink-0 rounded border-border-strong accent-primary"
-                                  />
-                                  <span className="block truncate text-[15px] font-medium text-ink">
-                                    {relabelOverlayInfo[item.ingredient_id]
-                                      ?.name_vi ?? item.name_vi}
-                                  </span>
-                                  <span
-                                    data-testid={
-                                      uIdx === 0
-                                        ? 'hitl-review-badge'
-                                        : undefined
-                                    }
-                                    className="block text-[12px] font-semibold text-warning"
-                                  >
-                                    {isConfirmed ? 'Đã chọn' : 'Cần bạn xác nhận'}
-                                  </span>
-                                </label>
-
-                                <details className="w-full rounded-control-sm bg-canvas/70 px-3 py-1 text-[13px] text-muted">
-                                  <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-primary sm:min-h-[36px]">
-                                    Sửa tên
-                                  </summary>
-                                  <div className="space-y-2 pb-2 pt-1">
-                                    {validNonPantryIngredients.length > 8 && (
-                                      <input
-                                        type="search"
-                                        aria-label={`Lọc nhanh tên thay thế cho ${item.name_vi}`}
-                                        value={
-                                          relabelFilterById[item.ingredient_id] ??
-                                          ''
-                                        }
-                                        onChange={(e) =>
-                                          setRelabelFilterById((prev) => ({
-                                            ...prev,
-                                            [item.ingredient_id]:
-                                              e.target.value,
-                                          }))
-                                        }
-                                        placeholder="Gõ lọc tên nguyên liệu…"
-                                        className="min-h-[44px] w-full rounded-chip border border-border-strong bg-surface px-3 text-[13px] text-ink placeholder:text-muted sm:min-h-[36px]"
-                                      />
-                                    )}
-                                    <select
-                                      aria-label={`Đổi nhãn cho ${item.name_vi}`}
-                                      data-testid={`hitl-relabel-select-${item.ingredient_id}`}
-                                      value={selectedTargetId}
-                                      onChange={(e) =>
-                                        handleRelabelUncertain(
-                                          item.ingredient_id,
-                                          e.target.value
-                                        )
-                                      }
-                                      className="min-h-[44px] w-full cursor-pointer rounded-chip border border-border-strong bg-surface px-3 py-1.5 text-[13.5px] font-medium text-ink sm:min-h-[38px]"
-                                    >
-                                      {!ingredientById.has(item.ingredient_id) && (
-                                        <option value={item.ingredient_id}>
-                                          {item.name_vi}
-                                        </option>
-                                      )}
-                                      {filteredRelabelCandidates.map((cand) => (
-                                        <option key={cand.id} value={cand.id}>
-                                          {cand.name_vi}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </div>
-                                </details>
-                              </div>
-                            );
-                          }
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={handleManual}
-                      className="text-[13.5px] font-semibold text-muted hover:text-ink hover:underline"
-                    >
-                      Tự gõ thêm nguyên liệu
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid="hitl-apply-btn"
-                      disabled={isScanning || resolvedConfirmedIngredients.length === 0}
-                      onClick={handleApplyHitl}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-control bg-primary px-6 py-2 text-[14px] font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-border disabled:text-muted"
-                    >
-                      Thêm vào tủ bếp ({resolvedConfirmedIngredients.length})
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+        {review && (
+          <div className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 sm:px-7 sm:py-4">
+            <button type="button" data-testid="vision-change-image-btn" onClick={handleResetScan}
+              className="min-h-11 rounded-control px-2 text-sm font-semibold text-muted hover:bg-warm">Quét lại</button>
+            <button type="button" data-testid="hitl-apply-btn"
+              disabled={isScanning || resolvedConfirmedIngredients.length === 0}
+              onClick={handleApplyHitl}
+              className="min-h-12 rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-border disabled:text-muted sm:px-6">
+              Thêm vào tủ bếp ({resolvedConfirmedIngredients.length})
+            </button>
           </div>
         )}
       </div>
     </div>
   );
 
-  if (typeof document !== 'undefined' && document.body) {
-    return createPortal(dialogNode, document.body);
-  }
-  return dialogNode;
+  return typeof document !== 'undefined' && document.body
+    ? createPortal(dialogNode, document.body)
+    : dialogNode;
 };

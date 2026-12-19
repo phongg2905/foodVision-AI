@@ -40,11 +40,13 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     window.history.replaceState(null, '', '/?tab=kitchen');
     render(<App />);
 
-    await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
-    await user.click(screen.getByTestId('suggestion-item-ca-chua'));
-    await user.click(screen.getByTestId('toggle-main-dau-hu'));
-    await user.click(screen.getByTestId('studio-time-trigger'));
-    await user.click(screen.getByTestId('desired-time-preset-30'));
+    await user.click(await screen.findByTestId('ingredient-card-dau-hu'));
+    await user.click(screen.getByTestId('ingredient-card-ca-chua'));
+    await user.click(screen.getByTestId('floating-basket-open-btn'));
+    await user.click(await screen.findByTestId('toggle-main-dau-hu'));
+    await user.click(screen.getByTestId('basket-open-options'));
+    await user.click(await screen.findByTestId('desired-time-preset-30'));
+    await user.click(screen.getByTestId('cook-options-done-btn'));
     expect(screen.queryByTestId('recommend-studio-grid')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('kitchen-find-recipes'));
 
@@ -87,7 +89,7 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
 
     await waitFor(() => {
       expect(screen.getByTestId('recommend-studio-grid')).toBeInTheDocument();
-      expect(screen.getByTestId('selected-chip-dau-hu')).toBeInTheDocument();
+      expect(screen.getByTestId('floating-basket-dock')).toHaveTextContent('2 nguyên liệu');
     });
   });
 
@@ -124,6 +126,7 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
     await user.click(screen.getByTestId('drawer-nav-kitchen'));
     expect(window.location.search).toBe('?tab=kitchen');
 
+    await user.click(await screen.findByTestId('floating-basket-open-btn'));
     await waitFor(() => {
       expect(screen.getByTestId('selected-chip-dau-hu')).toBeInTheDocument();
       expect(
@@ -131,9 +134,10 @@ describe('Luồng End-to-End GĐ2..GĐ4 (Mockup A): Khám phá -> Gợi ý từ 
       ).not.toBeInTheDocument();
     });
 
-    // Bấm xóa hết để thử starter combo 1-chạm
+    // Bấm xóa Đậu hũ rồi mở Giỏ mẫu 1-chạm từ sheet
     await user.click(screen.getByRole('button', { name: 'Xóa Đậu hũ' }));
-    await user.click(screen.getByTestId('starter-combo-tofu'));
+    await user.click(await screen.findByTestId('basket-sheet-starters'));
+    await user.click(await screen.findByTestId('starter-combo-tofu'));
     await user.click(await screen.findByTestId('kitchen-find-recipes'));
 
     await waitFor(() => {

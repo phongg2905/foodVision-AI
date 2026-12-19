@@ -34,7 +34,7 @@ describe('FoodVision UI/UX Redesign V2 Acceptance (Plain Language, Olive/Terraco
 
     expect(screen.queryByLabelText(/5 trên 5 sao/i)).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Vào bếp gọn hơn cùng FoodVision' })
+      screen.getByRole('heading', { name: 'Khám Phá Theo Nhóm Món' })
     ).toBeInTheDocument();
     expect(home.textContent).not.toMatch(/HITL|EXIF|metadata/i);
     expect(screen.queryByTestId('compact-app-footer')).not.toBeInTheDocument();
@@ -44,56 +44,51 @@ describe('FoodVision UI/UX Redesign V2 Acceptance (Plain Language, Olive/Terraco
     expect(screen.getByTestId('compact-app-footer')).toBeInTheDocument();
   });
 
-  it('FIND & REC-EXP V2: Tự thu gọn nguyên liệu phổ biến khi đã chọn, chip Olive/Terracotta, tách nhóm Có thể nấu ngay trong tab Tất cả và giải thích 4 tiêu chí', async () => {
+  it('FIND & REC-EXP V3: Giỏ nguyên liệu động đồng bộ thẻ chọn, gắn sao ưu tiên trong BasketSheet, tách nhóm Có thể nấu ngay và giải thích 4 tiêu chí', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(await screen.findByTestId('hero-open-kitchen-btn'));
-    expect(await screen.findByTestId('toggle-quick-ingredients')).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hôm nay nấu gì?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quét ảnh AI' })).toBeInTheDocument();
 
-    // Chọn nguyên liệu qua ô tìm kiếm -> tự động thu gọn danh sách nguyên liệu phổ biến; khi mở lại chọn tiếp 2 món vẫn mượt
-    const searchInput = screen.getByRole('combobox', {
-      name: 'Nhập nguyên liệu đang có',
-    });
+    // Tìm kiếm đậu hũ, chọn thẻ và kiểm tra trạng thái aria-pressed + nền đào nhạt
+    const searchInput = screen.getByLabelText('Tìm nguyên liệu đang có');
     await user.type(searchInput, 'đậu hũ');
-    await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
-    await waitFor(() => {
-      expect(screen.getByTestId('toggle-quick-ingredients')).toHaveAttribute(
-        'aria-expanded',
-        'false'
-      );
-    });
+    const tofuCard = await screen.findByTestId('ingredient-card-dau-hu');
+    await user.click(tofuCard);
+    expect(tofuCard).toHaveAttribute('aria-pressed', 'true');
+    expect(tofuCard.className).toContain('bg-peach-soft');
 
-    // Mở lại khay phổ biến để chọn thêm cà chua và kiểm tra màu ngữ nghĩa: thường = olive (#EEF3E8), chính = terracotta (#F9EDE6)
-    await user.click(screen.getByTestId('toggle-quick-ingredients'));
-    await user.click(screen.getByTestId('suggestion-item-ca-chua'));
+    // Xóa từ khóa, chọn thêm Cà chua, mở BasketSheet gắn sao ưu tiên cho Đậu hũ
+    await user.clear(searchInput);
+    const tomatoCard = await screen.findByTestId('ingredient-card-ca-chua');
+    await user.click(tomatoCard);
+    expect(tomatoCard).toHaveAttribute('aria-pressed', 'true');
 
-    const tofuChip = screen.getByTestId('selected-chip-dau-hu');
-    const tomatoChip = screen.getByTestId('selected-chip-ca-chua');
-    expect(tofuChip.className).toContain('bg-olive-soft');
-
-    await user.click(screen.getByTestId('toggle-main-dau-hu'));
-    expect(screen.getByTestId('selected-chip-dau-hu').className).toContain(
-      'bg-primary-soft'
-    );
-    expect(tomatoChip.className).toContain('bg-olive-soft');
+    await user.click(screen.getByTestId('floating-basket-open-btn'));
+    const tofuStarBtn = await screen.findByTestId('toggle-main-dau-hu');
+    const tomatoStarBtn = screen.getByTestId('toggle-main-ca-chua');
+    expect(tofuStarBtn).toHaveAttribute('aria-pressed', 'false');
+    await user.click(tofuStarBtn);
+    expect(tofuStarBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(tomatoStarBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Tab Tất cả tách rõ nhóm Có thể nấu ngay trước nhóm Cần bổ sung
-    await user.click(screen.getByTestId('kitchen-find-recipes'));
+    await user.click(screen.getByTestId('basket-sheet-find-recipes'));
     const readyGroup = await screen.findByTestId('studio-ready-group');
     const missingGroup = await screen.findByTestId('studio-missing-group');
     expect(within(readyGroup).getByText('Đậu hũ sốt cà chua')).toBeInTheDocument();
     expect(within(missingGroup).getAllByTestId(/^missing-ingredients-/).length).toBeGreaterThan(0);
     expect(within(missingGroup).queryByText('Đậu hũ sốt cà chua')).not.toBeInTheDocument();
 
-    // Bấm mở hướng dẫn 4 tiêu chí tính điểm phù hợp
-    await user.click(screen.getByRole('button', { name: /Cách tính điểm phù hợp/i }));
-    expect(screen.getByTestId('scoring-criteria-guide')).toHaveTextContent(
-      'không phải tỷ lệ phần trăm nguyên liệu đang có'
+    // Bấm mở giải thích XAI 4 tiêu chí ngay trên thẻ món
+    await user.click(
+      screen.getByTestId('recommendation-score-dau-hu-sot-ca-chua')
     );
+    expect(
+      screen.getByTestId('score-xai-dau-hu-sot-ca-chua')
+    ).toHaveTextContent('Độ phủ nguyên liệu bắt buộc');
   });
 
   it('REC02 V2: Cooking Mode hỗ trợ Xem bước sau độc lập với Hoàn thành & tiếp theo, đồng bộ progressbar bước hoàn thành và khôi phục focus khi Escape', async () => {

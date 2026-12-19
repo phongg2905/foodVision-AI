@@ -667,22 +667,49 @@ export const PreferencesView: React.FC<PreferencesViewProps> = ({
                 </div>
 
                 <fieldset className="mt-4" disabled={isSaving || isLoading || loadError}>
-                  <legend className="font-semibold text-ink">Nhóm dị ứng</legend>
-                  <div className="flex flex-wrap gap-x-4">
-                    {ALLERGEN_OPTIONS.map(({ code, label }) => (
-                      <label key={code} className="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink">
-                        <input
-                          type="checkbox"
-                          data-testid={'allergen-toggle-' + code}
-                          checked={allergenCodes.includes(code)}
-                          onChange={({ target }) => {
-                            setStatusBanner(null);
-                            setAllergenCodes((current) => target.checked ? [...current, code] : current.filter((item) => item !== code));
-                          }}
-                        />
-                        {label}
-                      </label>
-                    ))}
+                  <legend className="mb-2 text-[13px] font-semibold text-muted">
+                    Chọn nhanh nhóm dị ứng phổ biến
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {ALLERGEN_OPTIONS.map(({ code, label }) => {
+                      const active = allergenCodes.includes(code);
+                      return (
+                        <label
+                          key={code}
+                          className={`inline-flex min-h-[40px] cursor-pointer select-none items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium transition focus-within:ring-2 focus-within:ring-danger ${
+                            active
+                              ? 'border-danger-border bg-danger-soft font-semibold text-danger'
+                              : 'border-border bg-canvas text-ink hover:border-danger-border hover:bg-danger-soft/40'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            data-testid={'allergen-toggle-' + code}
+                            checked={active}
+                            onChange={({ target }) => {
+                              setStatusBanner(null);
+                              setAllergenCodes((current) =>
+                                target.checked
+                                  ? [...current, code]
+                                  : current.filter((item) => item !== code)
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                              active
+                                ? 'bg-danger text-white'
+                                : 'border border-border-strong bg-surface text-transparent'
+                            }`}
+                          >
+                            <Check className="h-3 w-3 stroke-[3]" />
+                          </span>
+                          <span>{label}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 </fieldset>
 

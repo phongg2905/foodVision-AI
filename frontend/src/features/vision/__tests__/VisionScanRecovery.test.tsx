@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VisionScanPanel } from '../VisionScanPanel';
 import { detectIngredientsFromImage, normalizeDetectResponse, type DetectImageWithMetaResult } from '../../../shared/api/aiDetectApi';
 import { MOCK_MAIN_INGREDIENTS } from '../../../shared/api/mockData';
-import { FALLBACK_64X64_PNG_BYTES } from '../utils/demoScanFixtures';
+import { FALLBACK_64X64_PNG_BYTES } from '../../../test/scanFiles';
 
 vi.mock('../../auth/AuthContext', () => ({ useAuth: () => ({ user: null, isAuthenticated: false, openAuthModal: vi.fn() }) }));
 vi.mock('../../../shared/api/aiDetectApi', async (original) => ({ ...await original<typeof import('../../../shared/api/aiDetectApi')>(), detectIngredientsFromImage: vi.fn() }));
@@ -31,6 +31,36 @@ function image(name: string) { return new File([FALLBACK_64X64_PNG_BYTES], name,
 
 describe('Scan replacement and confirmation', () => {
   beforeEach(() => { vi.mocked(detectIngredientsFromImage).mockReset(); });
+
+  it('adds a missed ingredient without losing confirmed items or attributing it to the scan', async () => {
+    const user = userEvent.setup();
+    const response = result(tomato.id, tomato.name_vi);
+    response.response.scan_id = 'sample-id';
+    vi.mocked(detectIngredientsFromImage).mockResolvedValue(response);
+    const confirm = panel();
+    expect(screen.getByRole('heading', { name: 'Quét nguyên liệu bằng AI' })).toBeInTheDocument();
+    await user.upload(screen.getByTestId('vision-file-input'), image('tomato.png'));
+    await user.click(await screen.findByText('Thêm nguyên liệu bị bỏ sót'));
+    await user.type(screen.getByLabelText('Tìm nguyên liệu bổ sung'), 'dau hu');
+    await user.click(screen.getByRole('button', { name: tofu.name_vi }));
+    expect(screen.getByTestId('hitl-apply-btn')).toHaveTextContent('(2)');
+    await user.click(screen.getByTestId('hitl-apply-btn'));
+    expect(confirm).toHaveBeenCalledWith([tomato, tofu], null);
+  });
+
+  it('resets manual additions when scanning another image', async () => {
+    const user = userEvent.setup();
+    vi.mocked(detectIngredientsFromImage).mockResolvedValue(result(tomato.id, tomato.name_vi));
+    panel();
+    await user.upload(screen.getByTestId('vision-file-input'), image('tomato.png'));
+    await user.click(await screen.findByText('Thêm nguyên liệu bị bỏ sót'));
+    await user.type(screen.getByLabelText('Tìm nguyên liệu bổ sung'), 'dau hu');
+    await user.click(screen.getByRole('button', { name: tofu.name_vi }));
+    await user.click(screen.getByTestId('vision-change-image-btn'));
+    expect(screen.getByTestId('vision-dropzone')).toBeInTheDocument();
+    await user.upload(screen.getByTestId('vision-file-input'), image('new.png'));
+    expect(await screen.findByTestId('hitl-apply-btn')).toHaveTextContent('(1)');
+  });
 
   it('ignores a late response from the replaced photo and confirms only once', async () => {
     const user = userEvent.setup();

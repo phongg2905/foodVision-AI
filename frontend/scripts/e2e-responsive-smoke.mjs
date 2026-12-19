@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,10 @@ if (!CHROME_BIN) {
 }
 
 const VIEWPORTS = [
+  { width: 320, height: 700, mobile: true, dpr: 1 },
+  { width: 375, height: 812, mobile: true, dpr: 1 },
+  { width: 1024, height: 768, mobile: false, dpr: 1 },
+  { width: 1920, height: 1080, mobile: false, dpr: 1 },
   { width: 360, height: 800, mobile: true, dpr: 2 },
   { width: 390, height: 844, mobile: true, dpr: 2 },
   { width: 768, height: 1024, mobile: false, dpr: 1 },
@@ -218,6 +222,123 @@ try {
   }
 
 
+
+  // Use an isolated browser session and real catalog cards, including long baskets.
+  const captureBasket = async (label) => {
+    if (!process.env.E2E_BASKET_SHOTS) return;
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(tmpdir(), 'fv-basket-' + label + '.png'), Buffer.from(data, 'base64'));
+  };
+  await send('Page.navigate', { url: BASE_URL + '/?tab=kitchen' });
+  const cards = 'document.querySelectorAll(\'[data-testid^="ingredient-card-"]\')';
+  for (let i = 0; i < 60 && !(await evaluate(cards + '.length >= 30')); i++) await sleep(200);
+  const clickTestId = id => evaluate(`document.querySelector('[data-testid="${id}"]')?.click()`);
+  for (const width of [320, 390, 512, 767, 768, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width, height: width < 400 ? 812 : 900, deviceScaleFactor: 1, mobile: width < 400,
+    });
+    await sleep(350);
+    await captureBasket(width + '-empty');
+    const checkFooter = async (state, action) => {
+      await evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })");
+      await sleep(250);
+      const clear = await evaluate(`(() => {
+        const footer = document.querySelector('[data-testid=compact-app-footer]');
+        const dock = document.querySelector('.fv-floating-basket');
+        const button = dock?.querySelector('[data-testid="${action}"]');
+        const clickable = el => {
+          const rect = el?.getBoundingClientRect();
+          return rect && el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.bottom - 8));
+        };
+        return footer && dock && dock.getBoundingClientRect().bottom + 8 <= footer.getBoundingClientRect().top
+          && clickable(button) && clickable(footer.querySelector('a'));
+      })()`);
+      if (!clear) failures.push('Basket and footer overlap at ' + width + 'px (' + state + ')');
+      await captureBasket(width + '-footer-' + state);
+      await evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+      await sleep(150);
+    };
+    await checkFooter('empty', 'floating-basket-scan-cta');
+    for (const count of [1, 30]) {
+      const start = count === 1 ? 0 : 1;
+      await evaluate(`[...${cards}].slice(${start}, ${count}).forEach(el => el.click())`);
+      await sleep(650);
+      const valid = await evaluate(`(() => {
+        const dock = document.querySelector('.fv-floating-basket');
+        const box = dock?.getBoundingClientRect();
+        const nav = document.querySelector('.fv-mobile-bottom-nav')?.getBoundingClientRect();
+        const cta = dock?.querySelector('[data-testid=kitchen-find-recipes]');
+        const button = cta?.getBoundingClientRect();
+        if (!button || !cta.contains(document.elementFromPoint(button.left + button.width / 2, button.bottom - 6))) return false;
+        if (nav?.height && box.bottom + 8 > nav.top) return false;
+        return box && box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight
+          && dock.textContent.includes('${count} nguyên liệu') && dock.scrollWidth <= dock.clientWidth;
+      })()`);
+      if (!valid) failures.push('Basket dock at ' + width + 'px with ' + count + ' ingredients');
+      if (count === 1) await captureBasket(width + '-one');
+      if (count === 1) await checkFooter('selected', 'kitchen-find-recipes');
+    }
+    await clickTestId('floating-basket-open-btn');
+    await sleep(350);
+    await captureBasket(width + '-sheet');
+    const dialogOK = await evaluate(`(() => {
+      const dialog = document.querySelector('.fv-island-expanded');
+      const box = dialog?.getBoundingClientRect();
+      return box && box.top >= 0 && box.bottom <= innerHeight && dialog.contains(document.activeElement)
+        && dialog.scrollWidth <= dialog.clientWidth;
+    })()`);
+    if (!dialogOK) failures.push('Basket dialog bounds or focus at ' + width);
+    await clickTestId('basket-open-options');
+    await sleep(300);
+    if (!(await evaluate("document.activeElement?.matches('.fv-island-expanded h2')"))) {
+      failures.push('Cooking options lost focus at ' + width);
+    }
+    await captureBasket(width + '-options');
+    await clickTestId('island-back-btn');
+    await sleep(250);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape' });
+    await sleep(300);
+    if (await evaluate("Boolean(document.querySelector('.fv-island-expanded'))")) failures.push('Basket Escape at ' + width);
+    await evaluate(`[...${cards}].filter(el => el.getAttribute('aria-pressed') === 'true').forEach(el => el.click())`);
+    await sleep(150);
+    await evaluate("document.querySelector('[aria-label=\"Đóng thông báo hoàn tác\"]')?.click()");
+  }
+
+  // Check a guest recommendation without persisting user data.
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+  });
+  await clickTestId('ingredient-card-ca-chua');
+  await sleep(200);
+  await clickTestId('kitchen-find-recipes');
+  for (let i = 0; i < 80; i++) {
+    if (await evaluate("Boolean(document.querySelector('[data-testid=recommend-studio-grid]'))")) break;
+    await sleep(200);
+  }
+  await captureBasket('390-results');
+  await clickTestId('results-cook-options-btn');
+  await sleep(350);
+  await clickTestId('desired-time-preset-30');
+  await sleep(150);
+  await clickTestId('cook-options-done-btn');
+  for (let i = 0; i < 60; i++) {
+    if (await evaluate("Boolean(document.querySelector('[aria-busy=false] [data-testid=recommend-studio-grid]'))")) break;
+    await sleep(200);
+  }
+  await captureBasket('390-results-time');
+  if (!(await evaluate("JSON.parse(sessionStorage.getItem('foodvision_kitchen_draft_v1'))?.desiredMinutes === 30 && Boolean(document.querySelector('[data-testid=results-cook-options-btn]'))"))) {
+    failures.push('Changing time did not preserve kitchen results');
+  }
+  if (!(await evaluate("Boolean(document.querySelector('[data-testid=recommend-studio-grid]'))"))) {
+    failures.push('No kitchen results for tomato');
+  }
+  if (await evaluate("Boolean(document.querySelector('[data-testid=basket-add-suggestion]'))")) {
+    await clickTestId('basket-add-suggestion');
+    await sleep(500);
+    const added = await evaluate("document.querySelector('.fv-floating-basket')?.textContent.includes('2 nguyên liệu')");
+    if (!added) failures.push('Suggested ingredient did not update basket');
+  }
 
   // Interactive E2E smoke at 1440x900: Cooking Mode open/Escape + Offline banner recovery
   await send('Emulation.setDeviceMetricsOverride', {
