@@ -52,6 +52,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -70,6 +72,40 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   }, [isOnline]);
 
   const isMarketingPage = !isDetailView && activeTab === 'home';
+  const isKitchenPage = !isDetailView && activeTab === 'kitchen';
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    const footer = footerRef.current;
+    if (!isKitchenPage || !nav || !footer) return;
+    const root = document.documentElement;
+    const syncFooter = () => {
+      const visible = Math.max(0, Math.ceil(window.innerHeight - footer.getBoundingClientRect().top));
+      root.style.setProperty('--fv-kitchen-footer-visible', `${visible}px`);
+    };
+    const syncNavHeight = () => {
+      // The border box includes safe-area padding and changes with browser zoom.
+      const height = Math.ceil(nav.getBoundingClientRect().height);
+      root.style.setProperty('--fv-kitchen-nav-height', `${height}px`);
+    };
+    syncNavHeight();
+    syncFooter();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      syncNavHeight();
+      syncFooter();
+    });
+    observer?.observe(nav, { box: 'border-box' });
+    observer?.observe(document.body);
+    observer?.observe(footer);
+    window.addEventListener('scroll', syncFooter, { passive: true });
+    window.addEventListener('resize', syncFooter);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', syncFooter);
+      window.removeEventListener('resize', syncFooter);
+      root.style.removeProperty('--fv-kitchen-footer-visible');
+      root.style.removeProperty('--fv-kitchen-nav-height');
+    };
+  }, [isKitchenPage]);
   const showHeaderQuickSearch = Boolean(
     onQuickSearchChange &&
       (isDetailView || (activeTab !== 'recipes' && activeTab !== 'kitchen'))
@@ -80,7 +116,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     .toUpperCase();
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
+    <div
+      className={`relative flex min-h-screen flex-col overflow-x-clip text-ink ${
+        isKitchenPage ? 'fv-kitchen-shell bg-kitchen-bg' : 'bg-canvas'
+      }`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-toast focus:rounded-control-sm focus:bg-surface focus:px-4 focus:py-2.5 focus:font-semibold focus:shadow-card"
@@ -284,8 +324,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className={`relative z-10 mx-auto min-h-[calc(100vh-4.375rem)] w-full max-w-7xl flex-1 px-4 pt-4 sm:px-6 lg:px-8 ${
-          isDetailView ? 'pb-12' : 'pb-24 md:pb-12'
+        className={`relative z-10 mx-auto min-h-[calc(100vh-4.375rem)] w-full flex-1 px-4 pt-4 sm:px-6 lg:px-8 ${
+          isKitchenPage ? 'max-w-[1152px] pb-44 md:pb-36' : 'max-w-7xl'
+        } ${
+          isKitchenPage ? '' : isDetailView ? 'pb-12' : 'pb-24 md:pb-12'
         }`}
       >
         {children}
@@ -330,6 +372,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         </footer>
       ) : (
         <footer
+          ref={footerRef}
           data-testid="compact-app-footer"
           className="relative z-10 mt-6 border-t border-border bg-surface"
         >
@@ -348,34 +391,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-[13px] font-medium">
-              <AppLink
-                href={buildSpaceUrl('home')}
-                onNavigate={() => onTabChange('home')}
-                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
-              >
-                Trang chủ
-              </AppLink>
-              <AppLink
-                href={buildSpaceUrl('kitchen')}
-                onNavigate={() => onTabChange('kitchen')}
-                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
-              >
-                Hôm nay nấu gì?
-              </AppLink>
-              <AppLink
-                href={buildSpaceUrl('recipes')}
-                onNavigate={() => onTabChange('recipes')}
-                className="inline-flex min-h-[44px] items-center hover:text-primary sm:min-h-[36px]"
-              >
-                Công thức
-              </AppLink>
               <a
                 href="/recipes/CREDITS.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center underline underline-offset-2 hover:text-primary sm:min-h-[36px]"
               >
-                Nguồn ảnh
+                Nguồn &amp; giấy phép ảnh
               </a>
             </div>
           </div>
@@ -384,6 +406,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       {/* THANH ĐIỀU HƯỚNG ĐÁY CHO DI ĐỘNG (< md), ẨN KHI ĐANG Ở CHI TIẾT CÔNG THỨC ĐỂ TRÁNH ĐÈ THANH NẤU */}
       {!isDetailView && (
         <nav
+          ref={mobileNavRef}
           aria-label="Điều hướng nhanh di động"
           data-testid="mobile-bottom-nav"
           className="fv-mobile-bottom-nav fixed inset-x-0 bottom-0 z-sticky border-t border-border bg-surface/95 pt-1.5 shadow-[0_-6px_20px_rgba(36,33,29,0.08)] backdrop-blur-sm md:hidden"

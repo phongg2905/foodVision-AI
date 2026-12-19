@@ -4,8 +4,8 @@ import {
   Camera,
   CheckCircle2,
   ChevronDown,
-  HelpCircle,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -26,6 +26,7 @@ import {
   RecipeCardSkeleton,
 } from '../../shared/ui';
 import { RecommendationCard } from './components/RecommendationCard';
+import { byBasketUsage, findBasketAddition } from './basketSuggestions';
 import { RecommendationFilterBar } from './components/RecommendationFilterBar';
 import { DesiredTimeSelector } from '../../shared/components/DesiredTimeSelector';
 import { RecipeImage } from '../../shared/components/RecipeImage';
@@ -83,6 +84,16 @@ export interface RecommendationResultsViewProps {
   onSelectRecipe: (recipeId: string, item: RecommendationItem) => void;
   embeddedInStudio?: boolean;
   searchEnabled?: boolean;
+  currentDraftKey?: string;
+  onResultsMetaChange?: (meta: {
+    draftKey: string;
+    totalCount: number;
+    readyCount: number;
+    isLoading: boolean;
+    hasError: boolean;
+  }) => void;
+  onOpenCookOptions?: () => void;
+  onAddIngredient?: (ingredient: Ingredient) => void;
   onApplyStarterSlugs?: (slugs: string[]) => void;
   onOpenCamera?: () => void;
   onOpenPreferences?: () => void;
@@ -109,6 +120,10 @@ export const RecommendationResultsView: React.FC<
   onSelectRecipe,
   embeddedInStudio = false,
   searchEnabled = true,
+  currentDraftKey = '',
+  onResultsMetaChange,
+  onOpenCookOptions,
+  onAddIngredient,
   onApplyStarterSlugs,
   onOpenCamera,
 }) => {
@@ -120,8 +135,8 @@ export const RecommendationResultsView: React.FC<
   const [allowSubstitutions, setAllowSubstitutions] = useState(false);
   const [blockedSummary, setBlockedSummary] = useState<BlockedSummary | null>(null);
   const [showStudioFilters, setShowStudioFilters] = useState(false);
-  const [showScoringGuide, setShowScoringGuide] = useState(false);
   const [showAllMissing, setShowAllMissing] = useState(false);
+  const [preferBasket, setPreferBasket] = useState(false);
   const [studioTab, setStudioTab] = useState<StudioAvailabilityTab>('all');
 
   const [storedItems, setItems] = useState<RecommendationItem[]>([]);
@@ -180,6 +195,8 @@ export const RecommendationResultsView: React.FC<
     diversify,
     allowSubstitutions,
     scanId,
+    currentDraftKey,
+    onResultsMetaChange,
   });
   latestFiltersRef.current = {
     selectedIngredients,
@@ -197,6 +214,8 @@ export const RecommendationResultsView: React.FC<
     diversify,
     allowSubstitutions,
     scanId,
+    currentDraftKey,
+    onResultsMetaChange,
   };
 
   useEffect(() => {
@@ -268,6 +287,21 @@ export const RecommendationResultsView: React.FC<
           setBlockedSummary(res.blocked_summary ?? null);
           setLoadedQueryKey(queryKey);
           setLoadedSafetyKey(safetyKey);
+          const {
+            onResultsMetaChange: notifyMeta,
+            currentDraftKey: latestDraftKey,
+          } = latestFiltersRef.current;
+          if (notifyMeta && latestDraftKey) {
+            notifyMeta({
+              draftKey: latestDraftKey,
+              totalCount: res.items.length,
+              readyCount: res.items.filter(
+                (item) => item.availability === 'ready'
+              ).length,
+              isLoading: false,
+              hasError: false,
+            });
+          }
         }
       })
       .catch((err: unknown) => {
@@ -302,6 +336,32 @@ export const RecommendationResultsView: React.FC<
     setShowAllMissing(false);
   }, [ingredientIdsKey, cuisineKey, effectiveMaxMinutes, diversify]);
 
+  const readyItemsCount = items.filter((item) => item.availability === 'ready').length;
+  useEffect(() => {
+    if (!onResultsMetaChange || !currentDraftKey || !searchEnabled || selectedIngredients.length === 0) {
+      return;
+    }
+    const isFreshForQuery = loadedQueryKey === queryKey;
+    onResultsMetaChange({
+      draftKey: isFreshForQuery || showLoading ? currentDraftKey : '',
+      totalCount: isFreshForQuery ? items.length : 0,
+      readyCount: isFreshForQuery ? readyItemsCount : 0,
+      isLoading: showLoading,
+      hasError: Boolean(errorMessage),
+    });
+  }, [
+    onResultsMetaChange,
+    currentDraftKey,
+    searchEnabled,
+    selectedIngredients.length,
+    loadedQueryKey,
+    queryKey,
+    items.length,
+    readyItemsCount,
+    showLoading,
+    errorMessage,
+  ]);
+
   const substitutionsControl = (
     <label data-testid="toggle-substitutions" className="inline-flex min-h-[44px] items-center gap-2 rounded-control-sm border border-border-strong bg-surface px-2.5 text-sm">
       <input type="checkbox" checked={allowSubstitutions} onChange={(event) => setAllowSubstitutions(event.target.checked)} />
@@ -335,11 +395,14 @@ export const RecommendationResultsView: React.FC<
     setIncludeMissing(true);
     setDiversify(false);
     setAllowSubstitutions(false);
+    setPreferBasket(false);
     setStudioTab('all');
   };
 
-  const readyItems = items.filter((item) => item.availability === 'ready');
-  const missingItems = items.filter((item) => item.availability === 'missing');
+  const selectedIds = new Set(selectedIngredients.map(item => item.id));
+  const ordered = preferBasket ? byBasketUsage(items, selectedIds) : items;
+  const readyItems = ordered.filter((item) => item.availability === 'ready');
+  const missingItems = ordered.filter((item) => item.availability === 'missing');
   const mainSet = new Set(mainIngredientIds);
   const allKnownIngredients = Array.from(
     new Map(
@@ -464,7 +527,13 @@ export const RecommendationResultsView: React.FC<
      CHẾ ĐỘ STUDIO: TÍCH HỢP GỌN TRỰC TIẾP DƯỚI KHUNG NGUYÊN LIỆU
      ========================================================================= */
   if (embeddedInStudio) {
-    const INITIAL_MISSING_LIMIT = 6;
+    const INITIAL_MISSING_LIMIT = 8;
+    const addition = onAddIngredient && studioTab !== 'ready' && !showLoading &&
+      !errorMessage && loadedQueryKey === queryKey && loadedSafetyKey === safetyKey
+      ? findBasketAddition(items, knownCatalogIngredients, new Set([
+          ...selectedIds, ...excludedPantryIds, ...(allergicIngredientIds ?? []),
+        ]))
+      : undefined;
     const displayedItems =
       studioTab === 'ready'
         ? readyItems
@@ -487,10 +556,27 @@ export const RecommendationResultsView: React.FC<
       cuisineCodes.length > 0 ||
       effectiveMaxMinutes !== null ||
       diversify ||
-      studioTab !== 'all';
+      preferBasket || studioTab !== 'all';
 
     return (
       <div className="space-y-4" aria-busy={showLoading}>
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <h1 className="min-w-0 flex-1 font-serif text-[24px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">
+            Món gợi ý
+          </h1>
+          {onOpenCookOptions && (
+            <button
+              type="button"
+              data-testid="results-cook-options-btn"
+              onClick={onOpenCookOptions}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-[13.5px] font-semibold text-ink transition-colors hover:border-primary hover:bg-[#FFFAF6] hover:text-primary sm:min-h-[40px] sm:px-4 sm:text-[14px]"
+            >
+              <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>Gia vị &amp; Thời gian</span>
+            </button>
+          )}
+        </div>
+
         {/* Thông báo đọc màn hình gọn, không tốn thêm hộp chrome */}
         <p role="status" aria-live="polite" className="sr-only">
           {showLoading
@@ -516,7 +602,7 @@ export const RecommendationResultsView: React.FC<
           </div>
         )}
 
-        {/* Thanh hợp nhất gọn 1 hàng trên Desktop 8 cột */}
+        {/* Thanh hợp nhất gọn 1 hàng trên Desktop */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <div
@@ -530,12 +616,12 @@ export const RecommendationResultsView: React.FC<
                   [
                     'ready',
                     'studio-tab-ready',
-                    `Nấu ngay (${readyItems.length})`,
+                    `Có thể nấu ngay (${readyItems.length})`,
                   ],
                   [
                     'missing',
                     'studio-tab-missing',
-                    `Thiếu ít (${missingItems.length})`,
+                    `Cần bổ sung (${missingItems.length})`,
                   ],
                 ] as const
               ).map(([tabKey, testId, label]) => {
@@ -586,7 +672,7 @@ export const RecommendationResultsView: React.FC<
               className="fv-filter-chip lg:hidden"
             >
               Lọc thêm
-              {cuisineCodes.length || maxTotalMinutes || diversify
+              {cuisineCodes.length || maxTotalMinutes || diversify || preferBasket || allowSubstitutions
                 ? ' · Đang bật'
                 : ''}{' '}
               {showStudioFilters ? '−' : '+'}
@@ -668,6 +754,11 @@ export const RecommendationResultsView: React.FC<
                 <span>Đổi vị</span>
               </label>
 
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-control-sm border border-border-strong bg-surface px-2.5 text-sm text-ink">
+                <input type="checkbox" checked={preferBasket}
+                  onChange={event => setPreferBasket(event.target.checked)} className="accent-primary" />
+                Dùng nhiều nguyên liệu trong giỏ
+              </label>
               {substitutionsControl}
               {(hasStudioFilter || allowSubstitutions) && (
                 <button
@@ -680,55 +771,22 @@ export const RecommendationResultsView: React.FC<
                 </button>
               )}
             </div>
-
-            <button
-              type="button"
-              aria-expanded={showScoringGuide}
-              aria-label="Cách tính điểm phù hợp"
-              title="Cách tính điểm phù hợp"
-              onClick={() => setShowScoringGuide((prev) => !prev)}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-control-sm border transition sm:h-9 sm:w-9 ${
-                showScoringGuide
-                  ? 'border-primary bg-primary-soft text-primary-hover'
-                  : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink'
-              }`}
-            >
-              <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
           </div>
         </div>
 
-        {showScoringGuide && (
-          <div
-            data-testid="scoring-criteria-guide"
-            className="rounded-control border border-border bg-surface p-3.5 text-[12.5px] text-ink shadow-sm"
-          >
-            <p className="font-semibold text-ink">
-              Điểm phù hợp (thang 100) dùng để xếp thứ tự ưu tiên từ 4 tiêu chí —
-              không phải tỷ lệ phần trăm nguyên liệu đang có:
-            </p>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-chip bg-canvas px-2.5 py-2 ring-1 ring-border">
-                <strong className="text-olive">1. Tối đa 50 điểm:</strong> Độ phủ
-                các nguyên liệu bắt buộc của món.
-              </div>
-              <div className="rounded-chip bg-canvas px-2.5 py-2 ring-1 ring-border">
-                <strong className="text-primary">2. Tối đa 25 điểm:</strong> Khớp
-                với nguyên liệu bạn gắn sao ưu tiên.
-              </div>
-              <div className="rounded-chip bg-canvas px-2.5 py-2 ring-1 ring-border">
-                <strong className="text-warning">3. Tối đa 15 điểm:</strong> Phù
-                hợp với mốc thời gian đã chọn.
-              </div>
-              <div className="rounded-chip bg-canvas px-2.5 py-2 ring-1 ring-border">
-                <strong className="text-ink">4. Tối đa 10 điểm:</strong> Có nguyên
-                liệu thuộc khẩu vị yêu thích.
-              </div>
-            </div>
-          </div>
-        )}
-
         {blockedNotice}
+        {addition && (
+          <aside className="flex flex-wrap items-center justify-between gap-2 border-l-4 border-olive bg-olive-soft px-4 py-2 text-sm text-olive-deep">
+            <p className="min-w-0 flex-1 basis-52">
+              Trong các gợi ý hiện tại, {addition.count} món chỉ còn thiếu <strong>{addition.ingredient.name_vi}</strong>.
+            </p>
+            <button type="button" data-testid="basket-add-suggestion"
+              onClick={() => onAddIngredient?.(addition.ingredient)}
+              className="min-h-[44px] rounded-control px-2 font-semibold underline underline-offset-4 hover:bg-surface">
+              Đã có, thêm vào giỏ
+            </button>
+          </aside>
+        )}
         {errorMessage && (
           <InlineAlert
             tone="danger"
@@ -751,9 +809,9 @@ export const RecommendationResultsView: React.FC<
         {showLoading && items.length === 0 ? (
           <div
             aria-label="Đang tính toán gợi ý món ăn"
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
-            {Array.from({ length: 3 }).map((_, idx) => (
+            {Array.from({ length: 4 }).map((_, idx) => (
               <RecipeCardSkeleton key={idx} />
             ))}
           </div>
@@ -802,7 +860,7 @@ export const RecommendationResultsView: React.FC<
                     />
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {readyItems.map((item) => (
                       <RecommendationCard
                         key={item.recipe.id}
@@ -842,7 +900,7 @@ export const RecommendationResultsView: React.FC<
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {visibleMissingItems.map((item) => (
                     <RecommendationCard
                       key={item.recipe.id}
@@ -879,7 +937,7 @@ export const RecommendationResultsView: React.FC<
           >
             <div
               data-testid="recommend-studio-grid"
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
               {(studioTab === 'missing' ? visibleMissingItems : displayedItems).map((item) => (
                 <RecommendationCard
