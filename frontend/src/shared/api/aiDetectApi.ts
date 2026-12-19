@@ -16,6 +16,7 @@ import {
 } from '../utils/imageValidation';
 
 export interface DetectImageOptions {
+  onValidated?: () => void;
   saveHistory?: boolean;
   signal?: AbortSignal;
 }
@@ -268,6 +269,7 @@ export async function detectIngredientsFromImage(
     );
   }
 
+  options?.onValidated?.();
   const formData = new FormData();
   formData.append('file', file);
   formData.append('save_history', options?.saveHistory ? 'true' : 'false');
