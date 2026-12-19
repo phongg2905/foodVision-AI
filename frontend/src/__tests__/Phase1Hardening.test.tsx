@@ -154,6 +154,24 @@ describe('Phase 1 Hardening (F-P1-01, F-P1-02, F-P1-06)', () => {
     expect(await screen.findByTestId('auth-feedback-banner')).toHaveTextContent('OK');
   });
 
+  it('distinguishes unknown, failed and empty pantry data and allows retry', () => {
+    const retry = vi.fn();
+    const view = (status: 'loading' | 'ready' | 'error') => (
+      <IngredientKitchenView studioMode selectedIngredients={[]} onSelectedIngredientsChange={vi.fn()}
+        excludedPantryIds={[]} onExcludedPantryIdsChange={vi.fn()} sharedMainIngredients={SAMPLE_MAIN}
+        sharedPantryIngredients={[]} sharedPantryStatus={status} onRetrySharedCatalog={retry} />
+    );
+    const { rerender } = render(view('loading'));
+    fireEvent.click(screen.getByTestId('floating-basket-open-btn'));
+    expect(screen.getByTestId('basket-open-options')).toHaveTextContent('Đang tải gia vị');
+    fireEvent.click(screen.getByTestId('basket-open-options'));
+    rerender(view('error'));
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(retry).toHaveBeenCalledOnce();
+    rerender(view('ready'));
+    expect(screen.getByText('Chưa có gia vị trong danh mục.')).toBeInTheDocument();
+  });
+
   it('F-P1-06: IngredientKitchenView skips duplicate catalog fetch when shared catalogs are provided by App', () => {
     vi.stubEnv('VITE_API_MOCK_MODE', 'false');
     const fetchSpy = vi.fn();
@@ -174,6 +192,8 @@ describe('Phase 1 Hardening (F-P1-01, F-P1-02, F-P1-06)', () => {
     );
 
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(screen.getByText(/Đang tính sẵn 1 gia vị/i)).toBeInTheDocument();
+    expect(screen.getByTestId('ingredient-card-dau-hu')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('floating-basket-open-btn'));
+    expect(screen.getByText(/Gia vị có sẵn \(1\/1\)/i)).toBeInTheDocument();
   });
 });

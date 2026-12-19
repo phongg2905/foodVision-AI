@@ -74,34 +74,39 @@ it('browses and searches 55 selected ingredients without trimming the recommenda
   });
 
   render(<App />);
-  const selection = within(await screen.findByRole('region', { name: 'Nguyên liệu đã chọn' }));
-  expect(selection.getAllByRole('listitem')).toHaveLength(6);
-  expect(selection.getByText('1–6 trên 55')).toBeInTheDocument();
-  await user.click(selection.getByRole('button', { name: 'Trang nguyên liệu sau' }));
-  expect(selection.getByText('7–12 trên 55')).toBeInTheDocument();
+  await user.click(
+    await screen.findByTestId('floating-basket-open-btn', {}, { timeout: 4000 })
+  );
+  const sheet = await screen.findByTestId('basket-sheet');
+  const selection = within(within(sheet).getByRole('region', { name: 'Nguyên liệu đã chọn' }));
+  expect(selection.getAllByRole('listitem')).toHaveLength(55);
 
-  const search = selection.getByRole('searchbox');
+  const search = within(sheet).getByRole('searchbox');
   await user.type(search, 'xyz');
   expect(selection.getByText('Không có nguyên liệu khớp trong giỏ.')).toBeInTheDocument();
   await user.clear(search);
-  expect(selection.getByText('1–6 trên 55')).toBeInTheDocument();
+  expect(selection.getAllByRole('listitem')).toHaveLength(55);
   await user.type(search, 'dau phu');
   expect(selection.getByRole('listitem')).toHaveTextContent('Đậu hũ');
   await user.click(selection.getByRole('button', { name: 'Ưu tiên dùng Đậu hũ' }));
   expect(requests).not.toHaveBeenCalled();
-  await user.click(screen.getByTestId('kitchen-find-recipes'));
+  await user.click(within(sheet).getByTestId('basket-sheet-find-recipes'));
 
   await waitFor(() => expect(requests.mock.lastCall?.[0]).toMatchObject({
     ingredient_ids: allIds,
     main_ingredient_ids: [tofu.id],
   }));
 
-  await user.click(selection.getByRole('button', { name: 'Xóa cả giỏ' }));
-  expect(selection.getByText('Đã xóa 55 nguyên liệu khỏi tủ bếp.')).toBeInTheDocument();
-  await user.click(selection.getByRole('button', { name: 'Hoàn tác' }));
-  expect(selection.getByText('1–6 trên 55')).toBeInTheDocument();
+  await user.click(screen.getByTestId('floating-basket-open-btn'));
+  await user.click(await screen.findByTestId('basket-sheet-clear-all'));
+  await user.click(await screen.findByTestId('confirm-clear-basket-btn'));
+  expect(await screen.findByTestId('island-undo-banner')).toHaveTextContent('Đã xóa 55 nguyên liệu');
+  expect(screen.getByTestId('floating-basket-dock')).toHaveAttribute('data-island-state', 'undo-pill');
+  await user.click(screen.getByTestId('island-undo-btn'));
+  await user.click(screen.getByTestId('floating-basket-open-btn'));
+  expect(within(await screen.findByTestId('basket-sheet')).getAllByRole('listitem')).toHaveLength(55);
   expect(requests).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByTestId('kitchen-find-recipes'));
+  await user.click(screen.getByTestId('basket-sheet-find-recipes'));
   await waitFor(() => expect(requests).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(requests.mock.lastCall?.[0]).toMatchObject({
     ingredient_ids: allIds,
@@ -109,32 +114,30 @@ it('browses and searches 55 selected ingredients without trimming the recommenda
   }));
 });
 
-it('uses a preferred time without filtering, then applies and persists the strict maximum', async () => {
+it('applies and persists selected cooking time preset, and clears it when switched back to flexible', async () => {
   const user = userEvent.setup();
   const requests = vi.spyOn(recommendations, 'postRecommendations');
   const latest = () => requests.mock.calls[requests.mock.calls.length - 1]?.[0];
   render(<App />);
-  await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
-  await user.click(screen.getByTestId('studio-time-trigger'));
-  await user.click(screen.getByTestId('desired-time-preset-30'));
+  await user.click(await screen.findByTestId('ingredient-card-dau-hu'));
+  await user.click(screen.getByTestId('kitchen-options-btn'));
+  await user.click(await screen.findByTestId('desired-time-preset-30'));
+  await user.click(screen.getByTestId('cook-options-done-btn'));
   expect(requests).not.toHaveBeenCalled();
   await user.click(screen.getByTestId('kitchen-find-recipes'));
   await waitFor(() => {
     expect(latest()).toMatchObject({ desired_hours: .5 });
     expect(latest()?.max_total_minutes).toBeNull();
   });
-  await user.click(screen.getByTestId('studio-time-trigger'));
-  await user.click(screen.getByRole('button', { name: 'Chỉ món không quá thời gian này' }));
-  expect(requests).toHaveBeenCalledTimes(1);
-  expect(screen.queryByTestId('recommend-studio-grid')).not.toBeInTheDocument();
-  await user.click(screen.getByTestId('kitchen-find-recipes'));
-  await waitFor(() => expect(latest()).toMatchObject({ max_total_minutes: 30 }));
-  expect(JSON.parse(window.sessionStorage.getItem('foodvision_kitchen_draft_v1')!)).toMatchObject({ desiredMinutes: 30, timeLimitMode: 'limit' });
-  await user.click(screen.getByTestId('studio-time-trigger'));
+  expect(JSON.parse(window.sessionStorage.getItem('foodvision_kitchen_draft_v1')!)).toMatchObject({ desiredMinutes: 30 });
+  await user.click(screen.getByTestId('results-cook-options-btn'));
   await user.click(screen.getByTestId('desired-time-preset-flexible'));
+  await user.click(screen.getByTestId('cook-options-done-btn'));
+  expect(screen.queryByTestId('kitchen-find-recipes')).not.toBeInTheDocument();
+  expect(await screen.findByTestId('recommend-studio-grid')).toBeInTheDocument();
   expect(requests).toHaveBeenCalledTimes(2);
-  await user.click(screen.getByTestId('kitchen-find-recipes'));
-  await waitFor(() => expect(latest()?.max_total_minutes).toBeNull());
+  await waitFor(() => expect(latest()).toMatchObject({ desired_hours: 100 }));
+  expect(JSON.parse(window.sessionStorage.getItem('foodvision_kitchen_draft_v1')!)).toMatchObject({ desiredMinutes: null });
 });
 
 it('cancels an in-flight search when the selection changes and waits for another submit', async () => {
@@ -147,11 +150,13 @@ it('cancels an in-flight search when the selection changes and waits for another
     .mockResolvedValueOnce(response);
 
   render(<App />);
-  await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
+  await user.click(await screen.findByTestId('ingredient-card-dau-hu'));
   await user.click(screen.getByTestId('kitchen-find-recipes'));
   await waitFor(() => expect(requests).toHaveBeenCalledTimes(1));
 
-  await user.click(screen.getByTestId('suggestion-item-ca-chua'));
+  // Return to selection gallery and add a second ingredient while the first search is still in flight
+  await user.click(screen.getByTestId('floating-basket-pick-more-cta'));
+  await user.click(await screen.findByTestId('ingredient-card-ca-chua'));
   expect(requests.mock.calls[0][1]?.aborted).toBe(true);
   await act(async () => completeRequest(response));
   expect(screen.queryByTestId('recommendations-empty-state')).not.toBeInTheDocument();
@@ -165,17 +170,19 @@ it('cancels an in-flight search when the selection changes and waits for another
 it('merges confirmed image ingredients with the existing kitchen and keeps it when a later scan is cancelled', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByTestId('suggestion-item-trung-ga'));
+  await user.click(await screen.findByTestId('ingredient-card-trung-ga'));
   await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
-  await user.click(await screen.findByTestId('demo-fixture-basket-hitl'));
+  await user.upload(await screen.findByTestId('vision-file-input'), await readScanFile('basket-hitl'));
   await user.click(await screen.findByTestId('hitl-apply-btn'));
-  expect(screen.getByTestId('selected-chip-trung-ga')).toBeInTheDocument();
+  await user.click(screen.getByTestId('floating-basket-open-btn'));
+  expect(await screen.findByTestId('selected-chip-trung-ga')).toBeInTheDocument();
   expect(screen.getByTestId('selected-chip-ca-chua')).toBeInTheDocument();
   expect(screen.getByTestId('selected-chip-dau-hu')).toBeInTheDocument();
   expect(screen.queryByTestId('selected-chip-dua-leo')).not.toBeInTheDocument();
-  await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
+  await user.click(screen.getByTestId('basket-sheet-scan-more'));
   await user.click(screen.getByRole('button', { name: 'Đóng hộp thoại quét ảnh' }));
-  expect(screen.getByTestId('selected-chip-trung-ga')).toBeInTheDocument();
+  await user.click(screen.getByTestId('floating-basket-open-btn'));
+  expect(await screen.findByTestId('selected-chip-trung-ga')).toBeInTheDocument();
   expect(screen.getAllByTestId('selected-chip-ca-chua')).toHaveLength(1);
 });
 
@@ -193,10 +200,10 @@ it.each([false, true])('links recommendations to history only for scan-only ingr
   });
   render(<App />);
   await signInFromKitchen(user);
-  if (mixed) await user.click(await screen.findByTestId('suggestion-item-trung-ga'));
+  if (mixed) await user.click(await screen.findByTestId('ingredient-card-trung-ga'));
   await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
   await user.click(await screen.findByTestId('vision-save-history-toggle'));
-  await user.click(await screen.findByTestId('demo-fixture-basket-hitl'));
+  await user.upload(await screen.findByTestId('vision-file-input'), await readScanFile('basket-hitl'));
   await user.click(await screen.findByTestId('hitl-apply-btn'));
   const history = await listScanSessions();
   expect(history.items).toHaveLength(1);
@@ -219,7 +226,7 @@ it('keeps a manually excluded spice when the saved profile arrives late', async 
   render(<App />);
   await signInFromKitchen(user);
   await waitFor(() => expect(getProfile).toHaveBeenCalled());
-  await user.click(await screen.findByTestId('studio-pantry-trigger'));
+  await user.click(await screen.findByTestId('kitchen-options-btn'));
   const spice = MOCK_PANTRY_INGREDIENTS[0];
   const checkbox = within(await screen.findByTestId('pantry-toggle-' + spice.slug)).getByRole('checkbox');
   expect(checkbox).toBeChecked();
@@ -234,7 +241,9 @@ it('keeps a manually excluded spice when the saved profile arrives late', async 
     updated_at: '2026-12-04T12:00:00Z',
   }));
   expect(checkbox).not.toBeChecked();
-  await user.click(await screen.findByTestId('suggestion-item-dau-hu'));
+  await user.click(screen.getByTestId('cook-options-done-btn'));
+  await user.click(await screen.findByTestId('ingredient-card-dau-hu'));
   await user.click(screen.getByTestId('kitchen-find-recipes'));
   await waitFor(() => expect(requests.mock.lastCall?.[0].excluded_pantry_ids).toEqual([spice.id]));
 });
+import { readScanFile } from '../test/scanFiles';
