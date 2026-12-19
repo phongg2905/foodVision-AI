@@ -102,7 +102,6 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
   const [searchResetKey, setSearchResetKey] = useState(0);
   const [retryTick, setRetryTick] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'editorial' | 'compact'>('editorial');
   const prevSearchQueryRef = useRef(searchQuery);
   const lastPresetRevisionRef = useRef(presetRevision);
   const onFiltersSyncRef = useRef(onFiltersSync);
@@ -276,8 +275,6 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
         pageSize={pageSize}
         currentPage={currentPage}
         visibleCount={recipes.length}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
       />
 
       {errorMessage && (
@@ -312,14 +309,10 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
       {isLoading && recipes.length === 0 ? (
         <div
           aria-label="Đang tải danh sách công thức"
-          className={
-            viewMode === 'editorial'
-              ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-              : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
-          }
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          {Array.from({ length: viewMode === 'editorial' ? 8 : 9 }).map((_, index) => (
-            <RecipeCardSkeleton key={index} compact={viewMode === 'compact'} />
+          {Array.from({ length: 8 }).map((_, index) => (
+            <RecipeCardSkeleton key={index} />
           ))}
         </div>
       ) : errorMessage && recipes.length === 0 ? null : recipes.length === 0 ? (
@@ -343,18 +336,12 @@ export const RecipeCatalogView: React.FC<RecipeCatalogViewProps> = ({
           <div
             aria-busy={isLoading}
             data-testid="recipe-catalog-grid"
-            data-view-mode={viewMode}
-            className={
-              viewMode === 'editorial'
-                ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
-            }
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             {recipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
-                variant={viewMode}
                 headingLevel="h2"
                 onSelectRecipe={onSelectRecipe}
                 isFavorited={favoriteRecipeIds?.has(recipe.id)}

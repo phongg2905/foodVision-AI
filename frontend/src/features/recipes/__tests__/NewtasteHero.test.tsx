@@ -84,13 +84,11 @@ describe('NewtasteHero & HeroImageShowcase', () => {
     mockMatchMedia(false);
     const onOpenKitchen = vi.fn();
     const onExploreRecipes = vi.fn();
-    const onApplyPreset = vi.fn();
 
     const { container } = render(
       <NewtasteHero
         onOpenKitchen={onOpenKitchen}
         onExploreRecipes={onExploreRecipes}
-        onApplyPreset={onApplyPreset}
       />
     );
 
@@ -120,15 +118,12 @@ describe('NewtasteHero & HeroImageShowcase', () => {
     fireEvent.click(screen.getByTestId('hero-explore-recipes-btn'));
     expect(onExploreRecipes).toHaveBeenCalledTimes(1);
 
-    // Giữ nút Tạm dừng (WCAG 2.2.2) và các chip thử nhanh; không lặp dòng ghi công dưới Hero
-    expect(screen.getByText(/Thử nhanh:/i)).toBeInTheDocument();
+    // Giữ nút Tạm dừng (WCAG 2.2.2); không lặp dòng ghi công hay chip thử nhanh dưới Hero
     const toggleBtn = screen.getByTestId('hero-rotation-toggle-btn');
     expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(toggleBtn);
     expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('hero-image-showcase')).toHaveAttribute('data-paused', 'true');
-    fireEvent.click(screen.getByTestId('hero-preset-tofu-tomato'));
-    expect(onApplyPreset).toHaveBeenCalledWith(['dau-hu', 'ca-chua', 'hanh-la']);
     expect(screen.queryByTestId('hero-active-credit')).not.toBeInTheDocument();
   });
 
