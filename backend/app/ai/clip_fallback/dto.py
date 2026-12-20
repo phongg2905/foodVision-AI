@@ -156,6 +156,7 @@ class RankedCandidate:
     needs_confirmation: bool = True
     score_type: ScoreMetricType = ScoreMetricType.COSINE_SIMILARITY
     is_calibrated_probability: bool = False
+    bbox: tuple[float, float, float, float] | None = None
 
     @property
     def similarity_score(self) -> float:
@@ -241,6 +242,7 @@ class ProviderAssessment:
     score_type: ScoreMetricType = ScoreMetricType.COSINE_SIMILARITY
     is_non_food: bool = False
     is_out_of_distribution: bool = False
+    boxes_by_id: Mapping[UUID, tuple[float, float, float, float]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

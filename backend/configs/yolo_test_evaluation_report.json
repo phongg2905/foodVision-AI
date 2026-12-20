@@ -854,112 +854,31 @@
     ],
     "calibration": {
       "enabled": true,
-      "method": "platt_scaling",
-      "temperature": 0.98954,
-      "platt_scale_a": 1.064674,
-      "platt_shift_b": -0.104199,
-      "per_class_params": {
-        "0": [
-          0.996375,
-          0.0
-        ],
-        "1": [
-          1.12,
-          -0.088368
-        ],
-        "2": [
-          1.00828,
-          -0.172209
-        ],
-        "3": [
-          1.12,
-          0.0
-        ],
-        "4": [
-          1.12,
-          0.0
-        ],
-        "5": [
-          1.12,
-          -0.007954
-        ],
-        "6": [
-          0.914467,
-          -0.275635
-        ],
-        "7": [
-          1.12,
-          0.0
-        ],
-        "8": [
-          0.74509,
-          -0.402891
-        ],
-        "9": [
-          0.988621,
-          -0.084305
-        ],
-        "10": [
-          0.889294,
-          -0.212253
-        ],
-        "11": [
-          1.12,
-          -0.199961
-        ],
-        "12": [
-          1.12,
-          0.0
-        ],
-        "13": [
-          1.07288,
-          0.0
-        ],
-        "14": [
-          1.014032,
-          -0.45619
-        ],
-        "15": [
-          1.12,
-          0.0
-        ],
-        "16": [
-          1.12,
-          0.0
-        ],
-        "17": [
-          1.12,
-          0.0
-        ],
-        "18": [
-          1.12,
-          -0.141589
-        ],
-        "19": [
-          0.655274,
-          -0.185736
-        ]
-      },
+      "method": "temperature_scaling",
+      "temperature": 0.547421,
+      "platt_scale_a": 1.616224,
+      "platt_shift_b": 0.517886,
+      "per_class_params": {},
       "fitted_on_split": "val",
-      "fitted_at_utc": "2026-11-30T14:48:31.508511+00:00",
-      "val_images_evaluated": 1470,
-      "val_detections_evaluated": 3156,
-      "val_nll_before": 0.519818,
-      "val_nll_after": 0.495762,
-      "val_ece_before": 0.042725,
-      "val_ece_after": 0.036253,
-      "val_high_conf_fp_before_tau80": 178,
-      "val_high_conf_fp_after_tau80": 107,
-      "test_images_evaluated": 1314,
-      "test_detections_evaluated": 3329,
-      "test_nll_before": 0.478731,
-      "test_nll_after": 0.473727,
-      "test_ece_before": 0.041217,
-      "test_ece_after": 0.037748,
-      "test_high_conf_fp_before_tau80": 144,
-      "test_high_conf_fp_after_tau80": 131,
-      "test_ood_high_conf_fp_before_tau80": 20,
-      "test_ood_high_conf_fp_after_tau80": 15
+      "fitted_at_utc": "2026-12-16T06:32:58.372439+00:00",
+      "val_images_evaluated": 180,
+      "val_detections_evaluated": 619,
+      "val_nll_before": 0.460775,
+      "val_nll_after": 0.419874,
+      "val_ece_before": 0.123424,
+      "val_ece_after": 0.062886,
+      "val_high_conf_fp_before_tau80": 5,
+      "val_high_conf_fp_after_tau80": 21,
+      "test_images_evaluated": 180,
+      "test_detections_evaluated": 543,
+      "test_nll_before": 0.451058,
+      "test_nll_after": 0.40077,
+      "test_ece_before": 0.146027,
+      "test_ece_after": 0.087554,
+      "test_high_conf_fp_before_tau80": 2,
+      "test_high_conf_fp_after_tau80": 14,
+      "test_ood_high_conf_fp_before_tau80": 0,
+      "test_ood_high_conf_fp_after_tau80": 0
     }
   },
   "deferred_under_threshold_classes": {},

@@ -47,6 +47,53 @@ CANONICAL_20_CLASSES: dict[int, dict[str, str]] = {
     19: {"class_name": "sweet_corn", "slug": "bap-ngot", "name_vi": "Bắp ngọt", "ingredient_id": "11111111-1111-4111-8111-111111111219", "category": "vegetable"},
 }
 
+CANONICAL_48_CLASSES: dict[int, dict[str, str]] = {
+    **CANONICAL_20_CLASSES,
+    20: {"class_name": "banh_mi_burger", "slug": "banh-mi-burger", "name_vi": "Vỏ bánh Burger", "ingredient_id": "11111111-1111-4111-8111-111111111305", "category": "other"},
+    21: {"class_name": "bi_dao", "slug": "bi-dao", "name_vi": "Bí đao", "ingredient_id": "11111111-1111-4111-8111-111111111323", "category": "vegetable"},
+    22: {"class_name": "bi_do", "slug": "bi-do", "name_vi": "Bí đỏ", "ingredient_id": "11111111-1111-4111-8111-111111111314", "category": "vegetable"},
+    23: {"class_name": "bo_lat", "slug": "bo-lat", "name_vi": "Bơ lạt", "ingredient_id": "11111111-1111-4111-8111-111111111303", "category": "other"},
+    24: {"class_name": "bun_tuoi", "slug": "bun-tuoi", "name_vi": "Bún tươi", "ingredient_id": "11111111-1111-4111-8111-111111111319", "category": "other"},
+    25: {"class_name": "ca_tim", "slug": "ca-tim", "name_vi": "Cà tím", "ingredient_id": "11111111-1111-4111-8111-111111111324", "category": "vegetable"},
+    26: {"class_name": "cai_thia", "slug": "cai-thia", "name_vi": "Cải thìa", "ingredient_id": "11111111-1111-4111-8111-111111111313", "category": "vegetable"},
+    27: {"class_name": "chanh", "slug": "chanh", "name_vi": "Chanh tươi", "ingredient_id": "11111111-1111-4111-8111-111111111311", "category": "vegetable"},
+    28: {"class_name": "cua_dong", "slug": "cua-dong", "name_vi": "Cua đồng", "ingredient_id": "11111111-1111-4111-8111-111111111316", "category": "seafood"},
+    29: {"class_name": "dau_phong", "slug": "dau-phong", "name_vi": "Đậu phộng", "ingredient_id": "11111111-1111-4111-8111-111111111327", "category": "protein"},
+    30: {"class_name": "dau_que", "slug": "dau-que", "name_vi": "Đậu que", "ingredient_id": "11111111-1111-4111-8111-111111111322", "category": "vegetable"},
+    31: {"class_name": "gia_do", "slug": "gia-do", "name_vi": "Giá đỗ", "ingredient_id": "11111111-1111-4111-8111-111111111325", "category": "vegetable"},
+    32: {"class_name": "hanh_tim", "slug": "hanh-tim", "name_vi": "Hành tím", "ingredient_id": "11111111-1111-4111-8111-111111111310", "category": "spice"},
+    33: {"class_name": "la_chanh", "slug": "la-chanh", "name_vi": "Lá chanh", "ingredient_id": "11111111-1111-4111-8111-111111111309", "category": "spice"},
+    34: {"class_name": "me_chua", "slug": "me-chua", "name_vi": "Me chua", "ingredient_id": "11111111-1111-4111-8111-111111111320", "category": "spice"},
+    35: {"class_name": "mi_y", "slug": "mi-y", "name_vi": "Mì Ý", "ingredient_id": "11111111-1111-4111-8111-111111111302", "category": "other"},
+    36: {"class_name": "mong_toi", "slug": "mong-toi", "name_vi": "Rau mồng tơi", "ingredient_id": "11111111-1111-4111-8111-111111111318", "category": "vegetable"},
+    37: {"class_name": "muc_tuoi", "slug": "muc-tuoi", "name_vi": "Mực tươi", "ingredient_id": "11111111-1111-4111-8111-111111111315", "category": "seafood"},
+    38: {"class_name": "muop_huong", "slug": "muop-huong", "name_vi": "Mướp hương", "ingredient_id": "11111111-1111-4111-8111-111111111326", "category": "vegetable"},
+    39: {"class_name": "nghe", "slug": "nghe", "name_vi": "Nghệ tươi", "ingredient_id": "11111111-1111-4111-8111-111111111308", "category": "spice"},
+    40: {"class_name": "pho_mai_cheddar", "slug": "pho-mai-cheddar", "name_vi": "Phô mai Cheddar", "ingredient_id": "11111111-1111-4111-8111-111111111304", "category": "other"},
+    41: {"class_name": "rau_day", "slug": "rau-day", "name_vi": "Rau đay", "ingredient_id": "11111111-1111-4111-8111-111111111317", "category": "vegetable"},
+    42: {"class_name": "rau_muong", "slug": "rau-muong", "name_vi": "Rau muống", "ingredient_id": "11111111-1111-4111-8111-111111111312", "category": "vegetable"},
+    43: {"class_name": "sa", "slug": "sa", "name_vi": "Sả", "ingredient_id": "11111111-1111-4111-8111-111111111307", "category": "spice"},
+    44: {"class_name": "suon_heo", "slug": "suon-heo", "name_vi": "Sườn heo", "ingredient_id": "11111111-1111-4111-8111-111111111321", "category": "protein"},
+    45: {"class_name": "thit_ba_chi", "slug": "thit-ba-chi", "name_vi": "Thịt ba chỉ", "ingredient_id": "11111111-1111-4111-8111-111111111104", "category": "protein"},
+    46: {"class_name": "thit_bo", "slug": "thit-bo", "name_vi": "Thịt bò", "ingredient_id": "11111111-1111-4111-8111-111111111301", "category": "protein"},
+    47: {"class_name": "xa_lach", "slug": "xa-lach", "name_vi": "Rau xà lách", "ingredient_id": "11111111-1111-4111-8111-111111111306", "category": "vegetable"},
+}
+
+
+def detect_checkpoint_class_count(weights_path: Path) -> int:
+    """Inspect `.pt` checkpoint to determine whether it is a 48-class or 20-class model."""
+    try:
+        from ultralytics import YOLO
+
+        y = YOLO(str(weights_path))
+        names = getattr(y, "names", None)
+        if isinstance(names, (dict, list)) and len(names) in (20, 48):
+            return len(names)
+    except Exception:
+        pass
+    return 48 if "48" in weights_path.name else 20
+
+
 _SEED_FIXTURE_SHA_RE = re.compile(r'(MODEL_YOLO_V1_SHA256\s*=\s*")[0-9a-f]{64}(")')
 _SEED_SQL_SHA_RE = re.compile(r"(--\s*SHA-256\s*\(64 hex\):\s*)[0-9a-f]{64}")
 
@@ -101,26 +148,43 @@ def write_yolo_artifact_manifest(
     training_backend: str,
     sync_repo_seeds: bool = True,
     mirror_legacy_path: bool = False,
+    num_classes: int | None = None,
 ) -> dict[str, Any]:
     if mirror_legacy_path and weights_path.resolve() != LEGACY_WEIGHTS_PATH.resolve():
         LEGACY_WEIGHTS_PATH.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(weights_path, LEGACY_WEIGHTS_PATH)
 
+    resolved_nc = num_classes if num_classes in (20, 48) else detect_checkpoint_class_count(weights_path)
+    active_classes = CANONICAL_48_CLASSES if resolved_nc == 48 else CANONICAL_20_CLASSES
+
     weights_sha256, weights_size_bytes = compute_file_sha256(weights_path)
     dataset_sha256, locked_eval_k = read_dataset_manifest_meta()
     family_str = str(hyperparameters.get("model_family", "yolo11m"))
-    if family_str == "yolo11m":
+    if resolved_nc == 48:
+        version_str = f"{family_str}-foodvision-48-v2.0"
+        ds_ver = "foodvision-yolo-48-v2.0.0"
+        eval_k = 48
+    elif family_str == "yolo11m":
         version_str = "yolo11m-foodvision-v1.2"
+        ds_ver = "food-ingredients-v1.0"
+        eval_k = locked_eval_k
     elif family_str == "yolo11s":
         version_str = "yolo11s-foodvision-v1.1"
+        ds_ver = "food-ingredients-v1.0"
+        eval_k = locked_eval_k
     else:
         version_str = "yolo11n-foodvision-v1.0"
+        ds_ver = "food-ingredients-v1.0"
+        eval_k = locked_eval_k
 
     existing_calibration: dict[str, Any] | None = None
     if artifact_manifest_path.exists():
         try:
             prev = json.loads(artifact_manifest_path.read_text(encoding="utf-8"))
-            if isinstance(prev.get("calibration"), dict):
+            if (
+                isinstance(prev.get("calibration"), dict)
+                and int(prev.get("class_count", 20)) == resolved_nc
+            ):
                 existing_calibration = prev["calibration"]
         except (OSError, ValueError):
             existing_calibration = None
@@ -130,13 +194,13 @@ def write_yolo_artifact_manifest(
         "version": version_str,
         "family": family_str,
         "training_backend": training_backend,
-        "dataset_version": "food-ingredients-v1.0",
+        "dataset_version": ds_ver,
         "dataset_manifest_sha256": dataset_sha256,
-        "locked_eval_class_count": locked_eval_k,
+        "locked_eval_class_count": eval_k,
         "artifact_ref": "weights/yolo/ingredients_best.pt",
         "weights_sha256": weights_sha256,
         "weights_size_bytes": weights_size_bytes,
-        "class_count": 20,
+        "class_count": resolved_nc,
         "confidence_threshold": 0.25,
         "review_threshold": 0.80,
         "status": "active",
@@ -151,7 +215,7 @@ def write_yolo_artifact_manifest(
                 "ingredient_id": info["ingredient_id"],
                 "category": info["category"],
             }
-            for idx, info in sorted(CANONICAL_20_CLASSES.items())
+            for idx, info in sorted(active_classes.items())
         ],
         "exported_at": datetime.now(timezone.utc).isoformat(),
     }

@@ -12,6 +12,7 @@ import logging
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from uuid import uuid4
@@ -329,6 +330,65 @@ class AIModelRecord:
     labels_by_index: dict[int, AILabelRecord] = field(default_factory=dict)
 
 
+_ARTIFACT_MANIFEST_CACHE: tuple[int, dict[str, Any] | None] = (-1, None)
+
+
+def _overlay_expanded_artifact_labels(model: AIModelRecord) -> AIModelRecord:
+    """Auto-expand active AIModelRecord labels (e.g. 20 -> 48 classes) when yolo_model_artifact.json is upgraded."""
+    global _ARTIFACT_MANIFEST_CACHE
+    manifest_path = Path(__file__).resolve().parents[2] / "configs" / "yolo_model_artifact.json"
+    if not manifest_path.is_file():
+        return model
+    try:
+        mtime_ns = manifest_path.stat().st_mtime_ns
+        if _ARTIFACT_MANIFEST_CACHE[0] != mtime_ns:
+            import json as _json
+
+            _ARTIFACT_MANIFEST_CACHE = (
+                mtime_ns,
+                _json.loads(manifest_path.read_text(encoding="utf-8")),
+            )
+        manifest = _ARTIFACT_MANIFEST_CACHE[1]
+        if not isinstance(manifest, dict):
+            return model
+        raw_labels = manifest.get("labels")
+        m_nc = int(manifest.get("class_count") or 0)
+        if not isinstance(raw_labels, list) or m_nc <= len(model.labels_by_index):
+            return model
+
+        expanded: dict[int, AILabelRecord] = {}
+        for item in raw_labels:
+            if not isinstance(item, dict):
+                continue
+            cidx = int(item["class_index"])
+            existing = model.labels_by_index.get(cidx)
+            expanded[cidx] = AILabelRecord(
+                id=existing.id if existing is not None else f"55555555-5555-4555-8555-5555555557{cidx:02d}",
+                model_id=model.id,
+                class_index=cidx,
+                class_name=str(item["class_name"]),
+                ingredient_id=str(item["ingredient_id"]),
+                ingredient_name_vi=str(item["name_vi"]),
+                category=item.get("category", "other"),  # type: ignore[arg-type]
+                is_active=True,
+            )
+        return AIModelRecord(
+            id=model.id,
+            version=str(manifest.get("version") or model.version),
+            family=str(manifest.get("family") or model.family),
+            dataset_version=str(manifest.get("dataset_version") or model.dataset_version),
+            artifact_ref=str(manifest.get("artifact_ref") or model.artifact_ref),
+            weights_sha256=str(manifest.get("weights_sha256") or model.weights_sha256),
+            class_count=m_nc,
+            confidence_threshold=model.confidence_threshold,
+            review_threshold=model.review_threshold,
+            status=model.status,
+            labels_by_index=expanded,
+        )
+    except Exception:
+        return model
+
+
 @dataclass
 class UserPreferencesRecord:
     user_id: str
@@ -473,7 +533,7 @@ class InMemoryCatalogRepository(InMemoryAdminMixin, InMemoryUserMixin):
     def get_active_ai_model(self) -> AIModelRecord | None:
         if self._active_ai_model is None or self._active_ai_model.status != "active":
             return None
-        return self._active_ai_model
+        return _overlay_expanded_artifact_labels(self._active_ai_model)
 
     def set_active_ai_model(self, model: AIModelRecord | None) -> None:
         self._active_ai_model = model
@@ -1573,17 +1633,19 @@ class PostgresCatalogRepository(PostgresAdminMixin, PostgresUserMixin):
             )
             for r in lbl_rows
         }
-        return AIModelRecord(
-            id=m["id"],
-            version=m["version"],
-            family=m["family"],
-            dataset_version=m["dataset_version"],
-            artifact_ref=m["artifact_ref"],
-            class_count=int(m["class_count"]),
-            confidence_threshold=float(m["confidence_threshold"]),
-            review_threshold=float(m["review_threshold"]),
-            status=m["status"],
-            labels_by_index=labels_by_idx,
+        return _overlay_expanded_artifact_labels(
+            AIModelRecord(
+                id=m["id"],
+                version=m["version"],
+                family=m["family"],
+                dataset_version=m["dataset_version"],
+                artifact_ref=m["artifact_ref"],
+                class_count=int(m["class_count"]),
+                confidence_threshold=float(m["confidence_threshold"]),
+                review_threshold=float(m["review_threshold"]),
+                status=m["status"],
+                labels_by_index=labels_by_idx,
+            )
         )
 
     def create_scan_session(

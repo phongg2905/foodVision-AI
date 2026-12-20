@@ -93,6 +93,10 @@ class Settings:
         default_factory=lambda: os.getenv("ENABLE_CLIP_FALLBACK", "false").lower()
         in {"1", "true", "yes", "on"}
     )
+    ai_offline_only: bool = field(
+        default_factory=lambda: os.getenv("AI_OFFLINE_ONLY", "true").strip().lower()
+        not in {"0", "false", "no", "off"}
+    )
     model_config_path: str = field(
         default_factory=lambda: os.getenv("MODEL_CONFIG", "")
     )

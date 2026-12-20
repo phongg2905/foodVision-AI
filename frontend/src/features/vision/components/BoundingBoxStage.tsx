@@ -19,10 +19,6 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-/**
- * Hiển thị trực tiếp bức ảnh thực (không lồng hộp nền thừa) theo đúng chiều EXIF
- * (image-orientation: from-image) và vẽ khung giới hạn mảnh tinh tế bám khít 100% diện tích ảnh.
- */
 export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
   imageUrl,
   imageAlt,
@@ -33,6 +29,24 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
   relabelByOriginalId = {},
 }) => {
   const isExifRotated = exifOrientation > 1;
+  const primaryIndexByKey = new Map<string, { idx: number; conf: number }>();
+  detections.forEach((det, idx) => {
+    const origId = det.ingredient_id ?? '';
+    const relabeled = origId ? relabelByOriginalId[origId] : undefined;
+    const key =
+      relabeled?.id ||
+      origId ||
+      det.ingredient_name ||
+      det.class_name ||
+      String(idx);
+    const prev = primaryIndexByKey.get(key);
+    if (!prev || det.confidence > prev.conf) {
+      primaryIndexByKey.set(key, { idx, conf: det.confidence });
+    }
+  });
+
+  const isDenseScene = primaryIndexByKey.size > 6;
+  let visibleUncertainLabels = 0;
 
   return (
     <div className="flex flex-col items-center">
@@ -46,7 +60,7 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
           alt={imageAlt}
           data-testid="bbox-preview-image"
           style={{ imageOrientation: 'from-image' }}
-          className="block max-h-[32dvh] md:max-h-[min(48dvh,400px)] w-auto max-w-full select-none"
+          className="block max-h-[32dvh] md:max-h-[min(52dvh,440px)] w-auto max-w-full select-none"
         />
 
         <div
@@ -78,6 +92,21 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
             const isHighlighted =
               Boolean(highlightedIngredientId) &&
               effectiveId === highlightedIngredientId;
+            const hasActiveHighlight = Boolean(highlightedIngredientId);
+            const groupKey = effectiveId || displayName || String(idx);
+            const isPrimaryBox = primaryIndexByKey.get(groupKey)?.idx === idx;
+
+            let allowDefaultLabel = isPrimaryBox;
+            if (allowDefaultLabel && isDenseScene && showAsWarning) {
+              if (visibleUncertainLabels >= 3) {
+                allowDefaultLabel = false;
+              } else {
+                visibleUncertainLabels += 1;
+              }
+            }
+            const showLabel =
+              isHighlighted || (!hasActiveHighlight && allowDefaultLabel);
+            const placeLabelOutsideTop = y1 >= 0.07;
 
             return (
               <div
@@ -90,21 +119,33 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
                   width: `${((x2 - x1) * 100).toFixed(2)}%`,
                   height: `${((y2 - y1) * 100).toFixed(2)}%`,
                 }}
-                className={`absolute rounded-[6px] shadow-[0_0_0_1px_rgba(24,21,18,0.6)] transition-[border-color,background-color,box-shadow] duration-150 ${
+                className={`absolute rounded-[6px] shadow-[0_0_0_1.5px_rgba(15,23,42,0.78)] transition-[border-color,background-color,box-shadow,opacity] duration-150 ${
                   showAsWarning
-                    ? 'border-[1.5px] border-dashed border-canvas bg-primary/20'
-                    : 'border-[1.5px] border-canvas/95'
-                } ${isHighlighted ? 'z-20 ring-2 ring-primary' : 'z-10'}`}
+                    ? 'border-2 border-dashed border-[#fbbf24]'
+                    : 'border-2 border-[#22c55e]'
+                } ${
+                  isHighlighted
+                    ? showAsWarning
+                      ? 'z-30 bg-[#fbbf24]/15 ring-2 ring-white opacity-100'
+                      : 'z-30 bg-[#22c55e]/15 ring-2 ring-white opacity-100'
+                    : hasActiveHighlight
+                      ? 'z-10 bg-transparent opacity-15'
+                      : 'z-10 bg-transparent opacity-95'
+                }`}
               >
-                <span
-                  className={`inline-block max-w-full truncate rounded-br-[5px] px-1.5 py-0.5 text-[12px] font-medium leading-tight ${
-                    showAsWarning
-                      ? 'bg-primary text-white'
-                      : 'bg-stage/90 text-canvas'
-                  }`}
-                >
-                  #{idx + 1} {displayName}
-                </span>
+                {showLabel && (
+                  <span
+                    className={`absolute left-0 inline-block max-w-[150px] truncate whitespace-nowrap rounded-[5px] px-2 py-0.5 text-[11.5px] font-semibold leading-tight shadow-md ${
+                      placeLabelOutsideTop ? '-top-[22px]' : 'top-0.5 left-0.5'
+                    } ${
+                      showAsWarning
+                        ? 'bg-[#c2410c] text-white'
+                        : 'bg-[#15803d] text-white'
+                    }`}
+                  >
+                    {displayName}
+                  </span>
+                )}
               </div>
             );
           })}

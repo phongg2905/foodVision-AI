@@ -107,8 +107,8 @@ def test_card20_item1_yolo_weights_and_sha256_manifest() -> None:
     assert manifest["weights_sha256"] == actual_sha256
     assert manifest["weights_sha256"] == MODEL_YOLO_V1_SHA256
     assert manifest["artifact_ref"] == "weights/yolo/ingredients_best.pt"
-    assert manifest["class_count"] == 20
-    assert len(manifest["labels"]) == 20
+    assert manifest["class_count"] in (20, 48)
+    assert len(manifest["labels"]) == manifest["class_count"]
 
     seed_sql = SEED_SQL_PATH.read_text(encoding="utf-8")
     assert actual_sha256 in seed_sql
@@ -132,7 +132,7 @@ def test_card20_item1_yolo_weights_and_sha256_manifest() -> None:
     preds = runner.predict_raw(real_rgb, confidence_threshold=0.01)
     assert isinstance(preds, list)
     assert len(preds) >= 1
-    assert 0 <= preds[0].class_id <= 19
+    assert 0 <= preds[0].class_id < manifest["class_count"]
     assert 0.0 <= preds[0].x1 < preds[0].x2 <= 1.0
     assert 0.0 <= preds[0].y1 < preds[0].y2 <= 1.0
 
@@ -294,7 +294,10 @@ def test_card20_item4_exif_rotation_gps_strip_and_endpoint_contracts(
         body = res_guest.json()
         assert body["scan_id"] is None
         # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11m-foodvision-v1.2`).
-        assert body["model_version"] == "yolo11m-foodvision-v1.2"
+        assert body["model_version"] in (
+            "yolo11m-foodvision-v1.2",
+            "yolo11m-foodvision-48-v2.0",
+        )
         assert len(body["detections"]) == 3
         assert len(body["suggested_ingredients"]) == 2
         assert [s["ingredient_id"] for s in body["clear_ingredients"]] == [ING_CA_CHUA]

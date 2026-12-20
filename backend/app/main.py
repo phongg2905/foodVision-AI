@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+import os
+import sys
+import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +30,12 @@ from app.core.middleware import RequestContextMiddleware
 
 @asynccontextmanager
 async def _app_lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if "PYTEST_CURRENT_TEST" not in os.environ and "pytest" not in sys.modules:
+        threading.Thread(
+            target=ai_detect.warmup_active_detector,
+            name="yolo-startup-warmup",
+            daemon=True,
+        ).start()
     yield
     close_catalog_repo()
 

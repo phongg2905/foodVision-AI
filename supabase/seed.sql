@@ -157,7 +157,7 @@ ON CONFLICT (ingredient_id, allergen_id) DO NOTHING;
 -- ============================================================================
 -- 3. ACTIVE AI MODEL & 20 CLASS LABELS (0..19 -> Non-Pantry Ingredients, BR-12)
 --    Weights artifact: backend/weights/yolo/ingredients_best.pt
---    SHA-256 (64 hex): f37acbab26b2168f3e9adb45cabbebc6da7ce84babc9f11b8854c8ab5421cc1c
+--    SHA-256 (64 hex): d68d46c842e0b2b730e181f4b2d6332878bc1fc74cc6bacbd4c03fa1d466cc7d
 -- ============================================================================
 INSERT INTO public.ai_models (
     id, version, family, dataset_version, artifact_ref,

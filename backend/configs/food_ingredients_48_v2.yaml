@@ -1,0 +1,54 @@
+path: ../datasets/processed/food-ingredients-48-v2
+train: images/train
+val: images/val
+test: images/test
+nc: 48
+names:
+  0: tomato
+  1: egg
+  2: potato
+  3: carrot
+  4: onion
+  5: garlic
+  6: chili_pepper
+  7: cucumber
+  8: cabbage
+  9: broccoli
+  10: mushroom
+  11: tofu
+  12: raw_chicken
+  13: raw_pork
+  14: raw_shrimp
+  15: whole_fish
+  16: ginger
+  17: scallion
+  18: bell_pepper
+  19: sweet_corn
+  20: banh_mi_burger
+  21: bi_dao
+  22: bi_do
+  23: bo_lat
+  24: bun_tuoi
+  25: ca_tim
+  26: cai_thia
+  27: chanh
+  28: cua_dong
+  29: dau_phong
+  30: dau_que
+  31: gia_do
+  32: hanh_tim
+  33: la_chanh
+  34: me_chua
+  35: mi_y
+  36: mong_toi
+  37: muc_tuoi
+  38: muop_huong
+  39: nghe
+  40: pho_mai_cheddar
+  41: rau_day
+  42: rau_muong
+  43: sa
+  44: suon_heo
+  45: thit_ba_chi
+  46: thit_bo
+  47: xa_lach

@@ -28,15 +28,19 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 
 from app.ai.clip_fallback import (
+    ConfirmationReason,
     FallbackStatus,
     KBCandidateIngredient,
     get_clip_fallback_service,
 )
 from app.ai.image_processor import ProcessedImage, preprocess_uploaded_image
 from app.ai.yolo_detector import (
+    BoundingBox,
+    DetectedIngredientItem,
     IngredientDetectionResult,
     LabelMappingEntry,
     YOLODetector,
+    compute_iou,
 )
 from app.ai.yolo_detector.calibration import (
     build_calibrator_from_env,
@@ -165,6 +169,42 @@ def default_detector_context(
     yield detector
 
 
+def warmup_active_detector(
+    repo: CatalogRepository | None = None,
+    cfg: Settings | None = None,
+) -> bool:
+    """Preload active YOLO weights and local OpenCLIP text embeddings into warm cache."""
+    try:
+        effective_cfg = cfg or get_settings()
+        effective_repo = repo or get_catalog_repo()
+        active_model = effective_repo.get_active_ai_model()
+        if active_model is None or not active_model.labels_by_index:
+            return False
+        with default_detector_context(active_model, effective_cfg) as detector:
+            detector.load()
+            detector.detect(__import__("numpy").zeros((64, 64, 3), dtype="uint8"))
+        if effective_cfg.enable_clip_fallback:
+            clip_svc = get_clip_fallback_service()
+            if str(getattr(clip_svc, "model_source", "")).startswith("open_clip:"):
+                kb_cands = _build_kb_candidates(effective_repo)
+                dummy_rgb = ProcessedImage(
+                    rgb_array=__import__("numpy").zeros((64, 64, 3), dtype="uint8"),
+                    width=64,
+                    height=64,
+                    mime_type="image/jpeg",
+                    exif_orientation=1,
+                )
+                clip_svc.suggest(
+                    dummy_rgb,
+                    candidates=kb_cands,
+                    requested_by_backend=True,
+                )
+        return True
+    except Exception as exc:
+        logger.info("Skipped YOLO startup warmup (%s).", type(exc).__name__)
+        return False
+
+
 DetectorFactory = Callable[[AIModelRecord, Settings], Any]
 
 
@@ -235,6 +275,11 @@ _SLUG_EN_FALLBACK_MAP: dict[str, str] = {
     "ca-tim": "eggplant aubergine",
     "rau-cai-ngot": "choy sum sweet mustard greens",
     "suon-heo": "raw pork ribs",
+    "banh-mi-burger": "hamburger bun bread",
+    "bi-dao": "winter melon wax gourd",
+    "la-chanh": "kaffir lime leaves",
+    "pho-mai-cheddar": "cheddar cheese slices",
+    "xa-lach": "fresh green lettuce",
 }
 
 
@@ -273,7 +318,12 @@ def _build_kb_candidates(repo: CatalogRepository) -> list[KBCandidateIngredient]
 
     candidates: list[KBCandidateIngredient] = []
     for ing in active_ings:
-        en_name = en_by_ing_id.get(str(ing.id)) or _extract_english_alias(ing.aliases, ing.slug)
+        slug_key = ing.slug.strip().lower()
+        en_name = (
+            _SLUG_EN_FALLBACK_MAP.get(slug_key)
+            or en_by_ing_id.get(str(ing.id))
+            or _extract_english_alias(ing.aliases, ing.slug)
+        )
         prompts: tuple[str, ...]
         if en_name:
             prompts = (
@@ -299,6 +349,152 @@ def _build_kb_candidates(repo: CatalogRepository) -> list[KBCandidateIngredient]
     return candidates
 
 
+def _reconcile_vlm_spatial_detections(
+    result: IngredientDetectionResult,
+    fb_res: Any,
+    repo: CatalogRepository,
+    *,
+    capped_ceiling: float,
+    review_threshold: float,
+) -> bool:
+    """Reconcile uncertain YOLO boxes against VLM 2D spatial boxes via IoU (`MATH-01`)."""
+    if getattr(fb_res, "status", None) != FallbackStatus.SUGGESTED or not getattr(
+        fb_res, "candidates", None
+    ):
+        return False
+
+    grounded_cands = [
+        c for c in fb_res.candidates if getattr(c, "bbox", None) is not None
+    ]
+    if not grounded_cands:
+        return False
+
+    yolo_meta_by_ing_id: dict[UUID, tuple[int, str]] = {}
+    active_model = repo.get_active_ai_model()
+    if active_model is not None:
+        for idx, lbl in active_model.labels_by_index.items():
+            yolo_meta_by_ing_id[UUID(lbl.ingredient_id)] = (idx, lbl.class_name)
+
+    vlm_all_ids = {c.ingredient_id for c in fb_res.candidates}
+    vlm_grounded_ids = {c.ingredient_id for c in grounded_cands}
+    reconciled: list[DetectedIngredientItem] = []
+    changed = False
+
+    for det in result.detections:
+        eff_conf = (
+            det.calibrated_confidence
+            if getattr(det, "is_calibrated", False)
+            else det.confidence
+        )
+        if not det.needs_confirmation and eff_conf >= review_threshold:
+            reconciled.append(det)
+            continue
+
+        best_iou = 0.0
+        best_cand: Any = None
+        for cand in grounded_cands:
+            c_box = BoundingBox(
+                x1=cand.bbox[0],
+                y1=cand.bbox[1],
+                x2=cand.bbox[2],
+                y2=cand.bbox[3],
+            )
+            iou_val = compute_iou(det.bounding_box, c_box)
+            if iou_val > best_iou:
+                best_iou = iou_val
+                best_cand = cand
+
+        if best_cand is not None and best_iou >= 0.25:
+            if best_cand.ingredient_id != det.ingredient_id:
+                cls_id, cls_name = yolo_meta_by_ing_id.get(
+                    best_cand.ingredient_id,
+                    (det.class_id, best_cand.slug or det.label),
+                )
+                safe_score = min(
+                    round(max(0.01, float(best_cand.similarity)), 4),
+                    capped_ceiling,
+                )
+                reconciled.append(
+                    DetectedIngredientItem(
+                        class_id=cls_id,
+                        label=cls_name,
+                        confidence=safe_score,
+                        calibrated_confidence=safe_score,
+                        is_calibrated=False,
+                        bounding_box=det.bounding_box,
+                        model_version=det.model_version,
+                        needs_confirmation=True,
+                        confirmation_status="needs_confirmation",
+                        ingredient_id=best_cand.ingredient_id,
+                        ingredient_name_vi=best_cand.name_vi,
+                    )
+                )
+                changed = True
+            else:
+                reconciled.append(det)
+        elif (
+            det.ingredient_id in vlm_all_ids
+            and det.ingredient_id not in vlm_grounded_ids
+        ):
+            reconciled.append(det)
+        else:
+            # Uncertain YOLO box (< 0.80) does not overlap any VLM-grounded food item (OOD false positive)
+            changed = True
+
+    for idx_v, cand in enumerate(grounded_cands):
+        c_box = BoundingBox(
+            x1=cand.bbox[0],
+            y1=cand.bbox[1],
+            x2=cand.bbox[2],
+            y2=cand.bbox[3],
+        )
+        already_covered = any(
+            (
+                existing.ingredient_id == cand.ingredient_id
+                and compute_iou(existing.bounding_box, c_box) >= 0.20
+            )
+            or (
+                not existing.needs_confirmation
+                and compute_iou(existing.bounding_box, c_box) >= 0.55
+            )
+            for existing in reconciled
+        )
+        if already_covered:
+            continue
+
+        cls_id, cls_name = yolo_meta_by_ing_id.get(
+            cand.ingredient_id,
+            (100 + idx_v, cand.slug or "kb_assisted"),
+        )
+        safe_score = min(
+            round(max(0.01, float(cand.similarity)), 4),
+            capped_ceiling,
+        )
+        reconciled.append(
+            DetectedIngredientItem(
+                class_id=cls_id,
+                label=cls_name,
+                confidence=safe_score,
+                calibrated_confidence=safe_score,
+                is_calibrated=False,
+                bounding_box=c_box,
+                model_version=result.model_version,
+                needs_confirmation=True,
+                confirmation_status="needs_confirmation",
+                ingredient_id=cand.ingredient_id,
+                ingredient_name_vi=cand.name_vi,
+            )
+        )
+        changed = True
+
+    if changed:
+        reconciled.sort(
+            key=lambda d: (-d.calibrated_confidence, -d.confidence, d.class_id)
+        )
+        result.detections = reconciled
+    return changed
+
+
 # THUẬT TOÁN: Kích hoạt 2 Nhánh Có kiểm soát CLIP/VLM Fallback — Cắt Vùng BBox & Toàn Ảnh (`TP 02`, `MATH-01`)
 # Cơ chế:
 #   - Nhánh 1 (Có hộp YOLO yếu `needs_confirmation=True`): chọn tối đa `max_crops=3` vùng bbox tin cậy thấp nhất,
@@ -314,25 +510,36 @@ def run_clip_fallback_if_enabled(
     repo: CatalogRepository,
     *,
     review_threshold: float = 0.80,
-    max_crops: int = 3,
+    max_crops: int = 6,
     cancel_event: threading.Event | None = None,
 ) -> list[Any]:
     candidates = _build_kb_candidates(repo)
     if not candidates:
         return []
 
+    confident_ids = {
+        s.ingredient_id
+        for s in result.suggested_ingredients
+        if s.max_confidence >= review_threshold
+    }
     weak_detections = sorted(
         (d for d in result.detections if d.needs_confirmation),
         key=lambda d: (
+            d.ingredient_id in confident_ids,
             d.calibrated_confidence
             if getattr(d, "is_calibrated", False)
-            else d.confidence
+            else d.confidence,
         ),
     )
-    has_confident_yolo = any(
-        s.max_confidence >= review_threshold for s in result.suggested_ingredients
-    )
-    if has_confident_yolo and not weak_detections:
+    confident_count = len(confident_ids)
+    has_confident_yolo = confident_count > 0
+    model_source = str(getattr(clip_service, "model_source", "") or "")
+    is_vlm_provider = model_source.startswith("vlm:")
+
+    if is_vlm_provider:
+        if confident_count >= 8 and not weak_detections:
+            return []
+    elif has_confident_yolo and not weak_detections:
         return []
 
     fallback_results: list[Any] = []
@@ -357,8 +564,62 @@ def run_clip_fallback_if_enabled(
                     )
                     merged_any = True
 
-    if weak_detections:
-        # Branch 1: Per-bbox region crop for up to `max_crops` weakest YOLO detections
+    if is_vlm_provider:
+        # Single full-image closed-set VLM pass recovers missed ingredients and reconciles spatial boxes
+        if cancel_event is None or not cancel_event.is_set():
+            fb_res = clip_service.suggest(
+                processed,
+                candidates=candidates,
+                requested_by_backend=True,
+                top_k=14,
+                review_threshold=review_threshold,
+            )
+            if cancel_event is None or not cancel_event.is_set():
+                boxes_reconciled = _reconcile_vlm_spatial_detections(
+                    result,
+                    fb_res,
+                    repo,
+                    capped_ceiling=capped_ceiling,
+                    review_threshold=review_threshold,
+                )
+                if boxes_reconciled:
+                    merged_by_id = {}
+                    for det in result.detections:
+                        if det.ingredient_id is None or not det.ingredient_name_vi:
+                            continue
+                        eff_score = (
+                            det.calibrated_confidence
+                            if getattr(det, "is_calibrated", False)
+                            else det.confidence
+                        )
+                        prev = merged_by_id.get(det.ingredient_id)
+                        if prev is None or eff_score > prev.max_confidence:
+                            merged_by_id[det.ingredient_id] = SuggestedIngredient(
+                                ingredient_id=det.ingredient_id,
+                                name_vi=det.ingredient_name_vi,
+                                max_confidence=round(eff_score, 4),
+                            )
+                    merged_any = True
+                _merge_fallback_result(fb_res)
+    elif weak_detections:
+        # Branch 1: Local offline OpenCLIP per-bbox crop verification & relabeling
+        w_val = getattr(processed, "width", 0)
+        h_val = getattr(processed, "height", 0)
+        is_real_photo = (
+            isinstance(w_val, (int, float))
+            and isinstance(h_val, (int, float))
+            and min(w_val, h_val) >= 300
+        )
+        yolo_meta_by_ing_id: dict[UUID, tuple[int, str]] = {}
+        active_model = repo.get_active_ai_model()
+        if active_model is not None:
+            for idx_m, lbl in active_model.labels_by_index.items():
+                yolo_meta_by_ing_id[UUID(lbl.ingredient_id)] = (idx_m, lbl.class_name)
+
+        pruned_boxes: set[int] = set()
+        relabeled_boxes: dict[int, DetectedIngredientItem] = {}
+        det_id_map = {id(d): i for i, d in enumerate(result.detections)}
+
         for det in weak_detections[: max(1, int(max_crops))]:
             if cancel_event is not None and cancel_event.is_set():
                 break
@@ -368,9 +629,86 @@ def run_clip_fallback_if_enabled(
                 yolo_prediction=det,
                 bbox=getattr(det, "bounding_box", getattr(det, "bbox", None)),
                 requested_by_backend=True,
+                top_k=2,
                 review_threshold=review_threshold,
             )
+            det_idx = det_id_map.get(id(det))
+            if is_real_photo and det_idx is not None:
+                reasons = set(getattr(fb_res, "confirmation_reasons", ()) or ())
+                if (
+                    fb_res.status == FallbackStatus.UNKNOWN
+                    and ConfirmationReason.OUT_OF_DISTRIBUTION in reasons
+                ):
+                    pruned_boxes.add(det_idx)
+                    continue
+                if (
+                    fb_res.status == FallbackStatus.SUGGESTED
+                    and fb_res.candidates
+                    and fb_res.candidates[0].ingredient_id != det.ingredient_id
+                    and fb_res.candidates[0].similarity >= 0.29
+                ):
+                    top_c = fb_res.candidates[0]
+                    cls_id, cls_name = yolo_meta_by_ing_id.get(
+                        top_c.ingredient_id,
+                        (det.class_id, top_c.slug or det.label),
+                    )
+                    safe_sc = min(
+                        round(max(0.01, float(top_c.similarity)), 4),
+                        capped_ceiling,
+                    )
+                    relabeled_boxes[det_idx] = DetectedIngredientItem(
+                        class_id=cls_id,
+                        label=cls_name,
+                        confidence=safe_sc,
+                        calibrated_confidence=safe_sc,
+                        is_calibrated=False,
+                        bounding_box=det.bounding_box,
+                        model_version=det.model_version,
+                        needs_confirmation=True,
+                        confirmation_status="needs_confirmation",
+                        ingredient_id=top_c.ingredient_id,
+                        ingredient_name_vi=top_c.name_vi,
+                    )
             _merge_fallback_result(fb_res)
+
+        if pruned_boxes or relabeled_boxes:
+            updated_dets: list[DetectedIngredientItem] = []
+            for idx_d, d_item in enumerate(result.detections):
+                if idx_d in pruned_boxes:
+                    continue
+                updated_dets.append(relabeled_boxes.get(idx_d, d_item))
+            result.detections = updated_dets
+            merged_by_id = {}
+            for d_item in result.detections:
+                if d_item.ingredient_id is None or not d_item.ingredient_name_vi:
+                    continue
+                eff_sc = (
+                    d_item.calibrated_confidence
+                    if getattr(d_item, "is_calibrated", False)
+                    else d_item.confidence
+                )
+                prev_s = merged_by_id.get(d_item.ingredient_id)
+                if prev_s is None or eff_sc > prev_s.max_confidence:
+                    merged_by_id[d_item.ingredient_id] = SuggestedIngredient(
+                        ingredient_id=d_item.ingredient_id,
+                        name_vi=d_item.ingredient_name_vi,
+                        max_confidence=round(eff_sc, 4),
+                    )
+            for fb_r in fallback_results:
+                if fb_r.status == FallbackStatus.SUGGESTED and fb_r.candidates:
+                    for cand in fb_r.candidates:
+                        safe_sc = min(
+                            round(max(0.01, float(cand.similarity)), 4),
+                            capped_ceiling,
+                        )
+                        prev_s = merged_by_id.get(cand.ingredient_id)
+                        if prev_s is None or safe_sc > prev_s.max_confidence:
+                            merged_by_id[cand.ingredient_id] = SuggestedIngredient(
+                                ingredient_id=cand.ingredient_id,
+                                name_vi=cand.name_vi,
+                                max_confidence=safe_sc,
+                            )
+            merged_any = True
     else:
         # Branch 2: Full-image closed-set KB search when YOLO returns 0 detections (e.g., Cua đồng)
         fb_res = clip_service.suggest(
