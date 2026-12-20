@@ -33,7 +33,7 @@ describe('Thẻ #31 — 3 Trang Cá nhân Độc lập (/favorites, /history, /p
     vi.restoreAllMocks();
   });
 
-  it('Trang chủ NEWTASTE 5 phân đoạn (Hero + Món đặc biệt + 4 đĩa Nhóm món + Be Expect Chef + Cảm nhận) và chuyển sang Trang Công thức riêng có lọc sẵn', async () => {
+  it('Trang chủ NEWTASTE tinh gọn (Hero + Khám phá công thức + 4 đĩa Nhóm món) và chuyển sang Trang Công thức riêng có lọc sẵn', async () => {
     render(<App />);
 
     expect(await screen.findByTestId('home-view')).toBeInTheDocument();
@@ -43,10 +43,7 @@ describe('Thẻ #31 — 3 Trang Cá nhân Độc lập (/favorites, /history, /p
     expect(
       screen.getByTestId('home-more-recipes-categories')
     ).toBeInTheDocument();
-    expect(screen.getByTestId('home-chef-feature-section')).toBeInTheDocument();
-    expect(
-      screen.getByTestId('home-happy-customers-section')
-    ).toBeInTheDocument();
+    expect(screen.queryByTestId('home-chef-feature-section')).not.toBeInTheDocument();
     expect(screen.queryByTestId('recipes-page-view')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('home-category-plate-quick-easy'));
@@ -257,7 +254,9 @@ describe('Thẻ #31 — 3 Trang Cá nhân Độc lập (/favorites, /history, /p
 
     const saveToggle = await screen.findByTestId('vision-save-history-toggle');
     fireEvent.click(saveToggle);
-    fireEvent.click(screen.getByTestId('demo-fixture-basket-hitl'));
+    fireEvent.change(screen.getByTestId('vision-file-input'), {
+      target: { files: [await readScanFile('basket-hitl')] },
+    });
     fireEvent.click(await screen.findByTestId('hitl-apply-btn'));
 
     // Mở thẳng Trang Lịch sử quét 1-chạm (?tab=history)
@@ -405,3 +404,4 @@ describe('Thẻ #31 — 3 Trang Cá nhân Độc lập (/favorites, /history, /p
     );
   });
 });
+import { readScanFile } from '../test/scanFiles';

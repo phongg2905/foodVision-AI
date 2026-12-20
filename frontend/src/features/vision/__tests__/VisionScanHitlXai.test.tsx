@@ -6,9 +6,9 @@ import {
   FALLBACK_64X64_JPEG_BYTES,
   FALLBACK_64X64_PNG_BYTES,
   buildExifApp1Segment,
-  createDemoScanFile,
+  readScanFile,
   injectJpegExifOrientation,
-} from '../utils/demoScanFixtures';
+} from '../../../test/scanFiles';
 import { normalizeDetectResponse } from '../../../shared/api/aiDetectApi';
 import {
   inspectImageFile,
@@ -132,7 +132,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     expect(countExifApp1Headers(twiceBytes)).toBe(1);
     expect(twiceBytes.length).toBe(onceBytes.length);
 
-    const portraitFile = await createDemoScanFile('portrait-exif');
+    const portraitFile = await readScanFile('portrait-exif');
     const resPortrait = await inspectImageFile(portraitFile);
     expect(resPortrait.ok).toBe(true);
     if (resPortrait.ok) {
@@ -220,7 +220,8 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
     expect(await screen.findByTestId('vision-scan-panel')).toBeInTheDocument();
 
-    await user.click(await screen.findByTestId('demo-fixture-basket-hitl'));
+    expect(screen.queryByText('Thử với ảnh mẫu')).not.toBeInTheDocument();
+    await user.upload(await screen.findByTestId('vision-file-input'), await readScanFile('basket-hitl'));
 
     await waitFor(() => {
       expect(screen.getByTestId('bbox-upright-stage')).toBeInTheDocument();
@@ -269,9 +270,21 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     await user.click(screen.getByTestId('hitl-apply-btn'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('selected-chip-ca-chua')).toBeInTheDocument();
-      expect(screen.getByTestId('selected-chip-dau-hu')).toBeInTheDocument();
-      expect(screen.getByTestId('selected-chip-trung-ga')).toBeInTheDocument();
+      expect(screen.getByTestId('floating-basket-dock')).toHaveTextContent(
+        '3 nguyên liệu'
+      );
+      expect(screen.getByTestId('ingredient-card-ca-chua')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByTestId('ingredient-card-dau-hu')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByTestId('ingredient-card-trung-ga')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
     });
     expect(screen.queryByTestId('recommendation-score-dau-hu-sot-ca-chua')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('kitchen-find-recipes'));
@@ -310,7 +323,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     render(<App />);
 
     await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
-    await user.click(await screen.findByTestId('demo-fixture-portrait-exif'));
+    await user.upload(await screen.findByTestId('vision-file-input'), await readScanFile('portrait-exif'));
 
     await waitFor(() => {
       expect(screen.getByTestId('exif-orientation-badge')).toBeInTheDocument();
@@ -329,7 +342,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
     render(<App />);
 
     await user.click(await screen.findByTestId('kitchen-camera-mode-tab'));
-    await user.click(await screen.findByTestId('demo-fixture-blur-empty'));
+    await user.upload(await screen.findByTestId('vision-file-input'), await readScanFile('blur-empty'));
 
     await waitFor(() => {
       expect(screen.getByTestId('hitl-empty-detections')).toBeInTheDocument();
@@ -340,7 +353,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       expect(
         screen.queryByTestId('vision-scan-panel')
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Nhập nguyên liệu đang có')).toHaveFocus();
+      expect(screen.getByLabelText('Tìm nguyên liệu đang có')).toHaveFocus();
     });
 
     import.meta.env.VITE_API_MOCK_MODE = 'false';
@@ -380,7 +393,7 @@ describe('Thẻ #22 & #30 (GĐ3..GĐ4): Upload/Camera, BBox EXIF (F2), Cảnh b�
       expect(
         screen.queryByTestId('vision-scan-panel')
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Nhập nguyên liệu đang có')).toHaveFocus();
+      expect(screen.getByLabelText('Tìm nguyên liệu đang có')).toHaveFocus();
     });
   });
 });

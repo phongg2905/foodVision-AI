@@ -39,14 +39,14 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
       <div
         data-testid="bbox-upright-stage"
         data-exif-orientation={exifOrientation}
-        className="relative inline-block max-w-full overflow-hidden rounded-panel bg-stage shadow-popover"
+        className="relative inline-block max-w-full overflow-hidden rounded-card bg-stage"
       >
         <img
           src={imageUrl}
           alt={imageAlt}
           data-testid="bbox-preview-image"
           style={{ imageOrientation: 'from-image' }}
-          className="block max-h-[320px] w-auto max-w-full select-none"
+          className="block max-h-[32dvh] md:max-h-[min(48dvh,400px)] w-auto max-w-full select-none"
         />
 
         <div

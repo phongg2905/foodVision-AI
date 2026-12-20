@@ -33,6 +33,11 @@ export default defineConfig({
     },
   },
   test: {
+    // Bound concurrent jsdom environments on machines with many logical CPUs.
+    minWorkers: 1,
+    maxWorkers: 2,
+    // Multi-step flows include up to 55 individual basket interactions.
+    testTimeout: 15000,
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

@@ -1,16 +1,5 @@
-/**
- * Bộ nạp ảnh mẫu ẩm thực thật cục bộ (/samples/*.jpg >= 640x480 px)
- * kèm dữ liệu nhị phân dự phòng 64x64 px hợp lệ cho môi trường JSDOM / ngoại tuyến.
- * Không vẽ hình học giả tạo trên canvas và không bao giờ gửi ảnh < 64x64 gây 422 INVALID_IMAGE.
- */
-
-export type DemoFixtureKind = 'basket-hitl' | 'portrait-exif' | 'blur-empty';
-
-const LOCAL_SAMPLE_PATHS: Record<DemoFixtureKind, string> = {
-  'basket-hitl': '/samples/basket-hitl.jpg',
-  'portrait-exif': '/samples/portrait-exif-6.jpg',
-  'blur-empty': '/samples/blur-empty.jpg',
-};
+// Image files and EXIF utilities for automated upload tests only.
+type ScanFileKind = 'basket-hitl' | 'portrait-exif' | 'blur-empty';
 
 /**
  * Ảnh PNG 64x64 px hợp lệ (139 bytes, nền kem ấm #EFE2D2) dùng làm fallback trong JSDOM / offline,
@@ -197,47 +186,14 @@ export function injectJpegExifOrientation(
   return combined;
 }
 
-export async function createDemoScanFile(kind: DemoFixtureKind): Promise<File> {
-  const isJsdom =
-    typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
-
-  if (!isJsdom && typeof fetch === 'function') {
-    try {
-      const response = await fetch(LOCAL_SAMPLE_PATHS[kind]);
-      if (response.ok) {
-        const rawBuf = new Uint8Array(await response.arrayBuffer());
-        if (kind === 'portrait-exif') {
-          const oriented = injectJpegExifOrientation(rawBuf, 6);
-          return new File([oriented], 'anh-doc-exif-6.jpg', {
-            type: 'image/jpeg',
-          });
-        }
-
-        const fileName =
-          kind === 'basket-hitl'
-            ? 'ro-nguyen-lieu-hitl.jpg'
-            : 'anh-mo-khong-ro.jpg';
-        return new File([rawBuf], fileName, {
-          type: 'image/jpeg',
-        });
-      }
-    } catch {
-      // Ngoại tuyến hoặc môi trường test không có static server -> dùng ảnh 64x64 nhị phân hợp lệ
-    }
-  }
-
-  if (kind === 'portrait-exif') {
-    const oriented = injectJpegExifOrientation(FALLBACK_64X64_JPEG_BYTES, 6);
-    return new File([oriented], 'anh-doc-exif-6.jpg', { type: 'image/jpeg' });
-  }
-
-  if (kind === 'blur-empty') {
-    return new File([FALLBACK_64X64_PNG_BYTES], 'anh-mo-khong-ro.png', {
-      type: 'image/png',
-    });
-  }
-
-  return new File([FALLBACK_64X64_PNG_BYTES], 'ro-nguyen-lieu-hitl.png', {
-    type: 'image/png',
-  });
+export async function readScanFile(kind: ScanFileKind): Promise<File> {
+  const fsSpecifier = 'node:fs';
+  const fs = (await import(/* @vite-ignore */ fsSpecifier)) as {
+    readFileSync(path: string): Uint8Array;
+  };
+  const name = kind === 'portrait-exif' ? 'portrait-exif-6' : kind;
+  const bytes = new Uint8Array(fs.readFileSync(`public/samples/${name}.jpg`));
+  const data = kind === 'portrait-exif' ? injectJpegExifOrientation(bytes, 6) : bytes;
+  const filename = kind === 'blur-empty' ? 'anh-mo-khong-ro' : name;
+  return new File([data], `${filename}.jpg`, { type: 'image/jpeg' });
 }

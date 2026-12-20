@@ -65,20 +65,11 @@ export function PersonalizationPanel({ ownerId, allowDemo }: { ownerId: string; 
       )}
       {state && (
         <>
-          <p className="mt-2 text-sm text-muted">
-            Tín hiệu đã học: {state.feedback_count} · Mức điều chỉnh gợi ý: {(state.effective_lambda * 100).toFixed(1)}%
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {state.is_cold_start || state.feedback_count === 0
+              ? 'Đánh giá thêm các món đã nấu để FoodVision dần hiểu khẩu vị của bạn hơn.'
+              : `Đã học từ ${state.feedback_count} đánh giá món ăn để ưu tiên các món hợp khẩu vị của bạn.`}
           </p>
-          {state.is_cold_start && <p className="text-sm text-muted">Cần thêm đánh giá để điều chỉnh gợi ý theo khẩu vị.</p>}
-          {Object.keys(state.theta_by_feature ?? {}).length > 0 && (
-            <details className="mt-2 text-sm text-muted">
-              <summary>Chi tiết tín hiệu khẩu vị</summary>
-              <ul>
-                {Object.entries(state.theta_by_feature ?? {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5).map(([name, value]) => (
-                  <li key={name}>{name}: {value.toFixed(3)}</li>
-                ))}
-              </ul>
-            </details>
-          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Button data-testid="reset-lr-btn" type="button" variant="outline" disabled={pending !== null || isLoading} onClick={() => setConfirmation('reset')}>
               Đặt lại dữ liệu học khẩu vị

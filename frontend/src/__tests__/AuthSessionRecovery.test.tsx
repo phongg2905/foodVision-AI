@@ -1,3 +1,5 @@
+import { App } from '../App';
+import { MOCK_MAIN_INGREDIENTS } from '../shared/api/mockData';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +43,24 @@ afterEach(() => {
 });
 
 describe('Session recovery', () => {
+  it.each(['a', 'b'])('waits for Supabase before restoring a draft owned by %s', async ownerId => {
+    vi.stubEnv('VITE_API_MOCK_MODE', 'true');
+    window.history.replaceState(null, '', '/?tab=kitchen');
+    const key = 'foodvision_kitchen_draft_v1';
+    const saved = JSON.stringify({ ownerId, selectedIngredients: [MOCK_MAIN_INGREDIENTS[0]] });
+    window.sessionStorage.setItem(key, saved);
+    let resume!: () => void;
+    sdk.getSession.mockReturnValue(new Promise(resolve => {
+      resume = () => resolve({ data: { session } });
+    }));
+    render(<App />);
+    expect(window.sessionStorage.getItem(key)).toBe(saved);
+    expect(screen.queryByTestId('floating-basket-dock')).toBeNull();
+    await act(async () => resume());
+    expect(await screen.findByTestId('floating-basket-dock')).toHaveTextContent(
+      ownerId === 'a' ? '1 nguyên liệu' : 'Chưa có nguyên liệu'
+    );
+  });
   it('requests reauthentication without losing the current identity or replaying a failed write', async () => {
     render(<AuthProvider><Harness /></AuthProvider>);
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('a'));
