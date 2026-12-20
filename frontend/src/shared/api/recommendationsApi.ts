@@ -52,6 +52,19 @@ function buildSanitizedRequestBody(request: RecommendRequest): RecommendRequest 
 
   // Không tự gán mặc định allergic_ingredient_ids / kitchen_spice_ids / favorite_ingredient_ids
   // để Backend (model_fields_set) tự nạp user_preferences nếu User đã đăng nhập.
+  if (request.excluded_allergen_ids !== undefined) {
+    payload.excluded_allergen_ids = dedupeIds(request.excluded_allergen_ids);
+  }
+  if (request.available_equipment !== undefined) {
+    payload.available_equipment = request.available_equipment === null
+      ? null : dedupeIds(request.available_equipment);
+  }
+  if (request.missing_ingredient_ids !== undefined) {
+    payload.missing_ingredient_ids = dedupeIds(request.missing_ingredient_ids);
+  }
+  if (request.allow_substitutions !== undefined) {
+    payload.allow_substitutions = request.allow_substitutions;
+  }
   if (request.allergic_ingredient_ids !== undefined) {
     payload.allergic_ingredient_ids = dedupeIds(
       request.allergic_ingredient_ids

@@ -19,10 +19,6 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-/**
- * Hiển thị trực tiếp bức ảnh thực (không lồng hộp nền thừa) theo đúng chiều EXIF
- * (image-orientation: from-image) và vẽ khung giới hạn mảnh tinh tế bám khít 100% diện tích ảnh.
- */
 export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
   imageUrl,
   imageAlt,
@@ -37,7 +33,12 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
   detections.forEach((det, idx) => {
     const origId = det.ingredient_id ?? '';
     const relabeled = origId ? relabelByOriginalId[origId] : undefined;
-    const key = relabeled?.id || origId || det.ingredient_name || det.class_name || String(idx);
+    const key =
+      relabeled?.id ||
+      origId ||
+      det.ingredient_name ||
+      det.class_name ||
+      String(idx);
     const prev = primaryIndexByKey.get(key);
     if (!prev || det.confidence > prev.conf) {
       primaryIndexByKey.set(key, { idx, conf: det.confidence });
@@ -52,14 +53,14 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
       <div
         data-testid="bbox-upright-stage"
         data-exif-orientation={exifOrientation}
-        className="relative inline-block max-w-full overflow-hidden rounded-panel bg-stage shadow-popover"
+        className="relative inline-block max-w-full overflow-hidden rounded-card bg-stage"
       >
         <img
           src={imageUrl}
           alt={imageAlt}
           data-testid="bbox-preview-image"
           style={{ imageOrientation: 'from-image' }}
-          className="block max-h-[440px] w-auto max-w-full select-none"
+          className="block max-h-[32dvh] md:max-h-[min(52dvh,440px)] w-auto max-w-full select-none"
         />
 
         <div
@@ -103,7 +104,8 @@ export const BoundingBoxStage: React.FC<BoundingBoxStageProps> = ({
                 visibleUncertainLabels += 1;
               }
             }
-            const showLabel = isHighlighted || (!hasActiveHighlight && allowDefaultLabel);
+            const showLabel =
+              isHighlighted || (!hasActiveHighlight && allowDefaultLabel);
             const placeLabelOutsideTop = y1 >= 0.07;
 
             return (

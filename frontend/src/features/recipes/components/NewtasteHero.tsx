@@ -3,44 +3,14 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../shared/ui';
 import { HeroImageShowcase } from './HeroImageShowcase';
 
-export interface QuickStarterPreset {
-  id: string;
-  label: string;
-  shortLabel: string;
-  slugs: string[];
-}
-
-export const HERO_STARTER_PRESETS: QuickStarterPreset[] = [
-  {
-    id: 'tofu-tomato',
-    label: 'Đậu hũ · Cà chua · Hành lá',
-    shortLabel: 'Đậu hũ · Cà chua',
-    slugs: ['dau-hu', 'ca-chua', 'hanh-la'],
-  },
-  {
-    id: 'egg-soup',
-    label: 'Trứng gà · Cà chua · Hành lá',
-    shortLabel: 'Canh trứng',
-    slugs: ['trung-ga', 'ca-chua', 'hanh-la'],
-  },
-  {
-    id: 'beef-onion',
-    label: 'Thịt bò · Hành tây · Tỏi',
-    shortLabel: 'Bò xào hành',
-    slugs: ['thit-bo', 'hanh-tay', 'toi'],
-  },
-];
-
 export interface NewtasteHeroProps {
   onOpenKitchen: () => void;
   onExploreRecipes?: () => void;
-  onApplyPreset?: (slugs: string[]) => void;
 }
 
 export const NewtasteHero: React.FC<NewtasteHeroProps> = ({
   onOpenKitchen,
   onExploreRecipes,
-  onApplyPreset,
 }) => {
   const handleExploreClick = () => {
     if (onExploreRecipes) {
@@ -92,25 +62,6 @@ export const NewtasteHero: React.FC<NewtasteHeroProps> = ({
               Xem kho công thức
             </Button>
           </div>
-
-          {onApplyPreset && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              <span className="mr-0.5 text-[12px] font-semibold text-muted">
-                Thử nhanh:
-              </span>
-              {HERO_STARTER_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  data-testid={`hero-preset-${preset.id}`}
-                  onClick={() => onApplyPreset(preset.slugs)}
-                  className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-chip border border-border-strong/70 bg-surface px-2.5 text-[12px] font-medium text-ink transition hover:border-primary hover:bg-primary-soft hover:text-primary-hover sm:min-h-[32px]"
-                >
-                  {preset.shortLabel}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Cụm 3 ảnh ẩm thực */}

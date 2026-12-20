@@ -6,7 +6,7 @@ import { AppLayout } from './shared/components/AppLayout';
 import { Button, ConfirmDialogHost, InlineAlert } from './shared/ui';
 import { ActionToast, ToastViewport } from './shared/ui/ActionToast';
 import { FeatureBoundary } from './shared/ui/FeatureBoundary';
-import { safeScrollElementIntoView, safeScrollToTop, useAppRoute } from './shared/utils/useAppRoute';
+import { safeScrollToTop, useAppRoute } from './shared/utils/useAppRoute';
 import { useFavoriteMutation } from './shared/utils/useFavoriteMutation';
 import { useKitchenDraft } from './shared/utils/useKitchenDraft';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
@@ -79,9 +79,12 @@ const AppContent: React.FC = () => {
       (route.activeTab === 'kitchen' ||
         route.activeTab === 'preferences' ||
         route.activeTab === 'history'));
-  const kitchen = useKitchenDraft({ enabled: needsIngredientCatalog });
-
   const ownerId = isAuthenticated ? user?.id ?? null : null;
+  const kitchen = useKitchenDraft({
+    enabled: needsIngredientCatalog,
+    ownerId,
+  });
+
   const pantryOverrideOwner = useRef<string | null>(null);
   const favoriteReadRevision = useRef(0);
   const [favorites, setFavorites] = useState<{ owner: string; ids: Set<string> } | null>(null);
@@ -98,14 +101,21 @@ const AppContent: React.FC = () => {
   const [preferencesOwner, setPreferencesOwner] = useState<string | null>(null);
   const [isVerifiedAdmin, setIsVerifiedAdmin] = useState<boolean>(false);
   const [submittedKitchenKey, setSubmittedKitchenKey] = useState<string | null>(null);
+  const [kitchenResultsMeta, setKitchenResultsMeta] = useState<{
+    draftKey: string;
+    totalCount: number;
+    readyCount: number;
+    isLoading: boolean;
+    hasError: boolean;
+  } | null>(null);
+  const [openKitchenOptionsTick, setOpenKitchenOptionsTick] = useState<number>(0);
   const kitchenPreferences = preferencesOwner === user?.id ? userPreferences : null;
   const maxKitchenMinutes = kitchen.timeLimitMode === 'limit' ? kitchen.desiredMinutes : null;
-  const kitchenDraftKey = JSON.stringify([
+  // Time is a live results filter. Basket and identity changes require a new submission.
+  const kitchenSelectionKey = JSON.stringify([
     kitchen.selectedIngredients.map((item) => item.id),
     kitchen.mainIngredientIds,
     kitchen.excludedPantryIds,
-    kitchen.desiredMinutes,
-    maxKitchenMinutes,
     kitchen.activeScanId,
     isAuthenticated ? user?.id : null,
     Boolean(authNotice),
@@ -114,16 +124,18 @@ const AppContent: React.FC = () => {
     kitchenPreferences?.available_equipment,
     kitchenPreferences?.favorite_ingredient_ids,
   ]);
-  const kitchenSearchEnabled = submittedKitchenKey === kitchenDraftKey;
+  const kitchenDraftKey = JSON.stringify([kitchenSelectionKey, kitchen.desiredMinutes, maxKitchenMinutes]);
+  const kitchenSearchEnabled = submittedKitchenKey === kitchenSelectionKey;
 
   useEffect(() => {
-    setSubmittedKitchenKey((submitted) => submitted === kitchenDraftKey ? submitted : null);
-  }, [kitchenDraftKey]);
+    setSubmittedKitchenKey((submitted) => submitted === kitchenSelectionKey ? submitted : null);
+  }, [kitchenSelectionKey]);
 
   useEffect(() => {
     pantryOverrideOwner.current = null;
     setFavorites(null);
     setFavoritesFailedOwner(null);
+    setKitchenResultsMeta(null);
   }, [ownerId]);
 
   useEffect(() => {
@@ -386,14 +398,6 @@ const AppContent: React.FC = () => {
             <HomeView
               onOpenRecipesPage={route.handleOpenRecipesWithPreset}
               onOpenKitchen={() => route.handleTabChange('kitchen')}
-              onOpenCamera={() => {
-                kitchen.setOpenCameraRequest(true);
-                route.handleTabChange('kitchen');
-              }}
-              onOpenPreferences={() => route.handleTabChange('preferences')}
-              onApplyStarterSlugs={(slugs) =>
-                kitchen.applyStarterSlugs(slugs, () => route.navigateToKitchen())
-              }
               favoriteRecipeIds={favoriteRecipeIds}
               pendingFavoriteIds={favoriteMutation.pendingIds}
               isFavoriteStateLoading={favoritesLoading}
@@ -471,18 +475,12 @@ const AppContent: React.FC = () => {
             <div
               data-testid="kitchen-studio-workspace"
               data-layout-stage={
-                kitchen.selectedIngredients.length > 0
-                  ? 'studio-split'
-                  : 'studio-empty'
+                kitchenSearchEnabled && kitchen.selectedIngredients.length > 0
+                  ? 'kitchen-results'
+                  : 'kitchen-basket'
               }
               className="space-y-4"
             >
-              <div className="pt-0.5">
-                <h1 className="font-serif text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[30px]">
-                  Hôm nay nấu gì?
-                </h1>
-              </div>
-
               {kitchen.catalogLoadError && (
                 <InlineAlert
                   tone="warning"
@@ -501,88 +499,115 @@ const AppContent: React.FC = () => {
                 </InlineAlert>
               )}
 
-              {/* Cột trái Giỏ bếp cố định vị trí; cột phải chuyển mượt từ Quét ảnh & Giỏ mẫu sang Món gợi ý */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                <div
-                  className="lg:sticky lg:col-span-4"
-                  style={{ top: 'calc(var(--fv-header-height, 70px) + 16px)' }}
-                >
-                  <IngredientKitchenView
-                    studioMode
-                    studioSearchEnabled={kitchenSearchEnabled}
-                    selectedIngredients={kitchen.selectedIngredients}
-                    onSelectedIngredientsChange={kitchen.setSelectedIngredients}
-                    excludedPantryIds={kitchen.excludedPantryIds}
-                    onExcludedPantryIdsChange={handleExcludedPantryIdsChange}
-                    mainIngredientIds={kitchen.mainIngredientIds}
-                    onMainIngredientIdsChange={kitchen.setMainIngredientIds}
-                    desiredMinutes={kitchen.desiredMinutes}
-                    onDesiredMinutesChange={kitchen.setDesiredMinutes}
-                    timeLimitMode={kitchen.timeLimitMode}
-                    onTimeLimitModeChange={kitchen.setTimeLimitMode}
-                    allergicCount={
-                      preferencesOwner === user?.id
-                        ? (userPreferences?.allergic_ingredient_ids.length ?? 0)
-                        : 0
-                    }
-                    onOpenPreferences={() => route.handleTabChange('preferences')}
-                    openCameraRequest={kitchen.openCameraRequest}
-                    onCameraRequestHandled={() =>
-                      kitchen.setOpenCameraRequest(false)
-                    }
-                    scanId={kitchen.activeScanId}
-                    onScanIdChange={kitchen.setActiveScanId}
-                    onTriggerRecommend={() => {
-                      setSubmittedKitchenKey(kitchenDraftKey);
-                      document.getElementById('live-recommendations-panel')?.focus({ preventScroll: true });
-                      safeScrollElementIntoView('live-recommendations-panel');
-                    }}
-                    sharedMainIngredients={kitchen.liveMainIngredients}
-                    sharedPantryIngredients={kitchen.livePantryIngredients}
-                    sharedPantryStatus={kitchen.pantryLoadStatus}
-                    sharedCatalogError={kitchen.catalogLoadError}
-                    onRetrySharedCatalog={kitchen.retryCatalog}
-                  />
-                </div>
-
-                <div
-                  id="live-recommendations-panel"
-                  role="region"
-                  aria-label="Kết quả tìm món"
-                  tabIndex={-1}
-                  className="min-w-0 scroll-mt-[calc(var(--fv-header-height,70px)+16px)] lg:col-span-8"
-                >
+              <IngredientKitchenView
+                studioMode
+                studioSearchEnabled={kitchenSearchEnabled}
+                showResults={
+                  kitchenSearchEnabled && kitchen.selectedIngredients.length > 0
+                }
+                onBackToSelection={() => {
+                  setSubmittedKitchenKey(null);
+                  safeScrollToTop();
+                }}
+                currentDraftKey={kitchenDraftKey}
+                resultsMeta={kitchenResultsMeta}
+                selectedIngredients={kitchen.selectedIngredients}
+                onSelectedIngredientsChange={kitchen.setSelectedIngredients}
+                excludedPantryIds={kitchen.excludedPantryIds}
+                onExcludedPantryIdsChange={handleExcludedPantryIdsChange}
+                mainIngredientIds={kitchen.mainIngredientIds}
+                onMainIngredientIdsChange={kitchen.setMainIngredientIds}
+                desiredMinutes={kitchen.desiredMinutes}
+                onDesiredMinutesChange={kitchen.setDesiredMinutes}
+                timeLimitMode={kitchen.timeLimitMode}
+                onTimeLimitModeChange={kitchen.setTimeLimitMode}
+                allergicCount={
+                  preferencesOwner === user?.id
+                    ? (userPreferences?.allergic_ingredient_ids.length ?? 0)
+                    : 0
+                }
+                onOpenPreferences={
+                  isAuthenticated
+                    ? () => route.handleTabChange('preferences')
+                    : undefined
+                }
+                openCameraRequest={kitchen.openCameraRequest}
+                onCameraRequestHandled={() =>
+                  kitchen.setOpenCameraRequest(false)
+                }
+                openOptionsRequest={openKitchenOptionsTick}
+                scanId={kitchen.activeScanId}
+                onScanIdChange={kitchen.setActiveScanId}
+                undoEntry={kitchen.undoEntry}
+                onUndoRemoval={kitchen.undoLastRemoval}
+                onDismissUndo={kitchen.dismissUndo}
+                onRemoveWithUndo={kitchen.removeIngredientWithUndo}
+                onClearWithUndo={kitchen.clearAllWithUndo}
+                onMergeIngredients={kitchen.mergeIngredients}
+                onMergeStarterSlugs={kitchen.mergeStarterSlugs}
+                onTriggerRecommend={() => {
+                  setSubmittedKitchenKey(kitchenSelectionKey);
+                  safeScrollToTop();
+                }}
+                sharedMainIngredients={kitchen.liveMainIngredients}
+                sharedCatalogMainTotal={kitchen.catalogMainTotal}
+                sharedPantryIngredients={kitchen.livePantryIngredients}
+                sharedPantryStatus={kitchen.pantryLoadStatus}
+                sharedCatalogError={kitchen.catalogLoadError}
+                onRetrySharedCatalog={kitchen.retryCatalog}
+                resultsNode={
                   <RecommendationResultsView
                     embeddedInStudio
                     searchEnabled={kitchenSearchEnabled}
+                    currentDraftKey={kitchenDraftKey}
+                    onResultsMetaChange={setKitchenResultsMeta}
+                    onAddIngredient={(ingredient) => {
+                      kitchen.mergeIngredients([ingredient]);
+                      setSubmittedKitchenKey(null);
+                      safeScrollToTop();
+                    }}
+                    onOpenCookOptions={() =>
+                      setOpenKitchenOptionsTick((n) => n + 1)
+                    }
                     maxCookMinutes={maxKitchenMinutes}
                     selectedIngredients={kitchen.selectedIngredients}
                     knownCatalogIngredients={kitchen.knownCatalogIngredients}
                     excludedPantryIds={kitchen.excludedPantryIds}
-                    allergicIngredientIds={kitchenPreferences?.allergic_ingredient_ids}
-                    excludedAllergenIds={kitchenPreferences?.excluded_allergen_ids}
+                    allergicIngredientIds={
+                      kitchenPreferences?.allergic_ingredient_ids
+                    }
+                    excludedAllergenIds={
+                      kitchenPreferences?.excluded_allergen_ids
+                    }
                     availableEquipment={kitchenPreferences?.available_equipment}
-                    favoriteIngredientIds={kitchenPreferences?.favorite_ingredient_ids}
+                    favoriteIngredientIds={
+                      kitchenPreferences?.favorite_ingredient_ids
+                    }
                     authSyncKey={user?.id ?? 'guest'}
                     mainIngredientIds={kitchen.mainIngredientIds}
                     onMainIngredientIdsChange={kitchen.setMainIngredientIds}
                     desiredMinutes={kitchen.desiredMinutes}
                     onDesiredMinutesChange={kitchen.setDesiredMinutes}
                     scanId={kitchen.activeScanId}
-                    onBackToKitchen={() => safeScrollToTop()}
+                    onBackToKitchen={() => {
+                      setSubmittedKitchenKey(null);
+                      safeScrollToTop();
+                    }}
                     onApplyStarterSlugs={(slugs) =>
                       kitchen.applyStarterSlugs(slugs, () =>
                         route.navigateToKitchen()
                       )
                     }
                     onOpenCamera={() => kitchen.setOpenCameraRequest(true)}
-                    onOpenPreferences={() => route.handleTabChange('preferences')}
+                    onOpenPreferences={() =>
+                      route.handleTabChange('preferences')
+                    }
                     onSelectRecipe={(recipeId, item) =>
                       route.handleOpenRecipeDetail(recipeId, 'kitchen', item)
                     }
                   />
-                </div>
-              </div>
+                }
+              />
             </div>
           )}
         </FeatureBoundary>
@@ -597,11 +622,20 @@ const AppContent: React.FC = () => {
   );
 };
 
+// Mount the draft only once the initial identity is known. A pending
+// Supabase session must never write an empty guest draft over a user's basket.
+const SessionGate: React.FC = () => {
+  const { isLoading } = useAuth();
+  return isLoading ? (
+    <main role="status" className="p-6 text-center text-muted">Đang khôi phục phiên…</main>
+  ) : <AppContent />;
+};
+
 export const App: React.FC = () => (
   <AuthProvider>
     <ToastViewport />
     <ConfirmDialogHost />
-    <AppContent />
+    <SessionGate />
   </AuthProvider>
 );
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { HeroImageShowcase } from '../features/recipes/components/HeroImageShowcase';
@@ -71,7 +71,7 @@ describe('UX optimization pass regressions', () => {
     expect(firstSlideBtn).toHaveAttribute('aria-current', 'true');
   });
 
-  it('defaults Catalog to 4:3 editorial cards and supports switching to Compact view', async () => {
+  it('renders Catalog in unified 4:3 editorial card grid without redundant view-mode switcher', async () => {
     vi.spyOn(recipesApi, 'listRecipes').mockResolvedValue({
       items: MOCK_RECIPES.slice(0, 2),
       total: 2,
@@ -81,20 +81,10 @@ describe('UX optimization pass regressions', () => {
 
     render(<RecipeCatalogView onSelectRecipe={vi.fn()} />);
 
-    await screen.findByTestId('catalog-view-editorial');
-    expect(screen.getByTestId('catalog-view-editorial')).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
     expect(
-      screen.getByTestId(`recipe-card-${MOCK_RECIPES[0].slug}`)
+      await screen.findByTestId(`recipe-card-${MOCK_RECIPES[0].slug}`)
     ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('catalog-view-compact'));
-    expect(screen.getByTestId('catalog-view-compact')).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(screen.queryByTestId('catalog-view-compact')).not.toBeInTheDocument();
   });
 
   it('runs step countdown timer, arrow-key navigation and completion view in Cooking Mode', () => {
@@ -357,54 +347,40 @@ describe('UX optimization pass regressions', () => {
     });
   });
 
-  it('keeps the left Pantry Rail mounted without remounting search while switching the right panel between Empty and Live Results', async () => {
+  it('keeps the Ingredient Gallery mounted smoothly while selecting items and switches cleanly to Results on submit', async () => {
     window.history.replaceState({}, '', '/?tab=kitchen');
     render(<App />);
 
     const workspace = await screen.findByTestId('kitchen-studio-workspace');
-    expect(workspace).toHaveAttribute('data-layout-stage', 'studio-empty');
-    const railBefore = screen.getByTestId('kitchen-pantry-rail');
-    const searchInputBefore = screen.getByRole('combobox', {
-      name: 'Nhập nguyên liệu đang có',
-    });
-    expect(screen.getByTestId('empty-state-camera-cta')).toBeInTheDocument();
-    const selection = within(screen.getByRole('region', { name: 'Nguyên liệu đã chọn' }));
-    expect(selection.getByText('Tìm hoặc quét ảnh để thêm nguyên liệu.')).toBeInTheDocument();
+    expect(workspace).toHaveAttribute('data-layout-stage', 'kitchen-basket');
+    const searchInputBefore = screen.getByLabelText('Tìm nguyên liệu đang có');
+    expect(screen.getByTestId('floating-basket-scan-cta')).toBeInTheDocument();
 
-    // Chọn 1 nguyên liệu: cột trái và ô tìm kiếm giữ nguyên instance DOM, không giật layout
-    fireEvent.click(await screen.findByTestId('suggestion-item-dau-hu'));
-    expect(selection.getByRole('listitem')).toHaveTextContent('Đậu hũ');
-
-    await waitFor(() => {
-      expect(screen.getByTestId('kitchen-studio-workspace')).toHaveAttribute(
-        'data-layout-stage',
-        'studio-split'
-      );
-    });
-    expect(screen.getByTestId('kitchen-pantry-rail')).toBe(railBefore);
-    expect(
-      screen.getByRole('combobox', { name: 'Nhập nguyên liệu đang có' })
-    ).toBe(searchInputBefore);
+    // Chọn 1 nguyên liệu: ô tìm kiếm giữ nguyên instance DOM, thẻ đổi trạng thái aria-pressed, chưa tự gọi tìm món
+    fireEvent.click(await screen.findByTestId('ingredient-card-dau-hu'));
+    expect(screen.getByTestId('ingredient-card-dau-hu')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByLabelText('Tìm nguyên liệu đang có')).toBe(
+      searchInputBefore
+    );
     expect(screen.queryByTestId('recommend-studio-grid')).not.toBeInTheDocument();
+    expect(screen.getByTestId('floating-basket-dock')).toHaveTextContent(
+      'Xem món phù hợp'
+    );
 
-    // Khi mở Gợi ý thêm ở cột Giỏ bếp, nguyên liệu đã có (Đậu hũ) không lặp lại
-    const quickToggle = screen.getByTestId('toggle-quick-ingredients');
-    if (quickToggle.getAttribute('aria-expanded') === 'false') {
-      fireEvent.click(quickToggle);
-    }
-    expect(screen.queryByTestId('suggestion-item-dau-hu')).not.toBeInTheDocument();
-    expect(screen.getByTestId('suggestion-item-ca-chua')).toBeInTheDocument();
-    expect(screen.getByTestId('suggestion-item-trung-ga')).toBeInTheDocument();
-
-    // Thời gian nấu ẩn chế độ ưu tiên/giới hạn khi đang ở "Linh hoạt", chỉ hiện khi chọn mốc phút
-    fireEvent.click(screen.getByTestId('studio-time-trigger'));
+    // Thời gian nấu tinh gọn 1 hàng preset (không còn ô nhập tay hay toggle 2 chế độ dư thừa)
+    fireEvent.click(screen.getByTestId('kitchen-options-btn'));
+    fireEvent.click(screen.getByTestId('desired-time-preset-30'));
+    expect(screen.getByTestId('desired-time-preset-30')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(
       screen.queryByRole('group', { name: 'Cách áp dụng thời gian' })
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('desired-time-preset-30'));
-    expect(
-      screen.getByRole('group', { name: 'Cách áp dụng thời gian' })
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('cook-options-done-btn'));
 
     // Gõ tên gia vị cơ bản trong ô tìm kiếm hiện gợi ý mở mục Gia vị thay vì "Không tìm thấy"
     fireEvent.change(searchInputBefore, { target: { value: 'nước mắm' } });
@@ -412,31 +388,33 @@ describe('UX optimization pass regressions', () => {
       await screen.findByTestId('ingredient-search-pantry-hint')
     ).toHaveTextContent(/Nước mắm.*Gia vị cơ bản/i);
     fireEvent.click(screen.getByRole('button', { name: 'Mở mục Gia vị cơ bản' }));
-    expect(screen.getByTestId('studio-pantry-popover')).toBeInTheDocument();
+    expect(screen.getByTestId('cook-options-sheet')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('cook-options-done-btn'));
 
+    // Bấm Tìm món chuyển sang pha kết quả toàn chiều rộng
     fireEvent.click(screen.getByTestId('kitchen-find-recipes'));
     expect(await screen.findByTestId('recommend-studio-grid')).toBeInTheDocument();
-
-    // Nút nhảy nhanh xuống danh sách món trên mobile thu gọn khay khi bấm
-    const jumpBtn = screen.getByTestId('mobile-jump-to-results-btn');
-    fireEvent.click(jumpBtn);
-    expect(screen.getByTestId('mobile-rail-toggle-btn')).toHaveAttribute(
-      'aria-expanded',
-      'false'
+    expect(screen.getByTestId('kitchen-studio-workspace')).toHaveAttribute(
+      'data-layout-stage',
+      'kitchen-results'
     );
 
-    fireEvent.click(selection.getByRole('button', { name: 'Xóa hết' }));
+    // Mở bảng giỏ, xóa toàn bộ nguyên liệu rồi bấm Hoàn tác
+    fireEvent.click(screen.getByTestId('floating-basket-open-btn'));
+    fireEvent.click(await screen.findByTestId('basket-sheet-clear-all'));
+    fireEvent.click(await screen.findByTestId('confirm-clear-basket-btn'));
 
     await waitFor(() => {
       expect(screen.getByTestId('kitchen-studio-workspace')).toHaveAttribute(
         'data-layout-stage',
-        'studio-empty'
+        'kitchen-basket'
       );
     });
-    expect(screen.getByTestId('kitchen-pantry-rail')).toBe(railBefore);
-    fireEvent.click(selection.getByRole('button', { name: 'Hoàn tác' }));
-    expect(selection.getByRole('listitem')).toHaveTextContent('Đậu hũ');
+    fireEvent.click(await screen.findByTestId('island-undo-btn'));
     expect(screen.getByTestId('kitchen-find-recipes')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('floating-basket-open-btn'));
+    expect(await screen.findByTestId('selected-chip-dau-hu')).toBeInTheDocument();
+    expect(screen.getByTestId('basket-sheet-find-recipes')).toBeEnabled();
     expect(screen.queryByTestId('recommend-studio-grid')).not.toBeInTheDocument();
   });
 });

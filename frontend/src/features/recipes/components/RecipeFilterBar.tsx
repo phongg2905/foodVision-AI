@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, LayoutGrid, List, RotateCcw, X } from 'lucide-react';
+import { Clock, RotateCcw, X } from 'lucide-react';
 import { RecipeSearchBox } from '../../../shared/components/RecipeSearchBox';
 import { CuisineCode, MaxDurationFilter } from '../../../shared/api/types';
 import { Button } from '../../../shared/ui';
@@ -21,8 +21,6 @@ export interface RecipeFilterBarProps {
   isLoading?: boolean;
   standalonePage?: boolean;
   searchResetKey?: number;
-  viewMode?: 'editorial' | 'compact';
-  onViewModeChange?: (mode: 'editorial' | 'compact') => void;
 }
 
 const CUISINE_QUICK_OPTIONS: ReadonlyArray<{
@@ -61,8 +59,6 @@ export const RecipeFilterBar: React.FC<RecipeFilterBarProps> = ({
   isLoading = false,
   standalonePage = false,
   searchResetKey = 0,
-  viewMode = 'editorial',
-  onViewModeChange,
 }) => {
   const activeQuery = (appliedQuery ?? searchQuery).trim();
   const hasActiveFilter =
@@ -104,67 +100,28 @@ export const RecipeFilterBar: React.FC<RecipeFilterBarProps> = ({
           </h2>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <p role="status" className="text-[13.5px] text-muted tabular-nums">
-            {isLoading && totalCount === 0 ? (
-              <span>Đang tải danh sách công thức…</span>
-            ) : totalCount === 0 ? (
-              <span>0 công thức phù hợp</span>
-            ) : totalPages > 1 ? (
-              <>
-                Hiển thị{' '}
-                <strong className="font-semibold text-ink">
-                  {startIndex}–{endIndex}
-                </strong>{' '}
-                / <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
-                công thức · Trang {safePage}/{totalPages}
-              </>
-            ) : (
-              <>
-                Hiển thị{' '}
-                <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
-                công thức
-              </>
-            )}
-          </p>
-
-          {onViewModeChange && (
-            <div
-              role="group"
-              aria-label="Chế độ hiển thị danh sách"
-              className="inline-flex items-center rounded-chip border border-border bg-surface p-0.5"
-            >
-              <button
-                type="button"
-                data-testid="catalog-view-editorial"
-                aria-pressed={viewMode === 'editorial'}
-                onClick={() => onViewModeChange('editorial')}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-semibold transition sm:min-h-[32px] ${
-                  viewMode === 'editorial'
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Lưới ảnh</span>
-              </button>
-              <button
-                type="button"
-                data-testid="catalog-view-compact"
-                aria-pressed={viewMode === 'compact'}
-                onClick={() => onViewModeChange('compact')}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12.5px] font-semibold transition sm:min-h-[32px] ${
-                  viewMode === 'compact'
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Gọn</span>
-              </button>
-            </div>
+        <p role="status" className="text-[13.5px] text-muted tabular-nums">
+          {isLoading && totalCount === 0 ? (
+            <span>Đang tải danh sách công thức…</span>
+          ) : totalCount === 0 ? (
+            <span>0 công thức phù hợp</span>
+          ) : totalPages > 1 ? (
+            <>
+              Hiển thị{' '}
+              <strong className="font-semibold text-ink">
+                {startIndex}–{endIndex}
+              </strong>{' '}
+              / <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
+              công thức · Trang {safePage}/{totalPages}
+            </>
+          ) : (
+            <>
+              Hiển thị{' '}
+              <strong className="font-semibold text-ink">{totalCount}</strong>{' '}
+              công thức
+            </>
           )}
-        </div>
+        </p>
       </div>
 
       <div className="rounded-card border border-border bg-surface p-3 shadow-card sm:p-4">

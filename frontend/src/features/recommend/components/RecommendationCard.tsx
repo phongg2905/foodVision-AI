@@ -197,6 +197,9 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               <p className="mt-0.5 text-[12px] leading-snug text-muted">
                 Xếp hạng theo 4 tiêu chí (không phải % nguyên liệu sẵn có):
               </p>
+              {item.explanation_vi && (
+                <p className="mt-2 leading-relaxed text-ink">{item.explanation_vi}</p>
+              )}
               <dl className="mt-2.5 divide-y divide-border tabular-nums">
                 <div className="flex items-center justify-between gap-2 py-1.5">
                   <dt className="text-muted">Độ phủ nguyên liệu bắt buộc</dt>
