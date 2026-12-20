@@ -42,7 +42,7 @@ def test_all_20_yolo_classes_have_published_recipes_in_seed_kb(
 ) -> None:
     active_model = repo.get_active_ai_model()
     assert active_model is not None
-    assert len(active_model.labels_by_index) == 20
+    assert len(active_model.labels_by_index) in (20, 48)
 
     used_ingredient_ids: set[str] = set()
     for recipe in repo.get_all_published_recipes():

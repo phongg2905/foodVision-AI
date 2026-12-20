@@ -1,15 +1,15 @@
 {
   "model_id": "55555555-5555-4555-8555-555555555501",
-  "version": "yolo11m-foodvision-v1.2",
+  "version": "yolo11m-foodvision-48-v2.0",
   "family": "yolo11m",
   "training_backend": "ultralytics_gpu_imported",
-  "dataset_version": "food-ingredients-v1.0",
+  "dataset_version": "foodvision-yolo-48-v2.0.0",
   "dataset_manifest_sha256": "5eb7b1e7500127be479431abb0fd27a000d071aa7f63c6b77f8fc983390866e5",
-  "locked_eval_class_count": 20,
+  "locked_eval_class_count": 48,
   "artifact_ref": "weights/yolo/ingredients_best.pt",
-  "weights_sha256": "f37acbab26b2168f3e9adb45cabbebc6da7ce84babc9f11b8854c8ab5421cc1c",
-  "weights_size_bytes": 40592251,
-  "class_count": 20,
+  "weights_sha256": "d68d46c842e0b2b730e181f4b2d6332878bc1fc74cc6bacbd4c03fa1d466cc7d",
+  "weights_size_bytes": 40583340,
+  "class_count": 48,
   "confidence_threshold": 0.25,
   "review_threshold": 0.8,
   "status": "active",
@@ -29,16 +29,7 @@
     "nms_iou_threshold": 0.5
   },
   "pilot_metrics": {
-    "imported_from": "ingredients_best_v12_m640.pt",
-    "epochs_completed": 55,
-    "best_epoch": 39,
-    "best_fitness": 0.39965,
-    "close_mosaic_verified": true,
-    "val_map50_best": 0.648,
-    "val_map50_95_best": 0.4,
-    "test_map50": 0.6156,
-    "test_map50_95": 0.3614,
-    "ep55_final_max_weight_diff": 0.0
+    "imported_from": "ingredients_best_48_v20.pt"
   },
   "labels": [
     {
@@ -200,116 +191,259 @@
       "name_vi": "Bắp ngọt",
       "ingredient_id": "11111111-1111-4111-8111-111111111219",
       "category": "vegetable"
+    },
+    {
+      "class_index": 20,
+      "class_name": "banh_mi_burger",
+      "slug": "banh-mi-burger",
+      "name_vi": "Vỏ bánh Burger",
+      "ingredient_id": "11111111-1111-4111-8111-111111111305",
+      "category": "other"
+    },
+    {
+      "class_index": 21,
+      "class_name": "bi_dao",
+      "slug": "bi-dao",
+      "name_vi": "Bí đao",
+      "ingredient_id": "11111111-1111-4111-8111-111111111323",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 22,
+      "class_name": "bi_do",
+      "slug": "bi-do",
+      "name_vi": "Bí đỏ",
+      "ingredient_id": "11111111-1111-4111-8111-111111111314",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 23,
+      "class_name": "bo_lat",
+      "slug": "bo-lat",
+      "name_vi": "Bơ lạt",
+      "ingredient_id": "11111111-1111-4111-8111-111111111303",
+      "category": "other"
+    },
+    {
+      "class_index": 24,
+      "class_name": "bun_tuoi",
+      "slug": "bun-tuoi",
+      "name_vi": "Bún tươi",
+      "ingredient_id": "11111111-1111-4111-8111-111111111319",
+      "category": "other"
+    },
+    {
+      "class_index": 25,
+      "class_name": "ca_tim",
+      "slug": "ca-tim",
+      "name_vi": "Cà tím",
+      "ingredient_id": "11111111-1111-4111-8111-111111111324",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 26,
+      "class_name": "cai_thia",
+      "slug": "cai-thia",
+      "name_vi": "Cải thìa",
+      "ingredient_id": "11111111-1111-4111-8111-111111111313",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 27,
+      "class_name": "chanh",
+      "slug": "chanh",
+      "name_vi": "Chanh tươi",
+      "ingredient_id": "11111111-1111-4111-8111-111111111311",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 28,
+      "class_name": "cua_dong",
+      "slug": "cua-dong",
+      "name_vi": "Cua đồng",
+      "ingredient_id": "11111111-1111-4111-8111-111111111316",
+      "category": "seafood"
+    },
+    {
+      "class_index": 29,
+      "class_name": "dau_phong",
+      "slug": "dau-phong",
+      "name_vi": "Đậu phộng",
+      "ingredient_id": "11111111-1111-4111-8111-111111111327",
+      "category": "protein"
+    },
+    {
+      "class_index": 30,
+      "class_name": "dau_que",
+      "slug": "dau-que",
+      "name_vi": "Đậu que",
+      "ingredient_id": "11111111-1111-4111-8111-111111111322",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 31,
+      "class_name": "gia_do",
+      "slug": "gia-do",
+      "name_vi": "Giá đỗ",
+      "ingredient_id": "11111111-1111-4111-8111-111111111325",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 32,
+      "class_name": "hanh_tim",
+      "slug": "hanh-tim",
+      "name_vi": "Hành tím",
+      "ingredient_id": "11111111-1111-4111-8111-111111111310",
+      "category": "spice"
+    },
+    {
+      "class_index": 33,
+      "class_name": "la_chanh",
+      "slug": "la-chanh",
+      "name_vi": "Lá chanh",
+      "ingredient_id": "11111111-1111-4111-8111-111111111309",
+      "category": "spice"
+    },
+    {
+      "class_index": 34,
+      "class_name": "me_chua",
+      "slug": "me-chua",
+      "name_vi": "Me chua",
+      "ingredient_id": "11111111-1111-4111-8111-111111111320",
+      "category": "spice"
+    },
+    {
+      "class_index": 35,
+      "class_name": "mi_y",
+      "slug": "mi-y",
+      "name_vi": "Mì Ý",
+      "ingredient_id": "11111111-1111-4111-8111-111111111302",
+      "category": "other"
+    },
+    {
+      "class_index": 36,
+      "class_name": "mong_toi",
+      "slug": "mong-toi",
+      "name_vi": "Rau mồng tơi",
+      "ingredient_id": "11111111-1111-4111-8111-111111111318",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 37,
+      "class_name": "muc_tuoi",
+      "slug": "muc-tuoi",
+      "name_vi": "Mực tươi",
+      "ingredient_id": "11111111-1111-4111-8111-111111111315",
+      "category": "seafood"
+    },
+    {
+      "class_index": 38,
+      "class_name": "muop_huong",
+      "slug": "muop-huong",
+      "name_vi": "Mướp hương",
+      "ingredient_id": "11111111-1111-4111-8111-111111111326",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 39,
+      "class_name": "nghe",
+      "slug": "nghe",
+      "name_vi": "Nghệ tươi",
+      "ingredient_id": "11111111-1111-4111-8111-111111111308",
+      "category": "spice"
+    },
+    {
+      "class_index": 40,
+      "class_name": "pho_mai_cheddar",
+      "slug": "pho-mai-cheddar",
+      "name_vi": "Phô mai Cheddar",
+      "ingredient_id": "11111111-1111-4111-8111-111111111304",
+      "category": "other"
+    },
+    {
+      "class_index": 41,
+      "class_name": "rau_day",
+      "slug": "rau-day",
+      "name_vi": "Rau đay",
+      "ingredient_id": "11111111-1111-4111-8111-111111111317",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 42,
+      "class_name": "rau_muong",
+      "slug": "rau-muong",
+      "name_vi": "Rau muống",
+      "ingredient_id": "11111111-1111-4111-8111-111111111312",
+      "category": "vegetable"
+    },
+    {
+      "class_index": 43,
+      "class_name": "sa",
+      "slug": "sa",
+      "name_vi": "Sả",
+      "ingredient_id": "11111111-1111-4111-8111-111111111307",
+      "category": "spice"
+    },
+    {
+      "class_index": 44,
+      "class_name": "suon_heo",
+      "slug": "suon-heo",
+      "name_vi": "Sườn heo",
+      "ingredient_id": "11111111-1111-4111-8111-111111111321",
+      "category": "protein"
+    },
+    {
+      "class_index": 45,
+      "class_name": "thit_ba_chi",
+      "slug": "thit-ba-chi",
+      "name_vi": "Thịt ba chỉ",
+      "ingredient_id": "11111111-1111-4111-8111-111111111104",
+      "category": "protein"
+    },
+    {
+      "class_index": 46,
+      "class_name": "thit_bo",
+      "slug": "thit-bo",
+      "name_vi": "Thịt bò",
+      "ingredient_id": "11111111-1111-4111-8111-111111111301",
+      "category": "protein"
+    },
+    {
+      "class_index": 47,
+      "class_name": "xa_lach",
+      "slug": "xa-lach",
+      "name_vi": "Rau xà lách",
+      "ingredient_id": "11111111-1111-4111-8111-111111111306",
+      "category": "vegetable"
     }
   ],
-  "exported_at": "2026-11-30T14:29:19.511977+00:00",
+  "exported_at": "2026-12-16T06:29:05.171876+00:00",
   "calibration": {
     "enabled": true,
-    "method": "platt_scaling",
-    "temperature": 0.98954,
-    "platt_scale_a": 1.064674,
-    "platt_shift_b": -0.104199,
-    "per_class_params": {
-      "0": [
-        0.996375,
-        0.0
-      ],
-      "1": [
-        1.12,
-        -0.088368
-      ],
-      "2": [
-        1.00828,
-        -0.172209
-      ],
-      "3": [
-        1.12,
-        0.0
-      ],
-      "4": [
-        1.12,
-        0.0
-      ],
-      "5": [
-        1.12,
-        -0.007954
-      ],
-      "6": [
-        0.914467,
-        -0.275635
-      ],
-      "7": [
-        1.12,
-        0.0
-      ],
-      "8": [
-        0.74509,
-        -0.402891
-      ],
-      "9": [
-        0.988621,
-        -0.084305
-      ],
-      "10": [
-        0.889294,
-        -0.212253
-      ],
-      "11": [
-        1.12,
-        -0.199961
-      ],
-      "12": [
-        1.12,
-        0.0
-      ],
-      "13": [
-        1.07288,
-        0.0
-      ],
-      "14": [
-        1.014032,
-        -0.45619
-      ],
-      "15": [
-        1.12,
-        0.0
-      ],
-      "16": [
-        1.12,
-        0.0
-      ],
-      "17": [
-        1.12,
-        0.0
-      ],
-      "18": [
-        1.12,
-        -0.141589
-      ],
-      "19": [
-        0.655274,
-        -0.185736
-      ]
-    },
+    "method": "temperature_scaling",
+    "temperature": 0.547421,
+    "platt_scale_a": 1.616224,
+    "platt_shift_b": 0.517886,
+    "per_class_params": {},
     "fitted_on_split": "val",
-    "fitted_at_utc": "2026-11-30T14:48:31.508511+00:00",
-    "val_images_evaluated": 1470,
-    "val_detections_evaluated": 3156,
-    "val_nll_before": 0.519818,
-    "val_nll_after": 0.495762,
-    "val_ece_before": 0.042725,
-    "val_ece_after": 0.036253,
-    "val_high_conf_fp_before_tau80": 178,
-    "val_high_conf_fp_after_tau80": 107,
-    "test_images_evaluated": 1314,
-    "test_detections_evaluated": 3329,
-    "test_nll_before": 0.478731,
-    "test_nll_after": 0.473727,
-    "test_ece_before": 0.041217,
-    "test_ece_after": 0.037748,
-    "test_high_conf_fp_before_tau80": 144,
-    "test_high_conf_fp_after_tau80": 131,
-    "test_ood_high_conf_fp_before_tau80": 20,
-    "test_ood_high_conf_fp_after_tau80": 15
+    "fitted_at_utc": "2026-12-16T06:32:58.372439+00:00",
+    "val_images_evaluated": 180,
+    "val_detections_evaluated": 619,
+    "val_nll_before": 0.460775,
+    "val_nll_after": 0.419874,
+    "val_ece_before": 0.123424,
+    "val_ece_after": 0.062886,
+    "val_high_conf_fp_before_tau80": 5,
+    "val_high_conf_fp_after_tau80": 21,
+    "test_images_evaluated": 180,
+    "test_detections_evaluated": 543,
+    "test_nll_before": 0.451058,
+    "test_nll_after": 0.40077,
+    "test_ece_before": 0.146027,
+    "test_ece_after": 0.087554,
+    "test_high_conf_fp_before_tau80": 2,
+    "test_high_conf_fp_after_tau80": 14,
+    "test_ood_high_conf_fp_before_tau80": 0,
+    "test_ood_high_conf_fp_after_tau80": 0
   }
 }

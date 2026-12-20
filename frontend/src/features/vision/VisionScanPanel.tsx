@@ -324,7 +324,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
       data-testid="vision-scan-panel"
       className="fixed inset-0 z-modal flex items-center justify-center bg-ink/50 p-0 sm:p-4 backdrop-blur-[2px]"
     >
-      <div className="fv-safe-top fv-safe-bottom relative h-[100dvh] max-h-[100dvh] w-full max-w-3xl overflow-y-auto overscroll-contain border border-border bg-surface p-5 shadow-popover sm:h-auto sm:max-h-[90dvh] sm:rounded-hero sm:p-7">
+      <div className="fv-safe-top fv-safe-bottom relative h-[100dvh] max-h-[100dvh] w-full max-w-4xl overflow-y-auto overscroll-contain border border-border bg-surface p-5 shadow-popover sm:h-auto sm:max-h-[90dvh] sm:rounded-hero sm:p-7">
         <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
           <h2
             id="vision-dialog-title"
@@ -553,7 +553,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
         {detectResult?.scan_id && <p className="mt-3 text-sm text-muted">Lịch sử lưu kết quả nhận diện ban đầu. Các chỉnh sửa bạn xác nhận tại đây được dùng cho lần tìm món này.</p>}
         {detectResult && previewUrl && !isScanning && (
           <div className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-            <div className="md:col-span-6">
+            <div className="md:sticky md:top-0 md:col-span-6">
               <BoundingBoxStage
                 imageUrl={previewUrl}
                 imageAlt={selectedFile?.name || 'Ảnh nguyên liệu'}
@@ -696,43 +696,45 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
                                 onBlurCapture={() =>
                                   setHoveredIngredientId(null)
                                 }
-                                className="space-y-2 py-2.5"
+                                className="relative py-2"
                               >
-                                <label
-                                  htmlFor={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                  className="grid min-h-[48px] min-w-0 cursor-pointer grid-cols-[auto,minmax(0,1fr)] items-center gap-x-3"
-                                >
-                                  <input
-                                    id={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                    type="checkbox"
-                                    data-testid={`hitl-confirm-checkbox-${item.ingredient_id}`}
-                                    checked={isConfirmed}
-                                    onChange={() =>
-                                      handleToggleUncertain(item.ingredient_id)
-                                    }
-                                    className="row-span-2 h-5 w-5 shrink-0 rounded border-border-strong accent-primary"
-                                  />
-                                  <span className="block truncate text-[15px] font-medium text-ink">
-                                    {relabelOverlayInfo[item.ingredient_id]
-                                      ?.name_vi ?? item.name_vi}
-                                  </span>
-                                  <span
-                                    data-testid={
-                                      uIdx === 0
-                                        ? 'hitl-review-badge'
-                                        : undefined
-                                    }
-                                    className="block text-[12px] font-semibold text-warning"
+                                <div className="flex items-center justify-between gap-2">
+                                  <label
+                                    htmlFor={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                                    className="grid min-h-[42px] min-w-0 flex-1 cursor-pointer grid-cols-[auto,minmax(0,1fr)] items-center gap-x-3 pr-20"
                                   >
-                                    {isConfirmed ? 'Đã chọn' : 'Cần bạn xác nhận'}
-                                  </span>
-                                </label>
+                                    <input
+                                      id={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                                      type="checkbox"
+                                      data-testid={`hitl-confirm-checkbox-${item.ingredient_id}`}
+                                      checked={isConfirmed}
+                                      onChange={() =>
+                                        handleToggleUncertain(item.ingredient_id)
+                                      }
+                                      className="row-span-2 h-5 w-5 shrink-0 rounded border-border-strong accent-primary"
+                                    />
+                                    <span className="block truncate text-[15px] font-medium text-ink">
+                                      {relabelOverlayInfo[item.ingredient_id]
+                                        ?.name_vi ?? item.name_vi}
+                                    </span>
+                                    <span
+                                      data-testid={
+                                        uIdx === 0
+                                          ? 'hitl-review-badge'
+                                          : undefined
+                                      }
+                                      className="block text-[12px] font-semibold text-warning"
+                                    >
+                                      {isConfirmed ? 'Đã chọn' : 'Cần bạn xác nhận'}
+                                    </span>
+                                  </label>
+                                </div>
 
-                                <details className="w-full rounded-control-sm bg-canvas/70 px-3 py-1 text-[13px] text-muted">
-                                  <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-primary sm:min-h-[36px]">
+                                <details className="group text-[13px] text-muted">
+                                  <summary className="absolute right-0 top-2.5 flex min-h-[34px] cursor-pointer list-none items-center rounded-chip border border-border bg-canvas/80 px-2.5 text-[12.5px] font-semibold text-primary transition hover:border-primary hover:bg-primary-soft [&::-webkit-details-marker]:hidden">
                                     Sửa tên
                                   </summary>
-                                  <div className="space-y-2 pb-2 pt-1">
+                                  <div className="mt-2 space-y-2 rounded-control-sm bg-canvas/70 p-2.5">
                                     {validNonPantryIngredients.length > 8 && (
                                       <input
                                         type="search"
@@ -749,7 +751,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
                                           }))
                                         }
                                         placeholder="Gõ lọc tên nguyên liệu…"
-                                        className="min-h-[44px] w-full rounded-chip border border-border-strong bg-surface px-3 text-[13px] text-ink placeholder:text-muted sm:min-h-[36px]"
+                                        className="min-h-[38px] w-full rounded-chip border border-border-strong bg-surface px-3 text-[13px] text-ink placeholder:text-muted"
                                       />
                                     )}
                                     <select
@@ -762,7 +764,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
                                           e.target.value
                                         )
                                       }
-                                      className="min-h-[44px] w-full cursor-pointer rounded-chip border border-border-strong bg-surface px-3 py-1.5 text-[13.5px] font-medium text-ink sm:min-h-[38px]"
+                                      className="min-h-[38px] w-full cursor-pointer rounded-chip border border-border-strong bg-surface px-3 py-1.5 text-[13.5px] font-medium text-ink"
                                     >
                                       {!ingredientById.has(item.ingredient_id) && (
                                         <option value={item.ingredient_id}>
@@ -785,7 +787,7 @@ export const VisionScanPanel: React.FC<VisionScanPanelProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/95 pb-1 pt-3 backdrop-blur-sm">
                     <button
                       type="button"
                       onClick={handleManual}

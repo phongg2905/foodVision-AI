@@ -252,11 +252,21 @@ _cached_service: CLIPFallbackService | None = None
 
 
 def get_clip_fallback_service() -> CLIPFallbackService:
-    """FastAPI singleton dependency factory supporting VLM, OpenCLIP, or automatic failover."""
+    """FastAPI singleton dependency factory defaulting to 100% local offline OpenCLIP (`AI_OFFLINE_ONLY=true`)."""
     global _cached_service_key, _cached_service
-    vlm_base = (os.getenv("VLM_API_BASE_URL") or "").strip()
-    vlm_model = (os.getenv("VLM_MODEL_NAME") or "").strip()
-    vlm_key = (os.getenv("VLM_API_KEY") or os.getenv("OLLAMA_API_KEY") or "").strip()
+    ai_offline_only = os.getenv("AI_OFFLINE_ONLY", "true").strip().lower() not in {
+        "0",
+        "false",
+        "no",
+        "off",
+    }
+    vlm_base = "" if ai_offline_only else (os.getenv("VLM_API_BASE_URL") or "").strip()
+    vlm_model = "" if ai_offline_only else (os.getenv("VLM_MODEL_NAME") or "").strip()
+    vlm_key = (
+        ""
+        if ai_offline_only
+        else (os.getenv("VLM_API_KEY") or os.getenv("OLLAMA_API_KEY") or "").strip()
+    )
     clip_model = (os.getenv("CLIP_MODEL_NAME") or "ViT-B-32").strip()
     clip_pretrained = (
         os.getenv("CLIP_PRETRAINED") or "laion2b_s34b_b79k"
@@ -265,6 +275,7 @@ def get_clip_fallback_service() -> CLIPFallbackService:
     clip_device = (os.getenv("CLIP_DEVICE") or "").strip()
 
     key = (
+        str(ai_offline_only),
         vlm_base,
         vlm_model,
         vlm_key,
@@ -289,6 +300,17 @@ def get_clip_fallback_service() -> CLIPFallbackService:
                         "a photo of a person face or selfie",
                         "a photo of a car or street building",
                         "a blank document or text screenshot",
+                    ),
+                    ood_prompts=(
+                        "a close-up photo of a red pomegranate fruit",
+                        "a close-up photo of red strawberries",
+                        "a close-up photo of a whole red apple or green pear",
+                        "a top-down photo of a round brown fuzzy kiwi fruit",
+                        "a close-up photo of a green avocado fruit",
+                        "a close-up photo of a whole orange or yellow cantaloupe melon",
+                        "a close-up photo of walnuts hazelnuts almonds mixed nuts",
+                        "a close-up photo of purple or red grapes cluster",
+                        "a close-up photo of a brown coconut",
                     ),
                 )
                 if clip_model

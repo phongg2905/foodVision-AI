@@ -191,6 +191,7 @@ class _FallbackResultBuilderMixin:
                         needs_confirmation=True,
                         score_type=assessment.score_type,
                         is_calibrated_probability=False,
+                        bbox=assessment.boxes_by_id.get(kb_item.ingredient_id),
                     )
                 )
 

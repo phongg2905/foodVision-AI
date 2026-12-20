@@ -95,12 +95,20 @@ class OpenAICompatibleVLMProvider:
                 {
                     "role": "system",
                     "content": (
-                        "You are a kitchen food ingredient identifier. Return strict JSON with keys: "
+                        "You are a precise Vietnamese kitchen food ingredient identifier and 2D localizer. "
+                        "Return strict JSON with keys: "
                         "is_non_food (bool: true ONLY if zero food ingredients exist anywhere in the image; "
-                        "false whenever any food ingredient is visible, even with knives or cutting boards), "
+                        "false whenever any food ingredient is visible), "
                         "is_out_of_distribution (bool: true ONLY if food is present but matches none of the catalog), "
-                        "candidates (list of {ingredient_id, score} restricted strictly to matching catalog IDs "
-                        "visible in the image, with score in [0.5, 0.99] reflecting visual match strength)."
+                        "candidates (list of {ingredient_id, score, box_2d: [ymin, xmin, ymax, xmax]} restricted strictly "
+                        "to exact matching catalog IDs visible in the image, with score in [0.5, 0.99] and box_2d using "
+                        "0..1000 integer coordinates tightly bounding the main visible instance of that ingredient). "
+                        "Rules: (1) Carefully distinguish pale-pink raw chicken breast/poultry (thit-ga-song) from "
+                        "darker pink-red raw pork loin/meat (thit-heo-song / thit-ba-chi) and deep dark-red beef (thit-bo); "
+                        "if two distinct raw meat cuts are present, output each with its own exact box_2d. "
+                        "(2) Strict species match: NEVER map unlisted foreign fruits/vegetables (such as zucchini/courgette, "
+                        "avocado, pomegranate, strawberry, apple, pear, melon, kiwi, orange, coconut, nuts) to superficially "
+                        "similar catalog items like muop-huong, dua-leo, ca-chua, or ot-chuong."
                     ),
                 },
                 {
@@ -126,6 +134,7 @@ class OpenAICompatibleVLMProvider:
             )
             parsed = _extract_vlm_json(raw_resp)
             scores_by_id: dict[UUID, float] = {}
+            boxes_by_id: dict[UUID, tuple[float, float, float, float]] = {}
             for entry in parsed.get("candidates") or []:
                 if not isinstance(entry, Mapping):
                     continue
@@ -134,7 +143,13 @@ class OpenAICompatibleVLMProvider:
                 if cand_id in allowed_ids and isinstance(raw_score, (int, float)):
                     val = float(raw_score)
                     if math.isfinite(val):
-                        scores_by_id[cand_id] = max(-1.0, min(1.0, val))
+                        prev_score = scores_by_id.get(cand_id)
+                        clamped_val = max(-1.0, min(1.0, val))
+                        if prev_score is None or clamped_val >= prev_score:
+                            scores_by_id[cand_id] = clamped_val
+                            parsed_box = _parse_vlm_box_2d(entry.get("box_2d"))
+                            if parsed_box is not None:
+                                boxes_by_id[cand_id] = parsed_box
 
             has_strong_food = any(v >= 0.5 for v in scores_by_id.values())
             return ProviderAssessment(
@@ -143,6 +158,7 @@ class OpenAICompatibleVLMProvider:
                 score_type=ScoreMetricType.PROVIDER_RELEVANCE,
                 is_non_food=bool(parsed.get("is_non_food", False)) and not has_strong_food,
                 is_out_of_distribution=bool(parsed.get("is_out_of_distribution", False)) and not has_strong_food,
+                boxes_by_id=boxes_by_id,
             )
         except FallbackModelError:
             raise
@@ -181,7 +197,28 @@ class OpenAICompatibleVLMProvider:
             return data
 
 
-def _encode_rgb_for_vlm(rgb_image: np.ndarray, max_side: int = 448) -> tuple[str, str]:
+def _parse_vlm_box_2d(raw_box: Any) -> tuple[float, float, float, float] | None:
+    """Convert VLM `[ymin, xmin, ymax, xmax]` (0..1000 or 0..1) into normalized `(x1, y1, x2, y2)`."""
+    if not isinstance(raw_box, Sequence) or isinstance(raw_box, (str, bytes)) or len(raw_box) != 4:
+        return None
+    try:
+        vals = [float(v) for v in raw_box]
+    except (TypeError, ValueError):
+        return None
+    if not all(math.isfinite(v) for v in vals):
+        return None
+    ymin, xmin, ymax, xmax = vals
+    scale = 1.0 if max(abs(v) for v in vals) <= 1.05 else 1000.0
+    x1 = round(max(0.0, min(1.0, xmin / scale)), 5)
+    y1 = round(max(0.0, min(1.0, ymin / scale)), 5)
+    x2 = round(max(0.0, min(1.0, xmax / scale)), 5)
+    y2 = round(max(0.0, min(1.0, ymax / scale)), 5)
+    if x2 - x1 < 0.02 or y2 - y1 < 0.02:
+        return None
+    return (x1, y1, x2, y2)
+
+
+def _encode_rgb_for_vlm(rgb_image: np.ndarray, max_side: int = 768) -> tuple[str, str]:
     buf = BytesIO()
     pil_img = Image.fromarray(rgb_image)
     try:

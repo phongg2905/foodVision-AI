@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
 import logging
+import os
 from pathlib import Path
 import pickle
 import threading
@@ -207,6 +208,134 @@ class UltralyticsYOLOBackend:
     # - Chạy forward pass dưới khóa `_predict_lock`, đọc tensor `boxes.cls`, `boxes.conf`
     #   và tọa độ chuẩn hóa `xyxyn` sang danh sách `RawBoxPrediction`.
     # ==========================================================================
+    @staticmethod
+    def _extract_result_boxes(res_item: Any) -> list[RawBoxPrediction]:
+        if res_item is None or getattr(res_item, "boxes", None) is None:
+            return []
+        boxes = res_item.boxes
+        if len(boxes) == 0:
+            return []
+        cls_list = boxes.cls.detach().cpu().to(dtype=int).tolist()
+        conf_list = boxes.conf.detach().cpu().tolist()
+        xyxyn_list = boxes.xyxyn.detach().cpu().tolist()
+        return [
+            RawBoxPrediction(
+                class_id=int(cls_id),
+                confidence=float(raw_conf),
+                x1=float(coords[0]),
+                y1=float(coords[1]),
+                x2=float(coords[2]),
+                y2=float(coords[3]),
+                normalized=True,
+            )
+            for cls_id, raw_conf, coords in zip(cls_list, conf_list, xyxyn_list, strict=True)
+        ]
+
+    @staticmethod
+    def _fuse_multiscale_predictions(
+        global_preds: list[RawBoxPrediction],
+        tile_preds: list[RawBoxPrediction],
+        *,
+        iou_threshold: float = 0.55,
+    ) -> list[RawBoxPrediction]:
+        """Fuse global + SAHI tile boxes with multi-scale consensus boost and agnostic NMS."""
+        if not tile_preds and len(global_preds) <= 1:
+            return global_preds
+
+        def _box_iou(a: RawBoxPrediction, b: RawBoxPrediction) -> float:
+            ix1 = max(a.x1, b.x1)
+            iy1 = max(a.y1, b.y1)
+            ix2 = min(a.x2, b.x2)
+            iy2 = min(a.y2, b.y2)
+            iw = max(0.0, ix2 - ix1)
+            ih = max(0.0, iy2 - iy1)
+            inter = iw * ih
+            if inter <= 0.0:
+                return 0.0
+            area_a = max(0.0, a.x2 - a.x1) * max(0.0, a.y2 - a.y1)
+            area_b = max(0.0, b.x2 - b.x1) * max(0.0, b.y2 - b.y1)
+            union = area_a + area_b - inter
+            return inter / union if union > 0.0 else 0.0
+
+        boosted_global: list[RawBoxPrediction] = []
+        for g_pred in global_preds:
+            has_tile_agreement = any(
+                t_pred.class_id == g_pred.class_id and _box_iou(g_pred, t_pred) >= 0.45
+                for t_pred in tile_preds
+            )
+            if has_tile_agreement:
+                boosted_global.append(
+                    RawBoxPrediction(
+                        class_id=g_pred.class_id,
+                        confidence=min(0.98, round(g_pred.confidence + 0.04, 5)),
+                        x1=g_pred.x1,
+                        y1=g_pred.y1,
+                        x2=g_pred.x2,
+                        y2=g_pred.y2,
+                        normalized=True,
+                    )
+                )
+            else:
+                boosted_global.append(g_pred)
+
+        candidates = sorted(
+            [*boosted_global, *tile_preds],
+            key=lambda p: p.confidence,
+            reverse=True,
+        )
+        strong_classes = {
+            p.class_id
+            for p in candidates
+            if p.confidence >= 0.65 and (p.x2 - p.x1) * (p.y2 - p.y1) >= 0.008
+        }
+        kept: list[RawBoxPrediction] = []
+        for cand in candidates:
+            area_c = max(1e-6, (cand.x2 - cand.x1) * (cand.y2 - cand.y1))
+            if (
+                cand.class_id in strong_classes
+                and area_c < 0.0095
+                and cand.confidence < 0.62
+            ):
+                continue
+            suppressed = False
+            for existing in kept:
+                area_e = max(1e-6, (existing.x2 - existing.x1) * (existing.y2 - existing.y1))
+                iou_val = _box_iou(cand, existing)
+                if iou_val > iou_threshold:
+                    suppressed = True
+                    break
+                ix1 = max(cand.x1, existing.x1)
+                iy1 = max(cand.y1, existing.y1)
+                ix2 = min(cand.x2, existing.x2)
+                iy2 = min(cand.y2, existing.y2)
+                inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+                contain_ratio = inter / area_c
+                if cand.class_id == existing.class_id and (
+                    iou_val >= 0.40 or contain_ratio >= 0.68
+                ):
+                    suppressed = True
+                    break
+                if (
+                    cand.class_id != existing.class_id
+                    and (
+                        iou_val >= 0.50
+                        or (contain_ratio >= 0.72 and area_c >= 0.22 * area_e)
+                    )
+                    and existing.confidence >= max(0.62, cand.confidence + 0.15)
+                ):
+                    suppressed = True
+                    break
+            if not suppressed:
+                kept.append(cand)
+        return kept
+
+    # ==========================================================================
+    # THUẬT TOÁN: Suy luận Tiến YOLO Đa Tỷ Lệ (Global + SAHI 2x2 Batch Tiling)
+    # - Chạy Pass 1 toàn ảnh ở độ phân giải thích ứng (`640`/`960`) kèm `agnostic_nms`.
+    # - Với ảnh lớn phức tạp (`>= 720px`) có dưới 6 lớp tự tin cao, chạy thêm 1 lô 4 lát cắt
+    #   góc chồng lấp 22% (`SAHI 2x2 Quadrant Batch`), chiếu ngược tọa độ về `[0, 1]`,
+    #   thưởng điểm đồng thuận đa tỷ lệ và hợp nhất bằng NMS toàn cục (100% model tự train).
+    # ==========================================================================
     def predict_raw(
         self,
         rgb_image: np.ndarray,
@@ -226,6 +355,20 @@ class UltralyticsYOLOBackend:
                 if rgb_image.ndim == 3 and rgb_image.shape[2] == 3
                 else rgb_image
             )
+            h = int(bgr_image.shape[0]) if bgr_image.ndim >= 2 else 640
+            w = int(bgr_image.shape[1]) if bgr_image.ndim >= 2 else 640
+            raw_imgsz = os.getenv("YOLO_INFERENCE_IMGSZ", "").strip()
+            imgsz = (
+                max(320, int(raw_imgsz))
+                if raw_imgsz.isdigit()
+                else (832 if max(h, w) >= 512 else 640)
+            )
+            enable_tiling = os.getenv("YOLO_ENABLE_SAHI_TILING", "true").strip().lower() not in {
+                "0",
+                "false",
+                "no",
+                "off",
+            }
             inference_ctx = (
                 self._torch.inference_mode()
                 if self._torch is not None
@@ -235,31 +378,81 @@ class UltralyticsYOLOBackend:
                 results = self._model.predict(
                     source=bgr_image,
                     conf=confidence_threshold,
+                    imgsz=imgsz,
+                    iou=0.55,
+                    agnostic_nms=True,
                     verbose=False,
                 )
+                global_preds = self._extract_result_boxes(results[0] if results else None)
 
-        if not results or results[0].boxes is None:
-            return []
+                confident_classes = {
+                    p.class_id for p in global_preds if p.confidence >= 0.78
+                }
+                tile_preds: list[RawBoxPrediction] = []
+                if (
+                    enable_tiling
+                    and bgr_image.ndim == 3
+                    and h >= 480
+                    and w >= 480
+                    and max(h, w) >= 720
+                    and len(confident_classes) < 6
+                ):
+                    tile_windows = (
+                        (0, 0, int(round(w * 0.61)), int(round(h * 0.61))),
+                        (int(round(w * 0.39)), 0, w, int(round(h * 0.61))),
+                        (0, int(round(h * 0.39)), int(round(w * 0.61)), h),
+                        (int(round(w * 0.39)), int(round(h * 0.39)), w, h),
+                    )
+                    tile_crops = [
+                        np.ascontiguousarray(bgr_image[y0:y1, x0:x1])
+                        for x0, y0, x1, y1 in tile_windows
+                    ]
+                    tile_conf = max(float(confidence_threshold), 0.28)
+                    tile_results = self._model.predict(
+                        source=tile_crops,
+                        conf=tile_conf,
+                        imgsz=640,
+                        iou=0.55,
+                        agnostic_nms=True,
+                        verbose=False,
+                    )
+                    for (x0, y0, x1, y1), t_res in zip(
+                        tile_windows, tile_results or (), strict=False
+                    ):
+                        tw = max(1, x1 - x0)
+                        th = max(1, y1 - y0)
+                        for tp in self._extract_result_boxes(t_res):
+                            touches_inner_seam = (
+                                (x0 > 0 and tp.x1 <= 0.012)
+                                or (x1 < w and tp.x2 >= 0.988)
+                                or (y0 > 0 and tp.y1 <= 0.012)
+                                or (y1 < h and tp.y2 >= 0.988)
+                            )
+                            gx1 = max(0.0, min(1.0, (x0 + tp.x1 * tw) / float(w)))
+                            gy1 = max(0.0, min(1.0, (y0 + tp.y1 * th) / float(h)))
+                            gx2 = max(0.0, min(1.0, (x0 + tp.x2 * tw) / float(w)))
+                            gy2 = max(0.0, min(1.0, (y0 + tp.y2 * th) / float(h)))
+                            gw = gx2 - gx1
+                            gh = gy2 - gy1
+                            if gw < 0.015 or gh < 0.015:
+                                continue
+                            if gw * gh < 0.0028 and tp.confidence < 0.50:
+                                continue
+                            if touches_inner_seam and min(gw, gh) < 0.045:
+                                continue
+                            tile_preds.append(
+                                RawBoxPrediction(
+                                    class_id=tp.class_id,
+                                    confidence=tp.confidence,
+                                    x1=round(gx1, 5),
+                                    y1=round(gy1, 5),
+                                    x2=round(gx2, 5),
+                                    y2=round(gy2, 5),
+                                    normalized=True,
+                                )
+                            )
 
-        boxes = results[0].boxes
-        if len(boxes) == 0:
-            return []
-
-        cls_list = boxes.cls.detach().cpu().to(dtype=int).tolist()
-        conf_list = boxes.conf.detach().cpu().tolist()
-        xyxyn_list = boxes.xyxyn.detach().cpu().tolist()
-        return [
-            RawBoxPrediction(
-                class_id=int(cls_id),
-                confidence=float(raw_conf),
-                x1=float(coords[0]),
-                y1=float(coords[1]),
-                x2=float(coords[2]),
-                y2=float(coords[3]),
-                normalized=True,
-            )
-            for cls_id, raw_conf, coords in zip(cls_list, conf_list, xyxyn_list, strict=True)
-        ]
+        return self._fuse_multiscale_predictions(global_preds, tile_preds)
 
 
 class _CallableBackendAdapter:
