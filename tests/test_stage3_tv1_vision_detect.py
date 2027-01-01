@@ -297,6 +297,7 @@ def test_card20_item4_exif_rotation_gps_strip_and_endpoint_contracts(
         assert body["model_version"] in (
             "yolo11m-foodvision-v1.2",
             "yolo11m-foodvision-48-v2.0",
+            "yolo11l-foodvision-48-v3.0",
         )
         assert len(body["detections"]) == 3
         assert len(body["suggested_ingredients"]) == 2

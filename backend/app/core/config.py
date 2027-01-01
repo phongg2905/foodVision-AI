@@ -53,13 +53,13 @@ class Settings:
         default_factory=lambda: int(os.getenv("MIN_IMAGE_DIMENSION", "64"))
     )
     inference_timeout_seconds: float = field(
-        default_factory=lambda: float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "10.0"))
+        default_factory=lambda: float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "25.0"))
     )
     inference_timeout_ms: int = field(
         default_factory=lambda: int(
             os.getenv(
                 "INFERENCE_TIMEOUT_MS",
-                str(int(float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "10.0")) * 1000)),
+                str(int(float(os.getenv("INFERENCE_TIMEOUT_SECONDS", "25.0")) * 1000)),
             )
         )
     )

@@ -617,7 +617,6 @@ def run_clip_fallback_if_enabled(
                 yolo_meta_by_ing_id[UUID(lbl.ingredient_id)] = (idx_m, lbl.class_name)
 
         pruned_boxes: set[int] = set()
-        relabeled_boxes: dict[int, DetectedIngredientItem] = {}
         det_id_map = {id(d): i for i, d in enumerate(result.detections)}
 
         for det in weak_detections[: max(1, int(max_crops))]:
@@ -641,43 +640,21 @@ def run_clip_fallback_if_enabled(
                 ):
                     pruned_boxes.add(det_idx)
                     continue
-                if (
-                    fb_res.status == FallbackStatus.SUGGESTED
-                    and fb_res.candidates
-                    and fb_res.candidates[0].ingredient_id != det.ingredient_id
-                    and fb_res.candidates[0].similarity >= 0.29
-                ):
-                    top_c = fb_res.candidates[0]
-                    cls_id, cls_name = yolo_meta_by_ing_id.get(
-                        top_c.ingredient_id,
-                        (det.class_id, top_c.slug or det.label),
-                    )
-                    safe_sc = min(
-                        round(max(0.01, float(top_c.similarity)), 4),
-                        capped_ceiling,
-                    )
-                    relabeled_boxes[det_idx] = DetectedIngredientItem(
-                        class_id=cls_id,
-                        label=cls_name,
-                        confidence=safe_sc,
-                        calibrated_confidence=safe_sc,
-                        is_calibrated=False,
-                        bounding_box=det.bounding_box,
-                        model_version=det.model_version,
-                        needs_confirmation=True,
-                        confirmation_status="needs_confirmation",
-                        ingredient_id=top_c.ingredient_id,
-                        ingredient_name_vi=top_c.name_vi,
-                    )
-            _merge_fallback_result(fb_res)
+            if not is_real_photo or (
+                fb_res.status == FallbackStatus.SUGGESTED
+                and fb_res.candidates
+                and float(fb_res.candidates[0].similarity) >= 0.36
+            ):
+                _merge_fallback_result(fb_res)
+            else:
+                fallback_results.append(fb_res)
 
-        if pruned_boxes or relabeled_boxes:
-            updated_dets: list[DetectedIngredientItem] = []
-            for idx_d, d_item in enumerate(result.detections):
-                if idx_d in pruned_boxes:
-                    continue
-                updated_dets.append(relabeled_boxes.get(idx_d, d_item))
-            result.detections = updated_dets
+        if pruned_boxes:
+            result.detections = [
+                d_item
+                for idx_d, d_item in enumerate(result.detections)
+                if idx_d not in pruned_boxes
+            ]
             merged_by_id = {}
             for d_item in result.detections:
                 if d_item.ingredient_id is None or not d_item.ingredient_name_vi:

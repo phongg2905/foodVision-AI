@@ -192,6 +192,8 @@ class UltralyticsYOLOBackend:
                 ) from exc
 
             try:
+                if not torch.cuda.is_available():
+                    torch.set_num_threads(min(4, os.cpu_count() or 4))
                 self._model = YOLO(str(self._artifact_path))
                 self._torch = torch
             except Exception as exc:
@@ -317,11 +319,12 @@ class UltralyticsYOLOBackend:
                     break
                 if (
                     cand.class_id != existing.class_id
+                    and area_e <= 0.55
                     and (
-                        iou_val >= 0.50
-                        or (contain_ratio >= 0.72 and area_c >= 0.22 * area_e)
+                        iou_val >= 0.55
+                        or (contain_ratio >= 0.78 and area_c >= 0.30 * area_e)
                     )
-                    and existing.confidence >= max(0.62, cand.confidence + 0.15)
+                    and existing.confidence >= max(0.65, cand.confidence + 0.15)
                 ):
                     suppressed = True
                     break
@@ -363,12 +366,8 @@ class UltralyticsYOLOBackend:
                 if raw_imgsz.isdigit()
                 else (832 if max(h, w) >= 512 else 640)
             )
-            enable_tiling = os.getenv("YOLO_ENABLE_SAHI_TILING", "true").strip().lower() not in {
-                "0",
-                "false",
-                "no",
-                "off",
-            }
+            tiling_env = os.getenv("YOLO_ENABLE_SAHI_TILING", "true").strip().lower()
+            enable_tiling = tiling_env not in {"0", "false", "no", "off"}
             inference_ctx = (
                 self._torch.inference_mode()
                 if self._torch is not None
@@ -422,6 +421,9 @@ class UltralyticsYOLOBackend:
                         tw = max(1, x1 - x0)
                         th = max(1, y1 - y0)
                         for tp in self._extract_result_boxes(t_res):
+                            tp_area = max(0.0, tp.x2 - tp.x1) * max(0.0, tp.y2 - tp.y1)
+                            if tp_area >= 0.78:
+                                continue
                             touches_inner_seam = (
                                 (x0 > 0 and tp.x1 <= 0.012)
                                 or (x1 < w and tp.x2 >= 0.988)

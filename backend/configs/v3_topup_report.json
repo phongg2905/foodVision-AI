@@ -1,0 +1,29 @@
+{
+  "zip_path": "D:\\Đại học\\Năm 4 kì I\\Phát triển các hệ thống thông minh\\foodVision AI\\datasets\\processed\\v3_topup_10_weak_classes.zip",
+  "zip_size_mb": 66.14,
+  "total_images": 443,
+  "splits": {
+    "train": 379,
+    "val": 64
+  },
+  "per_class_images": {
+    "2": 60,
+    "6": 24,
+    "7": 58,
+    "9": 74,
+    "13": 16,
+    "37": 78,
+    "38": 78,
+    "40": 55
+  },
+  "per_class_boxes": {
+    "2": 141,
+    "6": 24,
+    "7": 221,
+    "9": 184,
+    "13": 16,
+    "37": 180,
+    "38": 78,
+    "40": 223
+  }
+}
