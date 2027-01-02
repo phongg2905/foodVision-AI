@@ -367,8 +367,13 @@ def run_full_stage5_yolo_evaluation(
             "precision": eval_summary.precision,
             "recall": eval_summary.recall,
             "f1": eval_summary.f1,
+            "macro_f1": eval_summary.macro_f1,
+            "micro_f1": eval_summary.micro_f1,
+            "micro_precision": eval_summary.micro_precision,
+            "micro_recall": eval_summary.micro_recall,
             "map50": eval_summary.map50,
             "map50_95": eval_summary.map50_95,
+            "bootstrap_ci_95": eval_summary.bootstrap_ci_95,
             "per_class": [m.to_dict() for m in eval_summary.per_class],
             "confusion_labels": list(eval_summary.confusion_labels),
             "confusion_matrix": eval_summary.confusion_matrix,
@@ -397,6 +402,7 @@ def run_full_stage5_yolo_evaluation(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Stage 5 independent YOLO test evaluation & PERF-01.")
     parser.add_argument("--dataset-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument("--dataset-manifest", type=Path, default=DEFAULT_TRACKED_MANIFEST)
     parser.add_argument("--weights-path", type=Path, default=DEFAULT_WEIGHTS_PATH)
     parser.add_argument("--output-json", type=Path, default=DEFAULT_EVAL_REPORT_JSON)
     parser.add_argument("--latency-requests", type=int, default=30)
@@ -405,6 +411,7 @@ def main() -> int:
 
     report = run_full_stage5_yolo_evaluation(
         dataset_dir=args.dataset_dir,
+        dataset_manifest_path=args.dataset_manifest,
         weights_path=args.weights_path,
         output_json_path=args.output_json,
         latency_requests=args.latency_requests,

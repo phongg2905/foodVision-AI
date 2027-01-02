@@ -66,3 +66,13 @@
 | `45` | `thit_ba_chi` | Thịt ba chỉ | `protein` | 240 | 418 | 100 | 85 | **603** | STRONG (>=200 boxes) |
 | `46` | `thit_bo` | Thịt bò | `protein` | 340 | 384 | 74 | 82 | **540** | STRONG (>=200 boxes) |
 | `47` | `xa_lach` | Rau xà lách | `vegetable` | 202 | 146 | 31 | 34 | **211** | STRONG (>=200 boxes) |
+
+## 3. Đánh giá Kiểm định 48 Lớp (`[006]`) & Nâng cấp Data-Centric v3.0 (`[007]`–`[010]`)
+
+- **Hiệu chỉnh Bất đẳng thức Jensen trên Macro-F1 (`[006]`):** `scripts/yolo_eval_metrics.py` và `backend/configs/yolo_48_test_evaluation_report.json` đã tách rõ **Macro-F1 chuẩn** $\frac{1}{C}\sum_c F_{1,c} = 0.7346$ (Bootstrap 95% CI `[0.6775, 0.7908]`) và **Micro-F1** $= 0.7302$ (`Micro-P = 0.7503`, `Micro-R = 0.7113`), loại bỏ sai số lạm phát `+1.88 pp` của phép tính cũ $H(\bar{P}, \bar{R}) = 0.7534$.
+- **Minh bạch phạm vi mẫu (`[006]`, `NFR-11`):** Số liệu hiện lưu trong `yolo_48_test_evaluation_report.json` (`mAP@50 = 0.7109`, Bootstrap 95% CI `[0.6413, 0.7770]`, `mAP@50:95 = 0.5135`, CI `[0.4494, 0.5759]`) được đo trên tập con phân tầng **`293 / 1,277` ảnh (`22.9%`)** (trong đó 11 lớp có `n_test = 7`, Wilson 95% CI `[0.646, 1.000]`). Khi chạy trên GPU Colab/Kaggle có đủ tập `test` bị khóa (`1,277` ảnh, `3,986` boxes, `165` ảnh OOD), chạy `python scripts/evaluate_yolo_test.py --weights backend/weights/yolo/ingredients_best.pt --dataset-dir datasets/processed/food-ingredients-48-v2 --report-out backend/configs/yolo_48_test_evaluation_report.json` để cập nhật bảng đánh giá toàn phần 100% kèm Bootstrap 95% CI.
+- **Khắc phục pipeline dữ liệu v3.0 (`[007]`–`[010]`):**
+  - `[007]`: Áp trần theo số box `MAX_BOXES_PER_CLASS = 1200` (chống lớp `me_chua` `3,789` box lấn át gradient) kết hợp **Instance-level Copy-Paste** riêng trên tập `train` cho 6 lớp hiếm cảnh (`< 70` cảnh: `rau_day`, `mong_toi`, `bo_lat`, `muop_huong`, `dau_que`, `hanh_tim`).
+  - `[008]`: Gom cụm cận trùng lặp xuyên kho bằng 64-bit 2D DCT `pHash` (`Hamming <= 6`, kể cả lật ngang) + OpenCLIP cosine (`>= 0.95`) với **Union-Find** (`scripts/dedup_clustering.py`), chia tập tuyệt đối theo `global_cluster_id` và kiểm toán thực nghiệm `cross_split_phash_leaks == 0` (không còn gán cứng `0`).
+  - `[009]`: Thay bộ chia đơn nhãn bằng **Sechidis et al. (2011) đa nhãn** (`assign_scenes_stratified`) theo số box trên 48 lớp, giữ tỷ lệ cân bằng `val/test < 1.35x` (thay cho lệch tới `3.43x` ở `muc_tuoi`) và khóa phiên bản `foodvision-yolo-48-v3.0.0`.
+  - `[010]`: Mở rộng bộ lọc gia vị `FORBIDDEN_PANTRY_NAMES` đa ngôn ngữ Việt–Anh–Indo (`muoi`, `nuoc mam`, `dau an`, `duong`, `tieu`, `garam`, `gula`, `minyak`, `kecap`, `sauce`...) với kiểm đếm thực nghiệm `pantry_leakage_boxes == 0` theo `BR-12`.

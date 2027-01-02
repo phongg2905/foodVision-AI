@@ -32,7 +32,9 @@ from scripts.evaluate_yolo_test import (  # noqa: E402
 from scripts.yolo_dataset_core import DEFAULT_OUT_DIR, DEFAULT_TRACKED_MANIFEST  # noqa: E402
 from scripts.yolo_eval_metrics import (  # noqa: E402
     compute_ap_101pt_vec,
+    compute_bootstrap_ci_95,
     compute_iou_matrix_vec,
+    compute_wilson_ci_95,
     evaluate_detections_nfr11,
 )
 
@@ -136,6 +138,25 @@ def test_nfr11_forbids_dropping_weak_classes_and_builds_confusion_matrix() -> No
         "pred_class": "egg",
         "count": 1,
     }
+
+    # [006] Jensen inequality fix: Macro-F1 MUST equal mean(F1_c), NOT inflated H(mean_P, mean_R)
+    expected_macro_f1 = round(float(np.mean([m.f1 for m in summary.per_class])), 4)
+    assert summary.macro_f1 == pytest.approx(expected_macro_f1, abs=1e-4)
+    assert summary.f1 == summary.macro_f1
+    harmonic_of_means = (
+        2.0 * summary.precision * summary.recall / (summary.precision + summary.recall)
+        if (summary.precision + summary.recall) > 0
+        else 0.0
+    )
+    assert summary.macro_f1 <= harmonic_of_means + 1e-4
+    assert 0.0 <= summary.micro_f1 <= 1.0
+    assert summary.bootstrap_ci_95 is not None
+    assert summary.bootstrap_ci_95["map50"][0] <= summary.map50 <= summary.bootstrap_ci_95["map50"][1]
+
+    # Small-sample Wilson 95% CI sanity check (7/7 -> [0.6457, 1.0])
+    lo_w, hi_w = compute_wilson_ci_95(7, 7)
+    assert 0.64 <= lo_w <= 0.65 and hi_w == 1.0
+    assert compute_bootstrap_ci_95(summary.per_class)["macro_f1"] == summary.bootstrap_ci_95["macro_f1"]
 
 
 def test_perf01_30_consecutive_detect_requests_meet_latency_sla() -> None:
