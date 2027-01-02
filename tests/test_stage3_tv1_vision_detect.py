@@ -51,8 +51,10 @@ from app.ai.clip_fallback import (
 from app.ai.image_processor import preprocess_uploaded_image
 from app.ai.yolo_detector import (
     BBox,
+    DetectorConfigurationError,
     LabelMappingEntry,
     RawBoxPrediction,
+    TemperatureScalingCalibrator,
     UltralyticsYOLOBackend,
     YOLODetector,
     compute_iou,
@@ -65,11 +67,14 @@ from app.core.seed_fixtures import (
     ING_CA_CHUA,
     ING_DAU_HU,
     ING_TRUNG_GA,
+    MODEL_YOLO_48_V2,
+    MODEL_YOLO_48_V2_SHA256,
     MODEL_YOLO_V1_SHA256,
 )
 
 WEIGHTS_PATH = REPO_ROOT / "backend" / "weights" / "yolo" / "ingredients_best.pt"
 ARTIFACT_MANIFEST_PATH = REPO_ROOT / "backend" / "configs" / "yolo_model_artifact.json"
+DATASET_48_MANIFEST_PATH = REPO_ROOT / "backend" / "configs" / "dataset_48_manifest.json"
 SEED_SQL_PATH = REPO_ROOT / "supabase" / "seed.sql"
 
 
@@ -105,19 +110,59 @@ def test_card20_item1_yolo_weights_and_sha256_manifest() -> None:
 
     manifest = json.loads(ARTIFACT_MANIFEST_PATH.read_text(encoding="utf-8"))
     assert manifest["weights_sha256"] == actual_sha256
+    assert manifest["weights_sha256"] == MODEL_YOLO_48_V2_SHA256
     assert manifest["weights_sha256"] == MODEL_YOLO_V1_SHA256
+    assert manifest["model_id"] == MODEL_YOLO_48_V2
     assert manifest["artifact_ref"] == "weights/yolo/ingredients_best.pt"
-    assert manifest["class_count"] in (20, 48)
+    assert manifest["class_count"] == 48
     assert len(manifest["labels"]) == manifest["class_count"]
+
+    ds48_manifest = json.loads(DATASET_48_MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert manifest["dataset_manifest_sha256"] == ds48_manifest["manifest_sha256"]
+    assert manifest["dataset_manifest_sha256"] != "5eb7b1e7500127be479431abb0fd27a000d071aa7f63c6b77f8fc983390866e5"
 
     seed_sql = SEED_SQL_PATH.read_text(encoding="utf-8")
     assert actual_sha256 in seed_sql
     assert "'weights/yolo/ingredients_best.pt'" in seed_sql
 
-    # Verify UltralyticsYOLOBackend loads the local `.pt` checkpoint and runs inference
+    # Verify UltralyticsYOLOBackend loads standalone (backward-compatible) AND with strict SHA-256 + class verification
     runner = UltralyticsYOLOBackend(WEIGHTS_PATH)
     runner.load()
     assert runner.is_loaded
+    expected_names = {int(item["class_index"]): str(item["class_name"]) for item in manifest["labels"]}
+    strict_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256=actual_sha256,
+        expected_class_names=expected_names,
+    )
+    strict_runner.load()
+    assert strict_runner.is_loaded
+    assert len(strict_runner._model.names) == manifest["class_count"] == 48
+
+    # Negative guard [001]: SHA-256 mismatch MUST raise 503 MODEL_NOT_READY before loading weights
+    bad_hash_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256="0" * 64,
+        expected_class_names=expected_names,
+    )
+    with pytest.raises(DetectorConfigurationError) as exc_sha:
+        bad_hash_runner.load()
+    assert exc_sha.value.status_code == 503
+    assert exc_sha.value.code == "MODEL_NOT_READY"
+    assert exc_sha.value.details["reason"] == "weights_sha256_mismatch"
+
+    # Negative guard [001]: class count / label map mismatch MUST raise 503 MODEL_NOT_READY
+    bad_nc_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256=actual_sha256,
+        expected_class_names={k: v for k, v in expected_names.items() if k < 20},
+    )
+    with pytest.raises(DetectorConfigurationError) as exc_nc:
+        bad_nc_runner.load()
+    assert exc_nc.value.status_code == 503
+    assert exc_nc.value.code == "MODEL_NOT_READY"
+    assert exc_nc.value.details["reason"] == "model_class_count_mismatch"
+    assert not bad_nc_runner.is_loaded
     # CONFLICT-RESOLVED: Hard-negative-trained YOLO11m (17.5% background ratio) cleanly suppresses
     # false positives on solid blank gray OOD inputs; verify both OOD blank safety and a real
     # bundled ingredient sample (`frontend/public/samples/basket-hitl.jpg`) forward pass.
@@ -454,3 +499,85 @@ def test_card20_gpu_weights_importer_and_warm_detector_cache() -> None:
                 assert det1 is det2
     finally:
         shutil.rmtree(scratch_dir, ignore_errors=True)
+
+
+def test_item003_calibrated_confidence_parity_in_detect_response_and_predict() -> None:
+    """[003]: `detections[].confidence` MUST match `suggested_ingredients[].max_confidence` (calibrated)."""
+    calibrator = TemperatureScalingCalibrator(temperature=1.5)
+    raw_conf = 0.85
+    expected_cal = round(calibrator.calibrate(raw_conf), 4)
+    assert expected_cal < 0.80  # Compressed below HITL tau = 0.80 by T = 1.5
+
+    mapping = {
+        0: LabelMappingEntry(0, "tomato", UUID(ING_CA_CHUA), "Cà chua", category="vegetable"),
+    }
+    raw_boxes = [
+        RawBoxPrediction(class_id=0, confidence=raw_conf, x1=0.10, y1=0.10, x2=0.50, y2=0.50),
+    ]
+    detector = YOLODetector(
+        model_version="yolo11m-foodvision-48-v2.0",
+        confidence_threshold=0.25,
+        review_threshold=0.80,
+        nms_iou_threshold=0.50,
+        calibrator=calibrator,
+        inference_backend=lambda _img, _thr: raw_boxes,
+        class_mapping=mapping,
+    )
+    try:
+        img_bytes = _make_image_bytes(120, 90)
+        res = detector.detect_from_bytes(img_bytes)
+        resp = res.to_detect_response(review_threshold=0.80)
+
+        assert len(resp.detections) == 1
+        assert len(resp.suggested_ingredients) == 1
+        assert resp.detections[0].confidence == resp.suggested_ingredients[0].max_confidence
+        assert resp.detections[0].confidence == pytest.approx(expected_cal, abs=1e-4)
+        assert resp.detections[0].needs_confirmation is True
+        assert len(resp.clear_ingredients) == 0
+        assert len(resp.uncertain_ingredients) == 1
+
+        # Backward-compatible `predict()` adapter must also return calibrated confidence
+        rgb = np.full((90, 120, 3), 180, dtype=np.uint8)
+        schema_dets = detector.predict(rgb)
+        assert len(schema_dets) == 1
+        assert schema_dets[0].confidence == pytest.approx(expected_cal, abs=1e-4)
+        assert schema_dets[0].needs_confirmation is True
+    finally:
+        detector.close()
+
+
+def test_item012_classwise_wbf_no_bonus_keeps_small_and_overlapping_distinct_classes() -> None:
+    """[012]: Class-wise WBF fuses coordinates without +0.04 bonus, keeps small boxes & distinct overlaps."""
+    # 1. Two overlapping tomato boxes (global + tile): exact WBF weighted coords & zero +0.04 inflation
+    g_tomato = RawBoxPrediction(class_id=0, confidence=0.80, x1=0.10, y1=0.10, x2=0.50, y2=0.50)
+    t_tomato = RawBoxPrediction(class_id=0, confidence=0.60, x1=0.12, y1=0.12, x2=0.52, y2=0.52)
+    # 2. Small garlic box (< 0.0095 area = 0.05 x 0.05 = 0.0025) MUST NOT be dropped
+    small_garlic = RawBoxPrediction(class_id=5, confidence=0.55, x1=0.80, y1=0.80, x2=0.85, y2=0.85)
+    # 3. Non-conflicting overlapping distinct ingredient (scallion on tomato, IoU ~ 0.69) MUST be kept
+    overlap_scallion = RawBoxPrediction(class_id=17, confidence=0.72, x1=0.12, y1=0.12, x2=0.48, y2=0.48)
+    # 4. Conflicting pork pair at IoU >= 0.80 (raw_pork=13 vs thit_ba_chi=45) keeps only higher-conf box
+    pork_main = RawBoxPrediction(class_id=13, confidence=0.88, x1=0.55, y1=0.10, x2=0.90, y2=0.45)
+    pork_conflict = RawBoxPrediction(class_id=45, confidence=0.62, x1=0.56, y1=0.11, x2=0.90, y2=0.45)
+
+    fused = UltralyticsYOLOBackend._fuse_multiscale_predictions(
+        [g_tomato, small_garlic, overlap_scallion, pork_main],
+        [t_tomato, pork_conflict],
+    )
+    by_cls = {p.class_id: p for p in fused}
+
+    assert set(by_cls.keys()) == {0, 5, 13, 17}  # 45 suppressed at IoU >= 0.80; 5 and 17 preserved!
+    expected_x1 = (0.80 * 0.10 + 0.60 * 0.12) / (0.80 + 0.60)
+    expected_x2 = (0.80 * 0.50 + 0.60 * 0.52) / (0.80 + 0.60)
+    assert by_cls[0].confidence == pytest.approx(0.80, abs=1e-5)  # NO +0.04 bonus!
+    assert by_cls[0].x1 == pytest.approx(expected_x1, abs=1e-4)
+    assert by_cls[0].x2 == pytest.approx(expected_x2, abs=1e-4)
+    assert by_cls[5].confidence == pytest.approx(0.55, abs=1e-5)
+    assert by_cls[17].confidence == pytest.approx(0.72, abs=1e-5)
+
+    # 5. Chopped SAHI 2x2 seam fragment (x1=0.39, y1=0.39) inside a same-class global box MUST NOT duplicate
+    g_peanut = RawBoxPrediction(class_id=29, confidence=0.83, x1=0.04, y1=0.36, x2=0.69, y2=0.72)
+    t_peanut_seam = RawBoxPrediction(class_id=29, confidence=0.85, x1=0.39, y1=0.39, x2=0.77, y2=0.73)
+    fused_peanuts = UltralyticsYOLOBackend._fuse_multiscale_predictions([g_peanut], [t_peanut_seam])
+    assert len(fused_peanuts) == 1
+    assert fused_peanuts[0].x1 == pytest.approx(0.04, abs=1e-4)
+    assert fused_peanuts[0].confidence == pytest.approx(0.83, abs=1e-5)

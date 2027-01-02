@@ -70,6 +70,65 @@ class DetectionEvalSummary:
     confusion_matrix: list[list[int]]
     confusion_labels: tuple[str, ...]
     top_confused_pairs: list[dict[str, Any]]
+    macro_f1: float = 0.0
+    micro_f1: float = 0.0
+    micro_precision: float = 0.0
+    micro_recall: float = 0.0
+    bootstrap_ci_95: dict[str, list[float]] | None = None
+
+
+# THUẬT TOÁN: Khoảng tin cậy Wilson 95% (Wilson Score Interval) cho tỷ lệ mẫu nhỏ (`[006]`)
+# Độ phức tạp: Time O(1), Space O(1).
+def compute_wilson_ci_95(successes: int, trials: int, z: float = 1.959964) -> tuple[float, float]:
+    """Compute exact 95% Wilson score confidence interval for small-sample class precision/recall."""
+    if trials <= 0:
+        return (0.0, 0.0)
+    p_hat = successes / float(trials)
+    z2 = z * z
+    denom = 1.0 + z2 / float(trials)
+    center = (p_hat + z2 / (2.0 * float(trials))) / denom
+    half_width = (z * np.sqrt((p_hat * (1.0 - p_hat) + z2 / (4.0 * float(trials))) / float(trials))) / denom
+    return (round(max(0.0, float(center - half_width)), 4), round(min(1.0, float(center + half_width)), 4))
+
+
+# THUẬT TOÁN: Khoảng tin cậy Bootstrap 95% Phi tham số Theo Lớp (Non-Parametric Bootstrap CI, B=2000)
+# Cơ chế: Lấy mẫu có hoàn lại trên K lớp khóa (`seed=42`) để lượng hóa độ bất định của
+#         mAP@50, mAP@50:95, Macro-Precision, Macro-Recall và Macro-F1 chuẩn (`[006]`).
+# Độ phức tạp: Time O(B * K), Space O(B * K).
+def compute_bootstrap_ci_95(
+    per_class_rows: list[ClassEvalMetrics] | tuple[ClassEvalMetrics, ...] | list[dict[str, Any]],
+    *,
+    num_resamples: int = 2000,
+    seed: int = 42,
+) -> dict[str, list[float]]:
+    """Compute deterministic 95% percentile bootstrap CIs across locked classes."""
+    n = len(per_class_rows)
+    if n == 0:
+        return {}
+
+    def _extract(key: str) -> np.ndarray:
+        vals: list[float] = []
+        for row in per_class_rows:
+            if isinstance(row, dict):
+                vals.append(float(row[key]))
+            else:
+                vals.append(float(getattr(row, key)))
+        return np.asarray(vals, dtype=np.float64)
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n, size=(num_resamples, n))
+    ci_out: dict[str, list[float]] = {}
+    for metric_key in ("ap50", "ap50_95", "precision", "recall", "f1"):
+        arr = _extract(metric_key)
+        means = np.mean(arr[idx], axis=1)
+        lo, hi = np.percentile(means, [2.5, 97.5]).tolist()
+        out_name = "macro_f1" if metric_key == "f1" else (
+            "map50" if metric_key == "ap50" else (
+                "map50_95" if metric_key == "ap50_95" else metric_key
+            )
+        )
+        ci_out[out_name] = [round(float(lo), 4), round(float(hi), 4)]
+    return ci_out
 
 
 # THUẬT TOÁN: Ma trận IoU Vector hóa Toàn phần (Vectorized Pairwise Box IoU)
@@ -308,11 +367,21 @@ def evaluate_detections_nfr11(
         )
 
     # Strict NFR-11 mean over ALL K locked classes (zero post-hoc dropping of weak classes)
+    # `[006]` Fix Jensen inequality inflation: Macro-F1 = (1/K) * sum_c F1_c (NOT H(mean_P, mean_R)!)
     mean_p = float(np.mean([m.precision for m in per_class_results]))
     mean_r = float(np.mean([m.recall for m in per_class_results]))
-    mean_f1 = (2.0 * mean_p * mean_r / (mean_p + mean_r)) if (mean_p + mean_r) > 0.0 else 0.0
+    macro_f1 = float(np.mean([m.f1 for m in per_class_results]))
+
+    total_tp = sum(m.tp_at_50 for m in per_class_results)
+    total_fp = sum(m.fp_at_50 for m in per_class_results)
+    total_fn = sum(m.fn_at_50 for m in per_class_results)
+    micro_p = total_tp / float(total_tp + total_fp) if (total_tp + total_fp) > 0 else 0.0
+    micro_r = total_tp / float(total_tp + total_fn) if (total_tp + total_fn) > 0 else 0.0
+    micro_f1 = (2.0 * micro_p * micro_r / (micro_p + micro_r)) if (micro_p + micro_r) > 0.0 else 0.0
+
     map50 = float(np.mean([m.ap50 for m in per_class_results]))
     map50_95 = float(np.mean([m.ap50_95 for m in per_class_results]))
+    bootstrap_ci = compute_bootstrap_ci_95(per_class_results)
 
     off_diag = conf_mat[:k_count, :k_count].copy()
     np.fill_diagonal(off_diag, 0)
@@ -342,11 +411,16 @@ def evaluate_detections_nfr11(
         total_detections=total_preds,
         precision=round(mean_p, 4),
         recall=round(mean_r, 4),
-        f1=round(mean_f1, 4),
+        f1=round(macro_f1, 4),
         map50=round(map50, 4),
         map50_95=round(map50_95, 4),
         per_class=tuple(per_class_results),
         confusion_matrix=conf_mat.tolist(),
         confusion_labels=(*locked_names, "background"),
         top_confused_pairs=confused_pairs,
+        macro_f1=round(macro_f1, 4),
+        micro_f1=round(micro_f1, 4),
+        micro_precision=round(micro_p, 4),
+        micro_recall=round(micro_r, 4),
+        bootstrap_ci_95=bootstrap_ci,
     )

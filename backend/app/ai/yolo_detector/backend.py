@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import nullcontext
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from app.core.errors import AppError
 from .exceptions import DetectorConfigurationError, ModelWeightsNotFoundError
 from .models import RawBoxPrediction
 
@@ -103,11 +105,53 @@ class _PyTorchCheckpointAdapter:
         ]
 
 
+# Semantically exclusive cross-class conflict groups for high-overlap (`IoU >= 0.80`) suppression.
+# Overlapping distinct ingredients outside these groups (e.g., scallion on tofu, chili beside garlic)
+# are preserved untouched (`[012]`).
+_CROSS_CLASS_CONFLICT_GROUPS: tuple[frozenset[int], ...] = (
+    frozenset({13, 44, 45}),      # pork cuts: raw_pork / suon_heo / thit_ba_chi
+    frozenset({12, 13, 46}),      # raw meats: raw_chicken / raw_pork / thit_bo
+    frozenset({0, 2}),            # round tubers/fruits: tomato / potato
+    frozenset({7, 21, 38}),       # elongated green gourds: cucumber / bi_dao / muop_huong
+    frozenset({6, 18}),           # peppers: chili_pepper / bell_pepper
+    frozenset({5, 16, 32, 39}),   # bulbs/rhizomes: garlic / ginger / hanh_tim / nghe
+    frozenset({8, 26, 47}),       # leafy heads: cabbage / cai_thia / xa_lach
+    frozenset({36, 41, 42}),      # Vietnamese leafy greens: mong_toi / rau_day / rau_muong
+    frozenset({14, 15, 28, 37}),  # seafood: raw_shrimp / whole_fish / cua_dong / muc_tuoi
+    frozenset({23, 40}),          # yellow dairy blocks: bo_lat / pho_mai_cheddar
+)
+
+_CROSS_CLASS_CONFLICT_MAP: dict[int, frozenset[int]] = {}
+for _grp in _CROSS_CLASS_CONFLICT_GROUPS:
+    for _cid in _grp:
+        _CROSS_CLASS_CONFLICT_MAP[_cid] = (
+            _CROSS_CLASS_CONFLICT_MAP.get(_cid, frozenset()) | _grp
+        )
+
+
 class UltralyticsYOLOBackend:
     """Lazy-loading YOLO inference adapter supporting Ultralytics and PyTorch `.pt` weights."""
 
-    def __init__(self, artifact_path: Path | None) -> None:
+    already_fused_classwise: bool = True
+
+    def __init__(
+        self,
+        artifact_path: Path | None,
+        *,
+        expected_sha256: str | None = None,
+        expected_class_names: Mapping[int, str] | None = None,
+    ) -> None:
         self._artifact_path = artifact_path
+        self._expected_sha256 = (
+            expected_sha256.strip().lower()
+            if isinstance(expected_sha256, str) and expected_sha256.strip()
+            else None
+        )
+        self._expected_class_names: dict[int, str] | None = (
+            {int(k): str(v) for k, v in expected_class_names.items()}
+            if expected_class_names
+            else None
+        )
         self._model: Any = None
         self._torch: Any = None
         self._pt_adapter: _PyTorchCheckpointAdapter | None = None
@@ -118,13 +162,71 @@ class UltralyticsYOLOBackend:
     def is_loaded(self) -> bool:
         return self._model is not None or self._pt_adapter is not None
 
+    @staticmethod
+    def _normalize_model_names(raw_names: Any) -> dict[int, str]:
+        if isinstance(raw_names, Mapping):
+            return {int(k): str(v) for k, v in raw_names.items()}
+        if isinstance(raw_names, (list, tuple)):
+            return {idx: str(name) for idx, name in enumerate(raw_names)}
+        return {}
+
+    def _verify_weights_sha256(self) -> None:
+        if self._expected_sha256 is None or self._artifact_path is None:
+            return
+        with open(self._artifact_path, "rb") as fh:
+            actual_sha256 = hashlib.file_digest(fh, "sha256").hexdigest().lower()
+        if actual_sha256 != self._expected_sha256:
+            raise DetectorConfigurationError(
+                "Mã băm SHA-256 của tệp trọng số mô hình YOLO trên đĩa không khớp với cấu hình active.",
+                details={
+                    "reason": "weights_sha256_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "expected_sha256": self._expected_sha256,
+                    "actual_sha256": actual_sha256,
+                },
+            )
+
+    def _verify_model_class_names(self, raw_names: Any) -> None:
+        if not self._expected_class_names:
+            return
+        actual_names = self._normalize_model_names(raw_names)
+        if len(actual_names) != len(self._expected_class_names):
+            raise DetectorConfigurationError(
+                "Số lớp của tệp trọng số YOLO trên đĩa không khớp với bảng nhãn ai_labels của mô hình active.",
+                details={
+                    "reason": "model_class_count_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "expected_class_count": len(self._expected_class_names),
+                    "actual_class_count": len(actual_names),
+                },
+            )
+        mismatched = [
+            {
+                "class_index": idx,
+                "expected": exp_name,
+                "actual": actual_names.get(idx),
+            }
+            for idx, exp_name in sorted(self._expected_class_names.items())
+            if actual_names.get(idx) != exp_name
+        ]
+        if mismatched:
+            raise DetectorConfigurationError(
+                "Ánh xạ class_index -> class_name của tệp trọng số YOLO không khớp với bảng nhãn ai_labels.",
+                details={
+                    "reason": "model_class_names_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "mismatched_classes": mismatched[:10],
+                },
+            )
+
     # ==========================================================================
     # THUẬT TOÁN: Nạp Trễ Trọng số YOLO An toàn Đa luồng (Double-Checked Locking)
     # - Dùng khóa `_load_lock` kiểm tra kép tránh nạp trùng model khi có nhiều request đồng thời,
-    #   xác minh tệp trọng số tồn tại và khác rỗng trước khi nạp bằng Ultralytics hoặc PyTorch.
+    #   xác minh tệp trọng số tồn tại, kiểm chứng SHA-256 (hashlib.file_digest) trước khi nạp
+    #   và đối chiếu bất biến số lớp + tên lớp (idx -> name) theo ADR-006.
     # ==========================================================================
     def load(self) -> None:
-        """Lazily verify local weights and initialize YOLO or PyTorch checkpoint."""
+        """Lazily verify local weights (SHA-256 & class mapping) and initialize YOLO checkpoint."""
         if self.is_loaded:
             return
         with self._load_lock:
@@ -153,6 +255,8 @@ class UltralyticsYOLOBackend:
                     },
                 )
 
+            self._verify_weights_sha256()
+
             if file_size < 1_000_000:
                 try:
                     import torch
@@ -166,8 +270,12 @@ class UltralyticsYOLOBackend:
                         isinstance(raw_ckpt, dict)
                         and raw_ckpt.get("format_version") == "foodvision-yolo-v1"
                     ):
+                        if self._expected_class_names is not None:
+                            self._verify_model_class_names(raw_ckpt.get("names"))
                         self._pt_adapter = _PyTorchCheckpointAdapter(raw_ckpt)
                         return
+                except AppError:
+                    raise
                 except (
                     ImportError,
                     RuntimeError,
@@ -194,8 +302,12 @@ class UltralyticsYOLOBackend:
             try:
                 if not torch.cuda.is_available():
                     torch.set_num_threads(min(4, os.cpu_count() or 4))
-                self._model = YOLO(str(self._artifact_path))
+                loaded_model = YOLO(str(self._artifact_path))
+                self._verify_model_class_names(getattr(loaded_model, "names", None))
+                self._model = loaded_model
                 self._torch = torch
+            except AppError:
+                raise
             except Exception as exc:
                 raise DetectorConfigurationError(
                     "Không thể khởi tạo mô hình nhận diện AI từ tệp trọng số đã cấu hình.",
@@ -239,93 +351,155 @@ class UltralyticsYOLOBackend:
         tile_preds: list[RawBoxPrediction],
         *,
         iou_threshold: float = 0.55,
+        cross_class_iou_threshold: float = 0.80,
     ) -> list[RawBoxPrediction]:
-        """Fuse global + SAHI tile boxes with multi-scale consensus boost and agnostic NMS."""
-        if not tile_preds and len(global_preds) <= 1:
-            return global_preds
+        """Fuse global + SAHI tile predictions with Class-wise Weighted Boxes Fusion (WBF).
 
-        def _box_iou(a: RawBoxPrediction, b: RawBoxPrediction) -> float:
-            ix1 = max(a.x1, b.x1)
-            iy1 = max(a.y1, b.y1)
-            ix2 = min(a.x2, b.x2)
-            iy2 = min(a.y2, b.y2)
-            iw = max(0.0, ix2 - ix1)
-            ih = max(0.0, iy2 - iy1)
-            inter = iw * ih
+        Algorithm (`[012]`, Solovyev et al. 2021):
+        - Never adds arbitrary confidence bonuses (`+0.04` removed) to preserve calibrated scores.
+        - Never deletes small-area boxes (`< 0.0095` guard removed) so garlic/chili/herbs are kept.
+        - Within each `class_id`, seeds clusters from un-cropped `global_preds` first, then fuses
+          overlapping `tile_preds` (`IoU >= iou_threshold`) using confidence-weighted coordinates:
+              x_WBF = sum(C_i * x_i) / sum(C_i)
+          while retaining the unbiased peak scale confidence `max(C_i)`.
+        - Drops chopped SAHI quadrant tile fragments that fall mostly inside an existing same-class
+          global detection (`IoS >= 0.65`, or `IoS >= 0.50` when truncated along a 2x2 tile seam
+          at `0.39`/`0.61`) so zoomed tiles add recall on missed objects without duplicating bowls.
+        - Only suppresses cross-class overlaps at `IoU >= 0.80` for known semantically exclusive
+          conflict pairs so stacked/adjacent distinct ingredients are never erased.
+        """
+        if len(global_preds) + len(tile_preds) <= 1:
+            return [*global_preds, *tile_preds]
+
+        def _box_iou(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+            ix1 = max(a[0], b[0])
+            iy1 = max(a[1], b[1])
+            ix2 = min(a[2], b[2])
+            iy2 = min(a[3], b[3])
+            inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
             if inter <= 0.0:
                 return 0.0
-            area_a = max(0.0, a.x2 - a.x1) * max(0.0, a.y2 - a.y1)
-            area_b = max(0.0, b.x2 - b.x1) * max(0.0, b.y2 - b.y1)
+            area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+            area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
             union = area_a + area_b - inter
             return inter / union if union > 0.0 else 0.0
 
-        boosted_global: list[RawBoxPrediction] = []
-        for g_pred in global_preds:
-            has_tile_agreement = any(
-                t_pred.class_id == g_pred.class_id and _box_iou(g_pred, t_pred) >= 0.45
-                for t_pred in tile_preds
+        def _containment(inner: tuple[float, float, float, float], outer: tuple[float, float, float, float]) -> float:
+            ix1 = max(inner[0], outer[0])
+            iy1 = max(inner[1], outer[1])
+            ix2 = min(inner[2], outer[2])
+            iy2 = min(inner[3], outer[3])
+            inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+            area_in = max(1e-6, (inner[2] - inner[0]) * (inner[3] - inner[1]))
+            return inter / area_in
+
+        def _touches_sahi_seam(box: tuple[float, float, float, float]) -> bool:
+            # 2x2 SAHI quadrant overlap=0.22 places internal tile cut boundaries near 0.39 and 0.61
+            return any(
+                abs(coord - seam) <= 0.025
+                for coord in box
+                for seam in (0.39, 0.61)
             )
-            if has_tile_agreement:
-                boosted_global.append(
+
+        # Step 1: Class-wise Weighted Boxes Fusion (WBF), seeding from un-sliced global boxes first
+        by_class_global: dict[int, list[RawBoxPrediction]] = {}
+        by_class_tile: dict[int, list[RawBoxPrediction]] = {}
+        all_class_ids: set[int] = set()
+        for pred in global_preds:
+            by_class_global.setdefault(pred.class_id, []).append(pred)
+            all_class_ids.add(pred.class_id)
+        for pred in tile_preds:
+            by_class_tile.setdefault(pred.class_id, []).append(pred)
+            all_class_ids.add(pred.class_id)
+
+        wbf_fused: list[RawBoxPrediction] = []
+        for cls_id in sorted(all_class_ids):
+            ordered_global = sorted(
+                by_class_global.get(cls_id, ()),
+                key=lambda p: p.confidence,
+                reverse=True,
+            )
+            ordered_tile = sorted(
+                by_class_tile.get(cls_id, ()),
+                key=lambda p: p.confidence,
+                reverse=True,
+            )
+            # Each cluster: [members, weighted_xyxy, weight_sum, max_conf, has_global]
+            clusters: list[tuple[list[RawBoxPrediction], tuple[float, float, float, float], float, float, bool]] = []
+
+            def _wbf_merge_or_add(cand: RawBoxPrediction, *, is_tile: bool) -> None:
+                c_box = (cand.x1, cand.y1, cand.x2, cand.y2)
+                c_w = max(1e-6, float(cand.confidence))
+                best_idx = -1
+                best_iou = 0.0
+
+                for idx, (_members, rep_box, _w_sum, _m_conf, _has_g) in enumerate(clusters):
+                    iou_val = _box_iou(c_box, rep_box)
+                    if iou_val >= iou_threshold and iou_val > best_iou:
+                        best_iou = iou_val
+                        best_idx = idx
+
+                if best_idx >= 0:
+                    members, _rep_box, prev_w_sum, prev_max_conf, prev_has_g = clusters[best_idx]
+                    members.append(cand)
+                    new_w_sum = prev_w_sum + c_w
+                    fx1 = sum(max(1e-6, m.confidence) * m.x1 for m in members) / new_w_sum
+                    fy1 = sum(max(1e-6, m.confidence) * m.y1 for m in members) / new_w_sum
+                    fx2 = sum(max(1e-6, m.confidence) * m.x2 for m in members) / new_w_sum
+                    fy2 = sum(max(1e-6, m.confidence) * m.y2 for m in members) / new_w_sum
+                    clusters[best_idx] = (
+                        members,
+                        (fx1, fy1, fx2, fy2),
+                        new_w_sum,
+                        max(prev_max_conf, float(cand.confidence)),
+                        prev_has_g or (not is_tile),
+                    )
+                    return
+
+                if is_tile:
+                    ios_limit = 0.50 if _touches_sahi_seam(c_box) else 0.65
+                    is_chopped_fragment = any(
+                        (_containment(c_box, rep_box) >= ios_limit)
+                        or (has_g and _containment(rep_box, c_box) >= 0.78)
+                        for _members, rep_box, _w_sum, _m_conf, has_g in clusters
+                    )
+                    if is_chopped_fragment:
+                        return
+
+                clusters.append(([cand], c_box, c_w, float(cand.confidence), not is_tile))
+
+            for cand in ordered_global:
+                _wbf_merge_or_add(cand, is_tile=False)
+            for cand in ordered_tile:
+                _wbf_merge_or_add(cand, is_tile=True)
+
+            for _members, rep_box, _w_sum, max_conf, _has_g in clusters:
+                wbf_fused.append(
                     RawBoxPrediction(
-                        class_id=g_pred.class_id,
-                        confidence=min(0.98, round(g_pred.confidence + 0.04, 5)),
-                        x1=g_pred.x1,
-                        y1=g_pred.y1,
-                        x2=g_pred.x2,
-                        y2=g_pred.y2,
+                        class_id=cls_id,
+                        confidence=round(min(1.0, max(0.0, max_conf)), 5),
+                        x1=round(min(1.0, max(0.0, rep_box[0])), 5),
+                        y1=round(min(1.0, max(0.0, rep_box[1])), 5),
+                        x2=round(min(1.0, max(0.0, rep_box[2])), 5),
+                        y2=round(min(1.0, max(0.0, rep_box[3])), 5),
                         normalized=True,
                     )
                 )
-            else:
-                boosted_global.append(g_pred)
 
-        candidates = sorted(
-            [*boosted_global, *tile_preds],
-            key=lambda p: p.confidence,
-            reverse=True,
-        )
-        strong_classes = {
-            p.class_id
-            for p in candidates
-            if p.confidence >= 0.65 and (p.x2 - p.x1) * (p.y2 - p.y1) >= 0.008
-        }
+        # Step 2: Targeted cross-class suppression ONLY at IoU >= 0.80 for known conflict pairs
+        wbf_fused.sort(key=lambda p: p.confidence, reverse=True)
         kept: list[RawBoxPrediction] = []
-        for cand in candidates:
-            area_c = max(1e-6, (cand.x2 - cand.x1) * (cand.y2 - cand.y1))
-            if (
-                cand.class_id in strong_classes
-                and area_c < 0.0095
-                and cand.confidence < 0.62
-            ):
-                continue
+        for cand in wbf_fused:
+            c_box = (cand.x1, cand.y1, cand.x2, cand.y2)
+            conflict_set = _CROSS_CLASS_CONFLICT_MAP.get(cand.class_id, frozenset())
             suppressed = False
             for existing in kept:
-                area_e = max(1e-6, (existing.x2 - existing.x1) * (existing.y2 - existing.y1))
-                iou_val = _box_iou(cand, existing)
-                if iou_val > iou_threshold:
-                    suppressed = True
-                    break
-                ix1 = max(cand.x1, existing.x1)
-                iy1 = max(cand.y1, existing.y1)
-                ix2 = min(cand.x2, existing.x2)
-                iy2 = min(cand.y2, existing.y2)
-                inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-                contain_ratio = inter / area_c
-                if cand.class_id == existing.class_id and (
-                    iou_val >= 0.40 or contain_ratio >= 0.68
-                ):
-                    suppressed = True
-                    break
-                if (
-                    cand.class_id != existing.class_id
-                    and area_e <= 0.55
-                    and (
-                        iou_val >= 0.55
-                        or (contain_ratio >= 0.78 and area_c >= 0.30 * area_e)
-                    )
-                    and existing.confidence >= max(0.65, cand.confidence + 0.15)
-                ):
+                if cand.class_id == existing.class_id:
+                    continue
+                if existing.class_id not in conflict_set:
+                    continue
+                e_box = (existing.x1, existing.y1, existing.x2, existing.y2)
+                if _box_iou(c_box, e_box) >= cross_class_iou_threshold:
                     suppressed = True
                     break
             if not suppressed:
@@ -333,11 +507,11 @@ class UltralyticsYOLOBackend:
         return kept
 
     # ==========================================================================
-    # THUẬT TOÁN: Suy luận Tiến YOLO Đa Tỷ Lệ (Global + SAHI 2x2 Batch Tiling)
-    # - Chạy Pass 1 toàn ảnh ở độ phân giải thích ứng (`640`/`960`) kèm `agnostic_nms`.
+    # THUẬT TOÁN: Suy luận Tiến YOLO Đa Tỷ Lệ (Global + SAHI 2x2 Batch Tiling + WBF)
+    # - Chạy Pass 1 toàn ảnh ở độ phân giải thích ứng (`640`/`832`) với `agnostic_nms=False`, `iou=0.60`.
     # - Với ảnh lớn phức tạp (`>= 720px`) có dưới 6 lớp tự tin cao, chạy thêm 1 lô 4 lát cắt
-    #   góc chồng lấp 22% (`SAHI 2x2 Quadrant Batch`), chiếu ngược tọa độ về `[0, 1]`,
-    #   thưởng điểm đồng thuận đa tỷ lệ và hợp nhất bằng NMS toàn cục (100% model tự train).
+    #   góc chồng lấp 22% (`SAHI 2x2 Quadrant Batch`), chiếu ngược tọa độ về `[0, 1]` và hợp nhất
+    #   bằng Class-wise Weighted Boxes Fusion (không cộng tay +0.04, không xóa hộp nhỏ < 0.0095).
     # ==========================================================================
     def predict_raw(
         self,
@@ -378,8 +552,8 @@ class UltralyticsYOLOBackend:
                     source=bgr_image,
                     conf=confidence_threshold,
                     imgsz=imgsz,
-                    iou=0.55,
-                    agnostic_nms=True,
+                    iou=0.60,
+                    agnostic_nms=False,
                     verbose=False,
                 )
                 global_preds = self._extract_result_boxes(results[0] if results else None)
@@ -411,8 +585,8 @@ class UltralyticsYOLOBackend:
                         source=tile_crops,
                         conf=tile_conf,
                         imgsz=640,
-                        iou=0.55,
-                        agnostic_nms=True,
+                        iou=0.60,
+                        agnostic_nms=False,
                         verbose=False,
                     )
                     for (x0, y0, x1, y1), t_res in zip(

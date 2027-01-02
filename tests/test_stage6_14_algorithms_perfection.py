@@ -16,7 +16,9 @@ from fastapi.testclient import TestClient
 from app.ai.clip_fallback.models import FallbackResult, FallbackStatus, RankedCandidate
 from app.ai.yolo_detector.calibration import (
     TemperatureScalingCalibrator,
+    compute_brier_score_vec,
     compute_ece,
+    fit_posthoc_calibration_on_val,
     fit_temperature_scaling,
     load_calibrator_from_artifact,
 )
@@ -94,6 +96,32 @@ def test_tp01_posthoc_calibration_ece_and_artifact_loaded() -> None:
     artifact_cal = load_calibrator_from_artifact()
     assert artifact_cal.is_calibrated is True
     assert artifact_cal.method_name in {"temperature_scaling", "platt_scaling"}
+
+    # [002] HITL FP Safety Guard: underconfident logits where unconstrained T < 1 would blow up FP@0.80
+    rng = np.random.default_rng(2026)
+    tp_s = rng.uniform(0.55, 0.88, size=400)
+    fp_s = np.concatenate([rng.uniform(0.30, 0.78, size=95), rng.uniform(0.80, 0.90, size=5)])
+    s_under = np.concatenate([tp_s, fp_s])
+    y_under = np.concatenate([np.ones(len(tp_s)), np.zeros(len(fp_s))])
+    fit_safe = fit_posthoc_calibration_on_val(s_under, y_under, review_threshold=0.80)
+    assert fit_safe.method in {"temperature_scaling", "platt_scaling"}
+    assert fit_safe.val_high_conf_fp_after_tau80 <= fit_safe.val_high_conf_fp_before_tau80
+    assert fit_safe.val_nll_after <= fit_safe.val_nll_before
+    assert compute_brier_score_vec(s_under, y_under) >= 0.0
+
+    # [002] & [004]: Verify live artifact calibration block obeys HITL FP safety & full val split
+    import json
+
+    artifact_data = json.loads(
+        (REPO_ROOT / "backend" / "configs" / "yolo_model_artifact.json").read_text(encoding="utf-8")
+    )
+    cal_meta = artifact_data["calibration"]
+    assert cal_meta["method"] in {"temperature_scaling", "platt_scaling"}
+    assert cal_meta["val_images_evaluated"] >= 1000
+    assert cal_meta["val_high_conf_fp_after_tau80"] <= cal_meta["val_high_conf_fp_before_tau80"]
+    assert cal_meta["val_nll_after"] <= cal_meta["val_nll_before"]
+    assert cal_meta["val_ece_after"] <= cal_meta["val_ece_before"]
+    assert cal_meta["val_brier_after"] <= cal_meta["val_brier_before"]
 
 
 # ==============================================================================

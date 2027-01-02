@@ -136,8 +136,12 @@ class _DetectorPostprocessMixin:
                 )
             )
 
+        # Skip redundant 3rd-layer NMS when production backend already performed Class-wise WBF (`[012]`),
+        # while retaining `apply_classwise_nms` for mock/callable backends (`test_card20_item2_math01_iou_nms`).
+        backend_pre_fused = bool(getattr(self._backend, "already_fused_classwise", False))
         if (
-            self._config.nms_iou_threshold is not None
+            not backend_pre_fused
+            and self._config.nms_iou_threshold is not None
             and len(normalized_candidates) > 1
         ):
             normalized_candidates = apply_classwise_nms(

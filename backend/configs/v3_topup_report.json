@@ -1,5 +1,5 @@
 {
-  "zip_path": "D:\\Đại học\\Năm 4 kì I\\Phát triển các hệ thống thông minh\\foodVision AI\\datasets\\processed\\v3_topup_10_weak_classes.zip",
+  "zip_path": "datasets/processed/v3_topup_10_weak_classes.zip",
   "zip_size_mb": 66.14,
   "total_images": 443,
   "splits": {

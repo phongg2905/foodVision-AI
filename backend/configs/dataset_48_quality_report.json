@@ -66,7 +66,7 @@
     "corrupt_or_tiny_images_rejected": 0,
     "exact_sha1_duplicates_rejected": 39,
     "cross_split_scene_leakage": 0,
-    "colab_zip_path": "D:\\Đại học\\Năm 4 kì I\\Phát triển các hệ thống thông minh\\foodVision AI\\datasets\\processed\\food-ingredients-48-v2-colab.zip",
+    "colab_zip_path": "datasets/processed/food-ingredients-48-v2-colab.zip",
     "colab_zip_size_mb": 531.67
   },
   "source_archives_scanned": [

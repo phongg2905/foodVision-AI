@@ -36,25 +36,39 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# 4. AI Model Weights, Datasets & Training Runs (ADR-005 / docs/README.md)
+# 4. AI Model Weights, Datasets, Calibration Caches & Training Runs (ADR-005 / docs/README.md)
 *.pt
 *.pth
 *.onnx
 *.engine
 *.tflite
 *.safetensors
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
 datasets/*
 !datasets/eval/
 runs/
 weights/
+backend/weights/yolo/*
+!backend/weights/README.md
 wandb/
+.ipynb_checkpoints/
+.cache/
+_drive_upload_tmp/
+backend/configs/*_review_manifest.json
 
 # 5. Supabase CLI local state
 supabase/.branches
 supabase/.temp
 
-# 6. Temporary Trello exports & OS/Editor files
+# 6. Temporary Trello exports, logs & OS/Editor files
 *foodvision-ai.json
+*.log
+*.tmp
+*.bak
 .DS_Store
 Thumbs.db
 *.swp
