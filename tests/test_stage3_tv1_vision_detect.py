@@ -499,3 +499,48 @@ def test_card20_gpu_weights_importer_and_warm_detector_cache() -> None:
                 assert det1 is det2
     finally:
         shutil.rmtree(scratch_dir, ignore_errors=True)
+
+
+def test_item003_calibrated_confidence_parity_in_detect_response_and_predict() -> None:
+    """[003]: `detections[].confidence` MUST match `suggested_ingredients[].max_confidence` (calibrated)."""
+    calibrator = TemperatureScalingCalibrator(temperature=1.5)
+    raw_conf = 0.85
+    expected_cal = round(calibrator.calibrate(raw_conf), 4)
+    assert expected_cal < 0.80  # Compressed below HITL tau = 0.80 by T = 1.5
+
+    mapping = {
+        0: LabelMappingEntry(0, "tomato", UUID(ING_CA_CHUA), "Cà chua", category="vegetable"),
+    }
+    raw_boxes = [
+        RawBoxPrediction(class_id=0, confidence=raw_conf, x1=0.10, y1=0.10, x2=0.50, y2=0.50),
+    ]
+    detector = YOLODetector(
+        model_version="yolo11m-foodvision-48-v2.0",
+        confidence_threshold=0.25,
+        review_threshold=0.80,
+        nms_iou_threshold=0.50,
+        calibrator=calibrator,
+        inference_backend=lambda _img, _thr: raw_boxes,
+        class_mapping=mapping,
+    )
+    try:
+        img_bytes = _make_image_bytes(120, 90)
+        res = detector.detect_from_bytes(img_bytes)
+        resp = res.to_detect_response(review_threshold=0.80)
+
+        assert len(resp.detections) == 1
+        assert len(resp.suggested_ingredients) == 1
+        assert resp.detections[0].confidence == resp.suggested_ingredients[0].max_confidence
+        assert resp.detections[0].confidence == pytest.approx(expected_cal, abs=1e-4)
+        assert resp.detections[0].needs_confirmation is True
+        assert len(resp.clear_ingredients) == 0
+        assert len(resp.uncertain_ingredients) == 1
+
+        # Backward-compatible `predict()` adapter must also return calibrated confidence
+        rgb = np.full((90, 120, 3), 180, dtype=np.uint8)
+        schema_dets = detector.predict(rgb)
+        assert len(schema_dets) == 1
+        assert schema_dets[0].confidence == pytest.approx(expected_cal, abs=1e-4)
+        assert schema_dets[0].needs_confirmation is True
+    finally:
+        detector.close()

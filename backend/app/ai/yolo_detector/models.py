@@ -172,7 +172,10 @@ class IngredientDetectionResult(StrictSchema):
         return DetectResponse(
             scan_id=scan_id,
             model_version=self.model_version,
-            detections=[item.to_schema_detection() for item in self.detections],
+            detections=[
+                item.to_schema_detection(use_calibrated_confidence=True)
+                for item in self.detections
+            ],
             suggested_ingredients=self.suggested_ingredients,
             clear_ingredients=clear,
             uncertain_ingredients=uncertain,
