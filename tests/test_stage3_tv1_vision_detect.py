@@ -544,3 +544,40 @@ def test_item003_calibrated_confidence_parity_in_detect_response_and_predict() -
         assert schema_dets[0].needs_confirmation is True
     finally:
         detector.close()
+
+
+def test_item012_classwise_wbf_no_bonus_keeps_small_and_overlapping_distinct_classes() -> None:
+    """[012]: Class-wise WBF fuses coordinates without +0.04 bonus, keeps small boxes & distinct overlaps."""
+    # 1. Two overlapping tomato boxes (global + tile): exact WBF weighted coords & zero +0.04 inflation
+    g_tomato = RawBoxPrediction(class_id=0, confidence=0.80, x1=0.10, y1=0.10, x2=0.50, y2=0.50)
+    t_tomato = RawBoxPrediction(class_id=0, confidence=0.60, x1=0.12, y1=0.12, x2=0.52, y2=0.52)
+    # 2. Small garlic box (< 0.0095 area = 0.05 x 0.05 = 0.0025) MUST NOT be dropped
+    small_garlic = RawBoxPrediction(class_id=5, confidence=0.55, x1=0.80, y1=0.80, x2=0.85, y2=0.85)
+    # 3. Non-conflicting overlapping distinct ingredient (scallion on tomato, IoU ~ 0.69) MUST be kept
+    overlap_scallion = RawBoxPrediction(class_id=17, confidence=0.72, x1=0.12, y1=0.12, x2=0.48, y2=0.48)
+    # 4. Conflicting pork pair at IoU >= 0.80 (raw_pork=13 vs thit_ba_chi=45) keeps only higher-conf box
+    pork_main = RawBoxPrediction(class_id=13, confidence=0.88, x1=0.55, y1=0.10, x2=0.90, y2=0.45)
+    pork_conflict = RawBoxPrediction(class_id=45, confidence=0.62, x1=0.56, y1=0.11, x2=0.90, y2=0.45)
+
+    fused = UltralyticsYOLOBackend._fuse_multiscale_predictions(
+        [g_tomato, small_garlic, overlap_scallion, pork_main],
+        [t_tomato, pork_conflict],
+    )
+    by_cls = {p.class_id: p for p in fused}
+
+    assert set(by_cls.keys()) == {0, 5, 13, 17}  # 45 suppressed at IoU >= 0.80; 5 and 17 preserved!
+    expected_x1 = (0.80 * 0.10 + 0.60 * 0.12) / (0.80 + 0.60)
+    expected_x2 = (0.80 * 0.50 + 0.60 * 0.52) / (0.80 + 0.60)
+    assert by_cls[0].confidence == pytest.approx(0.80, abs=1e-5)  # NO +0.04 bonus!
+    assert by_cls[0].x1 == pytest.approx(expected_x1, abs=1e-4)
+    assert by_cls[0].x2 == pytest.approx(expected_x2, abs=1e-4)
+    assert by_cls[5].confidence == pytest.approx(0.55, abs=1e-5)
+    assert by_cls[17].confidence == pytest.approx(0.72, abs=1e-5)
+
+    # 5. Chopped SAHI 2x2 seam fragment (x1=0.39, y1=0.39) inside a same-class global box MUST NOT duplicate
+    g_peanut = RawBoxPrediction(class_id=29, confidence=0.83, x1=0.04, y1=0.36, x2=0.69, y2=0.72)
+    t_peanut_seam = RawBoxPrediction(class_id=29, confidence=0.85, x1=0.39, y1=0.39, x2=0.77, y2=0.73)
+    fused_peanuts = UltralyticsYOLOBackend._fuse_multiscale_predictions([g_peanut], [t_peanut_seam])
+    assert len(fused_peanuts) == 1
+    assert fused_peanuts[0].x1 == pytest.approx(0.04, abs=1e-4)
+    assert fused_peanuts[0].confidence == pytest.approx(0.83, abs=1e-5)

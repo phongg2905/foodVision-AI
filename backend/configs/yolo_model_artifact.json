@@ -420,30 +420,150 @@
   "exported_at": "2026-12-16T06:29:05.171876+00:00",
   "calibration": {
     "enabled": true,
-    "method": "temperature_scaling",
-    "temperature": 0.547421,
-    "platt_scale_a": 1.616224,
-    "platt_shift_b": 0.517886,
-    "per_class_params": {},
+    "method": "platt_scaling",
+    "temperature": 1.000004,
+    "platt_scale_a": 1.0,
+    "platt_shift_b": 0.0,
+    "per_class_params": {
+      "6": [
+        1.064358,
+        0.084467
+      ],
+      "8": [
+        1.22272,
+        0.145706
+      ],
+      "9": [
+        0.90231,
+        -0.203646
+      ],
+      "10": [
+        1.063895,
+        0.088336
+      ],
+      "11": [
+        1.02907,
+        0.180882
+      ],
+      "13": [
+        1.05126,
+        0.321864
+      ],
+      "14": [
+        1.092843,
+        0.020574
+      ],
+      "15": [
+        1.225828,
+        0.145727
+      ],
+      "16": [
+        1.203694,
+        0.124966
+      ],
+      "18": [
+        1.147992,
+        0.04898
+      ],
+      "19": [
+        1.08409,
+        0.12298
+      ],
+      "20": [
+        1.204435,
+        0.114592
+      ],
+      "22": [
+        0.874669,
+        -0.036706
+      ],
+      "25": [
+        0.926313,
+        0.065609
+      ],
+      "27": [
+        1.087196,
+        0.179259
+      ],
+      "28": [
+        1.008532,
+        0.100913
+      ],
+      "29": [
+        1.194284,
+        0.007085
+      ],
+      "30": [
+        1.042774,
+        -0.051624
+      ],
+      "31": [
+        1.169765,
+        0.081815
+      ],
+      "32": [
+        1.193949,
+        0.104961
+      ],
+      "35": [
+        1.166602,
+        0.130696
+      ],
+      "36": [
+        1.12582,
+        -0.110104
+      ],
+      "40": [
+        0.827356,
+        -0.286053
+      ],
+      "41": [
+        0.990803,
+        -0.155624
+      ],
+      "42": [
+        1.11652,
+        0.112436
+      ],
+      "44": [
+        1.003279,
+        -0.148653
+      ],
+      "45": [
+        0.92904,
+        0.012712
+      ],
+      "47": [
+        1.235877,
+        0.121508
+      ]
+    },
+    "num_classes": 48,
+    "inference_parity": "UltralyticsYOLOBackend.predict_raw",
+    "hitl_fp_safety_enforced": true,
     "fitted_on_split": "val",
-    "fitted_at_utc": "2026-12-16T06:32:58.372439+00:00",
-    "val_images_evaluated": 180,
-    "val_detections_evaluated": 619,
-    "val_nll_before": 0.460775,
-    "val_nll_after": 0.419874,
-    "val_ece_before": 0.123424,
-    "val_ece_after": 0.062886,
-    "val_high_conf_fp_before_tau80": 5,
-    "val_high_conf_fp_after_tau80": 21,
-    "test_images_evaluated": 180,
-    "test_detections_evaluated": 543,
-    "test_nll_before": 0.451058,
-    "test_nll_after": 0.40077,
-    "test_ece_before": 0.146027,
-    "test_ece_after": 0.087554,
-    "test_high_conf_fp_before_tau80": 2,
-    "test_high_conf_fp_after_tau80": 14,
-    "test_ood_high_conf_fp_before_tau80": 0,
-    "test_ood_high_conf_fp_after_tau80": 0
+    "fitted_at_utc": "2027-01-02T18:02:19.647211+00:00",
+    "val_images_evaluated": 1274,
+    "val_detections_evaluated": 4376,
+    "val_nll_before": 0.495632,
+    "val_nll_after": 0.474059,
+    "val_ece_before": 0.08158,
+    "val_ece_after": 0.072972,
+    "val_brier_before": 0.160191,
+    "val_brier_after": 0.151974,
+    "val_high_conf_fp_before_tau80": 65,
+    "val_high_conf_fp_after_tau80": 43,
+    "test_images_evaluated": 0,
+    "test_detections_evaluated": 0,
+    "test_nll_before": null,
+    "test_nll_after": null,
+    "test_ece_before": null,
+    "test_ece_after": null,
+    "test_brier_before": null,
+    "test_brier_after": null,
+    "test_high_conf_fp_before_tau80": null,
+    "test_high_conf_fp_after_tau80": null,
+    "test_ood_high_conf_fp_before_tau80": null,
+    "test_ood_high_conf_fp_after_tau80": null
   }
 }
