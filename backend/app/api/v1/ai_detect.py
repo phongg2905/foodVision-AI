@@ -130,12 +130,23 @@ def default_detector_context(
         calibrator.is_calibrated,
     )
 
+    expected_sha256 = (
+        active_model.weights_sha256.strip().lower()
+        if isinstance(active_model.weights_sha256, str)
+        and active_model.weights_sha256.strip()
+        else None
+    )
+    expected_class_names = {
+        idx: entry.class_name for idx, entry in sorted(mapping.items())
+    }
+
     timeout_ms = max(100, int(cfg.inference_timeout_seconds * 1000))
     cache_key = (
         active_model.id,
         active_model.version,
         str(artifact_raw),
         artifact_mtime_ns,
+        expected_sha256,
         round(float(active_model.confidence_threshold), 6),
         round(float(active_model.review_threshold), 6),
         timeout_ms,
@@ -157,6 +168,8 @@ def default_detector_context(
                 nms_iou_threshold=0.50,
                 class_mapping=mapping,
                 calibrator=calibrator,
+                expected_sha256=expected_sha256,
+                expected_class_names=expected_class_names,
             )
             old_detector = _cached_detector
             _cached_detector = new_detector

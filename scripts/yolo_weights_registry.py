@@ -18,11 +18,17 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATASET_MANIFEST = REPO_ROOT / "backend" / "configs" / "dataset_ready_manifest.json"
+DEFAULT_DATASET_48_MANIFEST = REPO_ROOT / "backend" / "configs" / "dataset_48_manifest.json"
+DEFAULT_DATASET_48_QUALITY_REPORT = REPO_ROOT / "backend" / "configs" / "dataset_48_quality_report.json"
 DEFAULT_WEIGHTS_PATH = REPO_ROOT / "backend" / "weights" / "yolo" / "ingredients_best.pt"
 LEGACY_WEIGHTS_PATH = REPO_ROOT / "backend" / "weights" / "ingredients_best.pt"
 DEFAULT_ARTIFACT_MANIFEST = REPO_ROOT / "backend" / "configs" / "yolo_model_artifact.json"
 SEED_FIXTURES_PATH = REPO_ROOT / "backend" / "app" / "core" / "seed_fixtures.py"
 SEED_SQL_PATH = REPO_ROOT / "supabase" / "seed.sql"
+
+MODEL_ID_V1_20 = "55555555-5555-4555-8555-555555555501"
+MODEL_ID_V2_48 = "55555555-5555-4555-8555-555555555502"
+MODEL_ID_V3_48 = "55555555-5555-4555-8555-555555555503"
 
 CANONICAL_20_CLASSES: dict[int, dict[str, str]] = {
     0: {"class_name": "tomato", "slug": "ca-chua", "name_vi": "Cà chua", "ingredient_id": "11111111-1111-4111-8111-111111111101", "category": "vegetable"},
@@ -94,8 +100,13 @@ def detect_checkpoint_class_count(weights_path: Path) -> int:
     return 48 if "48" in weights_path.name else 20
 
 
-_SEED_FIXTURE_SHA_RE = re.compile(r'(MODEL_YOLO_V1_SHA256\s*=\s*")[0-9a-f]{64}(")')
-_SEED_SQL_SHA_RE = re.compile(r"(--\s*SHA-256\s*\(64 hex\):\s*)[0-9a-f]{64}")
+_SEED_FIXTURE_SHA_48_RE = re.compile(r'(MODEL_YOLO_48_V2_SHA256\s*=\s*")[0-9a-f]{64}(")')
+_SEED_FIXTURE_SHA_20_RE = re.compile(r'(MODEL_YOLO_V1_20_SHA256\s*=\s*")[0-9a-f]{64}(")')
+_SEED_SQL_SHA_COMMENT_RE = re.compile(r"(--\s*SHA-256\s*\(64 hex\):\s*)[0-9a-f]{64}")
+_SEED_SQL_ACTIVE_MODEL_SHA_RE = re.compile(
+    r"('55555555-5555-4555-8555-555555555502'.*?'weights/yolo/ingredients_best\.pt',\s*')[0-9a-f]{64}(')",
+    re.DOTALL,
+)
 
 
 # THUẬT TOÁN: Tính mã băm mật mã SHA-256 theo luồng C-level (hashlib.file_digest)
@@ -108,25 +119,48 @@ def compute_file_sha256(file_path: Path) -> tuple[str, int]:
 
 
 # THUẬT TOÁN: Đồng bộ nguyên tử mã băm SHA-256 (64 ký tự hex) của tệp trọng số mới
-# vào cả seed_fixtures.py (Backend InMemory) và supabase/seed.sql (Database Seed).
-def sync_weights_sha256_across_repo(weights_sha256: str) -> None:
+# vào cả seed_fixtures.py (Backend InMemory) và supabase/seed.sql (Database Seed)
+# mà không ghi đè bản ghi model lịch sử `...5501` (`ADR-006`).
+def sync_weights_sha256_across_repo(weights_sha256: str, *, num_classes: int = 48) -> None:
     if len(weights_sha256) != 64:
         raise ValueError(f"Expected 64-char hex SHA-256, got: {weights_sha256}")
 
     if SEED_FIXTURES_PATH.exists():
         old_py = SEED_FIXTURES_PATH.read_text(encoding="utf-8")
-        new_py = _SEED_FIXTURE_SHA_RE.sub(rf"\g<1>{weights_sha256}\g<2>", old_py)
+        pattern = _SEED_FIXTURE_SHA_48_RE if num_classes == 48 else _SEED_FIXTURE_SHA_20_RE
+        new_py = pattern.sub(rf"\g<1>{weights_sha256}\g<2>", old_py)
         if new_py != old_py:
             SEED_FIXTURES_PATH.write_text(new_py, encoding="utf-8")
 
     if SEED_SQL_PATH.exists():
         old_sql = SEED_SQL_PATH.read_text(encoding="utf-8")
-        new_sql = _SEED_SQL_SHA_RE.sub(rf"\g<1>{weights_sha256}", old_sql)
+        new_sql = _SEED_SQL_SHA_COMMENT_RE.sub(rf"\g<1>{weights_sha256}", old_sql)
+        if num_classes == 48:
+            new_sql = _SEED_SQL_ACTIVE_MODEL_SHA_RE.sub(
+                rf"\g<1>{weights_sha256}\g<2>", new_sql
+            )
         if new_sql != old_sql:
             SEED_SQL_PATH.write_text(new_sql, encoding="utf-8")
 
 
-def read_dataset_manifest_meta() -> tuple[str, int]:
+def read_dataset_manifest_meta(num_classes: int = 20) -> tuple[str, int]:
+    """Read real canonical `manifest_sha256` & `locked_eval_class_count` for 20-class or 48-class datasets."""
+    if num_classes == 48:
+        if DEFAULT_DATASET_48_MANIFEST.exists():
+            ds48_meta = json.loads(DEFAULT_DATASET_48_MANIFEST.read_text(encoding="utf-8"))
+            sha48 = str(ds48_meta.get("manifest_sha256", ""))
+            locked48 = int(
+                ds48_meta.get(
+                    "locked_eval_class_count",
+                    ds48_meta.get("locked_class_count", 48),
+                )
+            )
+            return sha48, locked48
+        if DEFAULT_DATASET_48_QUALITY_REPORT.exists():
+            digest, _ = compute_file_sha256(DEFAULT_DATASET_48_QUALITY_REPORT)
+            return digest, 48
+        return "", 48
+
     if not DEFAULT_DATASET_MANIFEST.exists():
         return "", 20
     ds_meta = json.loads(DEFAULT_DATASET_MANIFEST.read_text(encoding="utf-8"))
@@ -158,9 +192,10 @@ def write_yolo_artifact_manifest(
     active_classes = CANONICAL_48_CLASSES if resolved_nc == 48 else CANONICAL_20_CLASSES
 
     weights_sha256, weights_size_bytes = compute_file_sha256(weights_path)
-    dataset_sha256, locked_eval_k = read_dataset_manifest_meta()
+    dataset_sha256, locked_eval_k = read_dataset_manifest_meta(resolved_nc)
     family_str = str(hyperparameters.get("model_family", "yolo11m"))
     if resolved_nc == 48:
+        model_id_str = MODEL_ID_V3_48 if family_str == "yolo11l" else MODEL_ID_V2_48
         version_str = (
             "yolo11l-foodvision-48-v3.0"
             if family_str == "yolo11l"
@@ -171,16 +206,19 @@ def write_yolo_artifact_manifest(
             if family_str == "yolo11l"
             else "foodvision-yolo-48-v2.0.0"
         )
-        eval_k = 48
+        eval_k = locked_eval_k
     elif family_str == "yolo11m":
+        model_id_str = MODEL_ID_V1_20
         version_str = "yolo11m-foodvision-v1.2"
         ds_ver = "food-ingredients-v1.0"
         eval_k = locked_eval_k
     elif family_str == "yolo11s":
+        model_id_str = MODEL_ID_V1_20
         version_str = "yolo11s-foodvision-v1.1"
         ds_ver = "food-ingredients-v1.0"
         eval_k = locked_eval_k
     else:
+        model_id_str = MODEL_ID_V1_20
         version_str = "yolo11n-foodvision-v1.0"
         ds_ver = "food-ingredients-v1.0"
         eval_k = locked_eval_k
@@ -198,7 +236,7 @@ def write_yolo_artifact_manifest(
             existing_calibration = None
 
     artifact_manifest: dict[str, Any] = {
-        "model_id": "55555555-5555-4555-8555-555555555501",
+        "model_id": model_id_str,
         "version": version_str,
         "family": family_str,
         "training_backend": training_backend,
@@ -236,7 +274,7 @@ def write_yolo_artifact_manifest(
         encoding="utf-8",
     )
     if sync_repo_seeds and weights_path.resolve() == DEFAULT_WEIGHTS_PATH.resolve():
-        sync_weights_sha256_across_repo(weights_sha256)
+        sync_weights_sha256_across_repo(weights_sha256, num_classes=resolved_nc)
 
     return artifact_manifest
 

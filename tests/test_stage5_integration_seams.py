@@ -107,8 +107,9 @@ def test_a1_scan_session_detail_hydrates_flat_ai_detect_rows_without_500() -> No
     assert r_detail.status_code == 200, r_detail.text
     body = r_detail.json()
     assert body["id"] == session.id
-    # CONFLICT-RESOLVED: Synchronized active model version across seed.sql, seed_fixtures.py & artifact (`yolo11m-foodvision-v1.2`).
-    assert body["model_version"] == "yolo11m-foodvision-v1.2"
+    # ADR-006: Active 48-class model (`55555555-...-5502`, `yolo11m-foodvision-48-v2.0`),
+    # while historical 20-class `yolo11m-foodvision-v1.2` (`...5501`) remains archived.
+    assert body["model_version"] == "yolo11m-foodvision-48-v2.0"
     assert len(body["detections"]) == 2
     assert body["detections"][0]["class_name"] == "tomato"
     assert body["detections"][0]["ingredient_name"] == "Cà chua"
@@ -265,11 +266,15 @@ def test_a4_all_41_usda_nutrients_match_seed_sql_and_all_published_recipes_have_
 def test_a5_in_memory_ai_model_and_nutrition_tag_sync_and_s4_helpers() -> None:
     client, repo = _make_client()
 
-    # 1. Default seeded active model (`MODEL_YOLO_V1`) is visible in `GET /api/v1/admin/ai-models`
+    # 1. Default seeded active 48-class model & archived v1.2 model are visible in `GET /api/v1/admin/ai-models` (ADR-006)
     r_models = client.get("/api/v1/admin/ai-models", headers=ADMIN_HEADERS)
     assert r_models.status_code == 200
     items = r_models.json()["items"]
     assert any(m["id"] == MODEL_YOLO_V1_ID and m["status"] == "active" for m in items)
+    assert any(
+        m["id"] == "55555555-5555-4555-8555-555555555501" and m["status"] == "archived"
+        for m in items
+    )
 
     # 2. Deactivating nutrition tag `33333333-3333-4333-8333-333333333301` removes it from `GET /recipes/{id}`
     tag_id = "33333333-3333-4333-8333-333333333301"

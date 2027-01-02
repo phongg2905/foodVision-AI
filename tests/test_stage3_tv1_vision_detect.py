@@ -51,8 +51,10 @@ from app.ai.clip_fallback import (
 from app.ai.image_processor import preprocess_uploaded_image
 from app.ai.yolo_detector import (
     BBox,
+    DetectorConfigurationError,
     LabelMappingEntry,
     RawBoxPrediction,
+    TemperatureScalingCalibrator,
     UltralyticsYOLOBackend,
     YOLODetector,
     compute_iou,
@@ -65,11 +67,14 @@ from app.core.seed_fixtures import (
     ING_CA_CHUA,
     ING_DAU_HU,
     ING_TRUNG_GA,
+    MODEL_YOLO_48_V2,
+    MODEL_YOLO_48_V2_SHA256,
     MODEL_YOLO_V1_SHA256,
 )
 
 WEIGHTS_PATH = REPO_ROOT / "backend" / "weights" / "yolo" / "ingredients_best.pt"
 ARTIFACT_MANIFEST_PATH = REPO_ROOT / "backend" / "configs" / "yolo_model_artifact.json"
+DATASET_48_MANIFEST_PATH = REPO_ROOT / "backend" / "configs" / "dataset_48_manifest.json"
 SEED_SQL_PATH = REPO_ROOT / "supabase" / "seed.sql"
 
 
@@ -105,19 +110,59 @@ def test_card20_item1_yolo_weights_and_sha256_manifest() -> None:
 
     manifest = json.loads(ARTIFACT_MANIFEST_PATH.read_text(encoding="utf-8"))
     assert manifest["weights_sha256"] == actual_sha256
+    assert manifest["weights_sha256"] == MODEL_YOLO_48_V2_SHA256
     assert manifest["weights_sha256"] == MODEL_YOLO_V1_SHA256
+    assert manifest["model_id"] == MODEL_YOLO_48_V2
     assert manifest["artifact_ref"] == "weights/yolo/ingredients_best.pt"
-    assert manifest["class_count"] in (20, 48)
+    assert manifest["class_count"] == 48
     assert len(manifest["labels"]) == manifest["class_count"]
+
+    ds48_manifest = json.loads(DATASET_48_MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert manifest["dataset_manifest_sha256"] == ds48_manifest["manifest_sha256"]
+    assert manifest["dataset_manifest_sha256"] != "5eb7b1e7500127be479431abb0fd27a000d071aa7f63c6b77f8fc983390866e5"
 
     seed_sql = SEED_SQL_PATH.read_text(encoding="utf-8")
     assert actual_sha256 in seed_sql
     assert "'weights/yolo/ingredients_best.pt'" in seed_sql
 
-    # Verify UltralyticsYOLOBackend loads the local `.pt` checkpoint and runs inference
+    # Verify UltralyticsYOLOBackend loads standalone (backward-compatible) AND with strict SHA-256 + class verification
     runner = UltralyticsYOLOBackend(WEIGHTS_PATH)
     runner.load()
     assert runner.is_loaded
+    expected_names = {int(item["class_index"]): str(item["class_name"]) for item in manifest["labels"]}
+    strict_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256=actual_sha256,
+        expected_class_names=expected_names,
+    )
+    strict_runner.load()
+    assert strict_runner.is_loaded
+    assert len(strict_runner._model.names) == manifest["class_count"] == 48
+
+    # Negative guard [001]: SHA-256 mismatch MUST raise 503 MODEL_NOT_READY before loading weights
+    bad_hash_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256="0" * 64,
+        expected_class_names=expected_names,
+    )
+    with pytest.raises(DetectorConfigurationError) as exc_sha:
+        bad_hash_runner.load()
+    assert exc_sha.value.status_code == 503
+    assert exc_sha.value.code == "MODEL_NOT_READY"
+    assert exc_sha.value.details["reason"] == "weights_sha256_mismatch"
+
+    # Negative guard [001]: class count / label map mismatch MUST raise 503 MODEL_NOT_READY
+    bad_nc_runner = UltralyticsYOLOBackend(
+        WEIGHTS_PATH,
+        expected_sha256=actual_sha256,
+        expected_class_names={k: v for k, v in expected_names.items() if k < 20},
+    )
+    with pytest.raises(DetectorConfigurationError) as exc_nc:
+        bad_nc_runner.load()
+    assert exc_nc.value.status_code == 503
+    assert exc_nc.value.code == "MODEL_NOT_READY"
+    assert exc_nc.value.details["reason"] == "model_class_count_mismatch"
+    assert not bad_nc_runner.is_loaded
     # CONFLICT-RESOLVED: Hard-negative-trained YOLO11m (17.5% background ratio) cleanly suppresses
     # false positives on solid blank gray OOD inputs; verify both OOD blank safety and a real
     # bundled ingredient sample (`frontend/public/samples/basket-hitl.jpg`) forward pass.

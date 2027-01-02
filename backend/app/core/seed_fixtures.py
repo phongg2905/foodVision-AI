@@ -96,7 +96,13 @@ ING_INACTIVE = "11111111-1111-4111-8111-111111111199"
 
 MODEL_YOLO_V1 = "55555555-5555-4555-8555-555555555501"
 MODEL_YOLO_V1_VERSION = "yolo11m-foodvision-v1.2"
-MODEL_YOLO_V1_SHA256 = "d68d46c842e0b2b730e181f4b2d6332878bc1fc74cc6bacbd4c03fa1d466cc7d"
+MODEL_YOLO_V1_20_SHA256 = "f37acbab26b2168f3e9adb45cabbebc6da7ce84babc9f11b8854c8ab5421cc1c"
+
+MODEL_YOLO_48_V2 = "55555555-5555-4555-8555-555555555502"
+MODEL_YOLO_48_V2_VERSION = "yolo11m-foodvision-48-v2.0"
+MODEL_YOLO_48_V2_SHA256 = "d68d46c842e0b2b730e181f4b2d6332878bc1fc74cc6bacbd4c03fa1d466cc7d"
+# Backward-compatible alias pointing to the active weights SHA-256
+MODEL_YOLO_V1_SHA256 = MODEL_YOLO_48_V2_SHA256
 
 REC_DAU_HU_SOT_CA = "22222222-2222-4222-8222-222222222201"
 REC_CANH_CA_CHUA_TRUNG = "22222222-2222-4222-8222-222222222202"
@@ -1368,33 +1374,67 @@ def build_default_seed_recipes() -> list[RecipeRecord]:
     return recipes
 
 
-# THUẬT TOÁN: Khởi tạo cấu hình mô hình YOLO v1 active kèm 20 nhãn chuẩn (0..19) và mã băm SHA-256
-# - Ánh xạ toàn bộ 20 lớp `class_index (0..19)` sang các nguyên liệu chính (`category != 'pantry'`).
-def build_default_seed_ai_model() -> AIModelRecord:
+_CANONICAL_20_AI_LABELS: list[tuple[int, str, str, str, str]] = [
+    (0, "tomato", "11111111-1111-4111-8111-111111111101", "Cà chua", "vegetable"),
+    (1, "egg", "11111111-1111-4111-8111-111111111102", "Trứng gà", "protein"),
+    (2, "potato", "11111111-1111-4111-8111-111111111202", "Khoai tây", "vegetable"),
+    (3, "carrot", "11111111-1111-4111-8111-111111111203", "Cà rốt", "vegetable"),
+    (4, "onion", "11111111-1111-4111-8111-111111111204", "Hành tây", "vegetable"),
+    (5, "garlic", "11111111-1111-4111-8111-111111111205", "Tỏi", "spice"),
+    (6, "chili_pepper", "11111111-1111-4111-8111-111111111206", "Ớt", "spice"),
+    (7, "cucumber", "11111111-1111-4111-8111-111111111207", "Dưa leo", "vegetable"),
+    (8, "cabbage", "11111111-1111-4111-8111-111111111208", "Bắp cải", "vegetable"),
+    (9, "broccoli", "11111111-1111-4111-8111-111111111209", "Bông cải xanh", "vegetable"),
+    (10, "mushroom", "11111111-1111-4111-8111-111111111210", "Nấm", "vegetable"),
+    (11, "tofu", "11111111-1111-4111-8111-111111111103", "Đậu hũ", "protein"),
+    (12, "raw_chicken", "11111111-1111-4111-8111-111111111212", "Thịt gà sống", "protein"),
+    (13, "raw_pork", "11111111-1111-4111-8111-111111111213", "Thịt heo sống", "protein"),
+    (14, "raw_shrimp", "11111111-1111-4111-8111-111111111214", "Tôm tươi", "seafood"),
+    (15, "whole_fish", "11111111-1111-4111-8111-111111111215", "Cá nguyên con", "seafood"),
+    (16, "ginger", "11111111-1111-4111-8111-111111111216", "Gừng", "spice"),
+    (17, "scallion", "11111111-1111-4111-8111-111111111105", "Hành lá", "spice"),
+    (18, "bell_pepper", "11111111-1111-4111-8111-111111111218", "Ớt chuông", "vegetable"),
+    (19, "sweet_corn", "11111111-1111-4111-8111-111111111219", "Bắp ngọt", "vegetable"),
+]
+
+_CANONICAL_48_AI_LABELS: list[tuple[int, str, str, str, str]] = [
+    *_CANONICAL_20_AI_LABELS,
+    (20, "banh_mi_burger", "11111111-1111-4111-8111-111111111305", "Vỏ bánh Burger", "other"),
+    (21, "bi_dao", "11111111-1111-4111-8111-111111111323", "Bí đao", "vegetable"),
+    (22, "bi_do", "11111111-1111-4111-8111-111111111314", "Bí đỏ", "vegetable"),
+    (23, "bo_lat", "11111111-1111-4111-8111-111111111303", "Bơ lạt", "other"),
+    (24, "bun_tuoi", "11111111-1111-4111-8111-111111111319", "Bún tươi", "other"),
+    (25, "ca_tim", "11111111-1111-4111-8111-111111111324", "Cà tím", "vegetable"),
+    (26, "cai_thia", "11111111-1111-4111-8111-111111111313", "Cải thìa", "vegetable"),
+    (27, "chanh", "11111111-1111-4111-8111-111111111311", "Chanh tươi", "vegetable"),
+    (28, "cua_dong", "11111111-1111-4111-8111-111111111316", "Cua đồng", "seafood"),
+    (29, "dau_phong", "11111111-1111-4111-8111-111111111327", "Đậu phộng", "protein"),
+    (30, "dau_que", "11111111-1111-4111-8111-111111111322", "Đậu que", "vegetable"),
+    (31, "gia_do", "11111111-1111-4111-8111-111111111325", "Giá đỗ", "vegetable"),
+    (32, "hanh_tim", "11111111-1111-4111-8111-111111111310", "Hành tím", "spice"),
+    (33, "la_chanh", "11111111-1111-4111-8111-111111111309", "Lá chanh", "spice"),
+    (34, "me_chua", "11111111-1111-4111-8111-111111111320", "Me chua", "spice"),
+    (35, "mi_y", "11111111-1111-4111-8111-111111111302", "Mì Ý", "other"),
+    (36, "mong_toi", "11111111-1111-4111-8111-111111111318", "Rau mồng tơi", "vegetable"),
+    (37, "muc_tuoi", "11111111-1111-4111-8111-111111111315", "Mực tươi", "seafood"),
+    (38, "muop_huong", "11111111-1111-4111-8111-111111111326", "Mướp hương", "vegetable"),
+    (39, "nghe", "11111111-1111-4111-8111-111111111308", "Nghệ tươi", "spice"),
+    (40, "pho_mai_cheddar", "11111111-1111-4111-8111-111111111304", "Phô mai Cheddar", "other"),
+    (41, "rau_day", "11111111-1111-4111-8111-111111111317", "Rau đay", "vegetable"),
+    (42, "rau_muong", "11111111-1111-4111-8111-111111111312", "Rau muống", "vegetable"),
+    (43, "sa", "11111111-1111-4111-8111-111111111307", "Sả", "spice"),
+    (44, "suon_heo", "11111111-1111-4111-8111-111111111321", "Sườn heo", "protein"),
+    (45, "thit_ba_chi", "11111111-1111-4111-8111-111111111104", "Thịt ba chỉ", "protein"),
+    (46, "thit_bo", "11111111-1111-4111-8111-111111111301", "Thịt bò", "protein"),
+    (47, "xa_lach", "11111111-1111-4111-8111-111111111306", "Rau xà lách", "vegetable"),
+]
+
+
+# THUẬT TOÁN: Bảo toàn bản ghi mô hình YOLO v1.2 (20 lớp, `archived`) theo `ADR-006`
+# - Không sửa đè `55555555-5555-4555-8555-555555555501` tại chỗ để giữ lịch sử truy vết `scan_sessions`.
+def build_archived_v1_ai_model() -> AIModelRecord:
     from app.core.database import AILabelRecord, AIModelRecord
 
-    raw_labels: list[tuple[int, str, str, str, str]] = [
-        (0, "tomato", "11111111-1111-4111-8111-111111111101", "Cà chua", "vegetable"),
-        (1, "egg", "11111111-1111-4111-8111-111111111102", "Trứng gà", "protein"),
-        (2, "potato", "11111111-1111-4111-8111-111111111202", "Khoai tây", "vegetable"),
-        (3, "carrot", "11111111-1111-4111-8111-111111111203", "Cà rốt", "vegetable"),
-        (4, "onion", "11111111-1111-4111-8111-111111111204", "Hành tây", "vegetable"),
-        (5, "garlic", "11111111-1111-4111-8111-111111111205", "Tỏi", "spice"),
-        (6, "chili_pepper", "11111111-1111-4111-8111-111111111206", "Ớt", "spice"),
-        (7, "cucumber", "11111111-1111-4111-8111-111111111207", "Dưa leo", "vegetable"),
-        (8, "cabbage", "11111111-1111-4111-8111-111111111208", "Bắp cải", "vegetable"),
-        (9, "broccoli", "11111111-1111-4111-8111-111111111209", "Bông cải xanh", "vegetable"),
-        (10, "mushroom", "11111111-1111-4111-8111-111111111210", "Nấm", "vegetable"),
-        (11, "tofu", "11111111-1111-4111-8111-111111111103", "Đậu hũ", "protein"),
-        (12, "raw_chicken", "11111111-1111-4111-8111-111111111212", "Thịt gà sống", "protein"),
-        (13, "raw_pork", "11111111-1111-4111-8111-111111111213", "Thịt heo sống", "protein"),
-        (14, "raw_shrimp", "11111111-1111-4111-8111-111111111214", "Tôm tươi", "seafood"),
-        (15, "whole_fish", "11111111-1111-4111-8111-111111111215", "Cá nguyên con", "seafood"),
-        (16, "ginger", "11111111-1111-4111-8111-111111111216", "Gừng", "spice"),
-        (17, "scallion", "11111111-1111-4111-8111-111111111105", "Hành lá", "spice"),
-        (18, "bell_pepper", "11111111-1111-4111-8111-111111111218", "Ớt chuông", "vegetable"),
-        (19, "sweet_corn", "11111111-1111-4111-8111-111111111219", "Bắp ngọt", "vegetable"),
-    ]
     labels_by_index = {
         idx: AILabelRecord(
             id=f"66666666-6666-4666-8666-6666666666{idx:02d}",
@@ -1406,16 +1446,49 @@ def build_default_seed_ai_model() -> AIModelRecord:
             category=cat,  # type: ignore[arg-type]
             is_active=True,
         )
-        for idx, cls_name, ing_id, name_vi, cat in raw_labels
+        for idx, cls_name, ing_id, name_vi, cat in _CANONICAL_20_AI_LABELS
     }
     return AIModelRecord(
         id=MODEL_YOLO_V1,
         version=MODEL_YOLO_V1_VERSION,
         family="yolo11m",
         dataset_version="food-ingredients-v1.0",
-        artifact_ref="weights/yolo/ingredients_best.pt",
-        weights_sha256=MODEL_YOLO_V1_SHA256,
+        artifact_ref="weights/yolo/ingredients_best_v12_20cls.pt",
+        weights_sha256=MODEL_YOLO_V1_20_SHA256,
         class_count=20,
+        confidence_threshold=0.25,
+        review_threshold=0.80,
+        status="archived",
+        labels_by_index=labels_by_index,
+    )
+
+
+# THUẬT TOÁN: Khởi tạo cấu hình mô hình YOLO 48 lớp `v2.0` active kèm đủ 48 nhãn chuẩn (0..47) và SHA-256
+# - Ánh xạ toàn bộ 48 lớp `class_index (0..47)` sang 48 nguyên liệu chính (`category != 'pantry'`, `ADR-006`).
+def build_default_seed_ai_model() -> AIModelRecord:
+    from app.core.database import AILabelRecord, AIModelRecord
+
+    labels_by_index = {
+        idx: AILabelRecord(
+            id=f"66666666-6666-4666-8666-6666666667{idx:02d}",
+            model_id=MODEL_YOLO_48_V2,
+            class_index=idx,
+            class_name=cls_name,
+            ingredient_id=ing_id,
+            ingredient_name_vi=name_vi,
+            category=cat,  # type: ignore[arg-type]
+            is_active=True,
+        )
+        for idx, cls_name, ing_id, name_vi, cat in _CANONICAL_48_AI_LABELS
+    }
+    return AIModelRecord(
+        id=MODEL_YOLO_48_V2,
+        version=MODEL_YOLO_48_V2_VERSION,
+        family="yolo11m",
+        dataset_version="foodvision-yolo-48-v2.0.0",
+        artifact_ref="weights/yolo/ingredients_best.pt",
+        weights_sha256=MODEL_YOLO_48_V2_SHA256,
+        class_count=48,
         confidence_threshold=0.25,
         review_threshold=0.80,
         status="active",

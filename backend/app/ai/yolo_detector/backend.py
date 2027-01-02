@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import nullcontext
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from app.core.errors import AppError
 from .exceptions import DetectorConfigurationError, ModelWeightsNotFoundError
 from .models import RawBoxPrediction
 
@@ -106,8 +108,24 @@ class _PyTorchCheckpointAdapter:
 class UltralyticsYOLOBackend:
     """Lazy-loading YOLO inference adapter supporting Ultralytics and PyTorch `.pt` weights."""
 
-    def __init__(self, artifact_path: Path | None) -> None:
+    def __init__(
+        self,
+        artifact_path: Path | None,
+        *,
+        expected_sha256: str | None = None,
+        expected_class_names: Mapping[int, str] | None = None,
+    ) -> None:
         self._artifact_path = artifact_path
+        self._expected_sha256 = (
+            expected_sha256.strip().lower()
+            if isinstance(expected_sha256, str) and expected_sha256.strip()
+            else None
+        )
+        self._expected_class_names: dict[int, str] | None = (
+            {int(k): str(v) for k, v in expected_class_names.items()}
+            if expected_class_names
+            else None
+        )
         self._model: Any = None
         self._torch: Any = None
         self._pt_adapter: _PyTorchCheckpointAdapter | None = None
@@ -118,13 +136,71 @@ class UltralyticsYOLOBackend:
     def is_loaded(self) -> bool:
         return self._model is not None or self._pt_adapter is not None
 
+    @staticmethod
+    def _normalize_model_names(raw_names: Any) -> dict[int, str]:
+        if isinstance(raw_names, Mapping):
+            return {int(k): str(v) for k, v in raw_names.items()}
+        if isinstance(raw_names, (list, tuple)):
+            return {idx: str(name) for idx, name in enumerate(raw_names)}
+        return {}
+
+    def _verify_weights_sha256(self) -> None:
+        if self._expected_sha256 is None or self._artifact_path is None:
+            return
+        with open(self._artifact_path, "rb") as fh:
+            actual_sha256 = hashlib.file_digest(fh, "sha256").hexdigest().lower()
+        if actual_sha256 != self._expected_sha256:
+            raise DetectorConfigurationError(
+                "Mã băm SHA-256 của tệp trọng số mô hình YOLO trên đĩa không khớp với cấu hình active.",
+                details={
+                    "reason": "weights_sha256_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "expected_sha256": self._expected_sha256,
+                    "actual_sha256": actual_sha256,
+                },
+            )
+
+    def _verify_model_class_names(self, raw_names: Any) -> None:
+        if not self._expected_class_names:
+            return
+        actual_names = self._normalize_model_names(raw_names)
+        if len(actual_names) != len(self._expected_class_names):
+            raise DetectorConfigurationError(
+                "Số lớp của tệp trọng số YOLO trên đĩa không khớp với bảng nhãn ai_labels của mô hình active.",
+                details={
+                    "reason": "model_class_count_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "expected_class_count": len(self._expected_class_names),
+                    "actual_class_count": len(actual_names),
+                },
+            )
+        mismatched = [
+            {
+                "class_index": idx,
+                "expected": exp_name,
+                "actual": actual_names.get(idx),
+            }
+            for idx, exp_name in sorted(self._expected_class_names.items())
+            if actual_names.get(idx) != exp_name
+        ]
+        if mismatched:
+            raise DetectorConfigurationError(
+                "Ánh xạ class_index -> class_name của tệp trọng số YOLO không khớp với bảng nhãn ai_labels.",
+                details={
+                    "reason": "model_class_names_mismatch",
+                    "artifact_path": str(self._artifact_path),
+                    "mismatched_classes": mismatched[:10],
+                },
+            )
+
     # ==========================================================================
     # THUẬT TOÁN: Nạp Trễ Trọng số YOLO An toàn Đa luồng (Double-Checked Locking)
     # - Dùng khóa `_load_lock` kiểm tra kép tránh nạp trùng model khi có nhiều request đồng thời,
-    #   xác minh tệp trọng số tồn tại và khác rỗng trước khi nạp bằng Ultralytics hoặc PyTorch.
+    #   xác minh tệp trọng số tồn tại, kiểm chứng SHA-256 (hashlib.file_digest) trước khi nạp
+    #   và đối chiếu bất biến số lớp + tên lớp (idx -> name) theo ADR-006.
     # ==========================================================================
     def load(self) -> None:
-        """Lazily verify local weights and initialize YOLO or PyTorch checkpoint."""
+        """Lazily verify local weights (SHA-256 & class mapping) and initialize YOLO checkpoint."""
         if self.is_loaded:
             return
         with self._load_lock:
@@ -153,6 +229,8 @@ class UltralyticsYOLOBackend:
                     },
                 )
 
+            self._verify_weights_sha256()
+
             if file_size < 1_000_000:
                 try:
                     import torch
@@ -166,8 +244,12 @@ class UltralyticsYOLOBackend:
                         isinstance(raw_ckpt, dict)
                         and raw_ckpt.get("format_version") == "foodvision-yolo-v1"
                     ):
+                        if self._expected_class_names is not None:
+                            self._verify_model_class_names(raw_ckpt.get("names"))
                         self._pt_adapter = _PyTorchCheckpointAdapter(raw_ckpt)
                         return
+                except AppError:
+                    raise
                 except (
                     ImportError,
                     RuntimeError,
@@ -194,8 +276,12 @@ class UltralyticsYOLOBackend:
             try:
                 if not torch.cuda.is_available():
                     torch.set_num_threads(min(4, os.cpu_count() or 4))
-                self._model = YOLO(str(self._artifact_path))
+                loaded_model = YOLO(str(self._artifact_path))
+                self._verify_model_class_names(getattr(loaded_model, "names", None))
+                self._model = loaded_model
                 self._torch = torch
+            except AppError:
+                raise
             except Exception as exc:
                 raise DetectorConfigurationError(
                     "Không thể khởi tạo mô hình nhận diện AI từ tệp trọng số đã cấu hình.",

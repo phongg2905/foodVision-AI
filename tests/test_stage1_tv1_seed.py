@@ -120,24 +120,45 @@ def test_seed_ingredients_cover_20_yolo_classes_and_exact_5_pantry_items() -> No
         assert item["slug"] not in {"nuoc", "nuoc-loc", "water"}
         assert norm_vi(item["name_vi"]) not in {"nuoc", "nuoc loc"}
 
-    # Verify all 20 YOLO classes (0..19) map to active non-pantry ingredients (BR-12)
+    # Verify ADR-006 versioned AI labels:
+    # - Archived v1.2 (55555555-...-5501) preserves its 20 historical labels (0..19)
+    # - Active v2.0 (55555555-...-5502) maps all 48 classes (0..47) to active non-pantry ingredients (BR-12)
     labels_block = _extract_insert_block(sql_text, "ai_labels")
     label_rows = re.findall(
         r"\(\s*'([0-9a-f-]{36})'\s*,\s*(\d+)\s*,\s*'([^']+)'\s*,\s*'([0-9a-f-]{36})'\s*\)",
         labels_block,
     )
-    assert len(label_rows) == 20
-    seen_indices: set[int] = set()
-    for _model_id, idx_str, class_name, ing_id in label_rows:
-        idx = int(idx_str)
-        seen_indices.add(idx)
+    by_model: dict[str, list[tuple[int, str, str]]] = {}
+    for model_id, idx_str, class_name, ing_id in label_rows:
+        by_model.setdefault(model_id, []).append((int(idx_str), class_name, ing_id))
+
+    v1_rows = by_model.get("55555555-5555-4555-8555-555555555501", [])
+    v2_rows = by_model.get("55555555-5555-4555-8555-555555555502", [])
+    assert len(v1_rows) == 20
+    assert len(v2_rows) == 48
+
+    seen_v1_indices: set[int] = set()
+    for idx, class_name, ing_id in v1_rows:
+        seen_v1_indices.add(idx)
         expected_name, expected_slug = EXPECTED_YOLO_CLASSES[idx]
         assert class_name == expected_name
         assert ing_id in ingredients
         assert ingredients[ing_id]["slug"] == expected_slug
         assert ingredients[ing_id]["category"] != "pantry"
         assert ingredients[ing_id]["is_active"] == "true"
-    assert seen_indices == set(range(20))
+    assert seen_v1_indices == set(range(20))
+
+    seen_v2_indices: set[int] = set()
+    for idx, class_name, ing_id in v2_rows:
+        seen_v2_indices.add(idx)
+        assert ing_id in ingredients
+        assert ingredients[ing_id]["category"] != "pantry"
+        assert ingredients[ing_id]["is_active"] == "true"
+        if idx in EXPECTED_YOLO_CLASSES:
+            expected_name, expected_slug = EXPECTED_YOLO_CLASSES[idx]
+            assert class_name == expected_name
+            assert ingredients[ing_id]["slug"] == expected_slug
+    assert seen_v2_indices == set(range(48))
 
 
 def test_seed_regional_aliases_and_two_tier_usda_nutrition_have_valid_sources() -> None:

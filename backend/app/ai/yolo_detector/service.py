@@ -59,6 +59,8 @@ class YOLODetector(_DetectorInputGuardMixin, _DetectorPostprocessMixin):
         class_mapping: ClassMappingInput | None = None,
         class_mapping_path: str | Path | None = None,
         calibrator: ConfidenceCalibrator | None = None,
+        expected_sha256: str | None = None,
+        expected_class_names: Mapping[int, str] | None = None,
         inference_backend: (
             YOLOInferenceBackend
             | Callable[[np.ndarray, float], Sequence[RawBoxPrediction]]
@@ -95,7 +97,12 @@ class YOLODetector(_DetectorInputGuardMixin, _DetectorPostprocessMixin):
                 use_artifact_default=(inference_backend is None)
             )
         )
-        self._backend = self._init_backend(inference_backend, resolved_cfg.artifact_path)
+        self._backend = self._init_backend(
+            inference_backend,
+            resolved_cfg.artifact_path,
+            expected_sha256=expected_sha256,
+            expected_class_names=expected_class_names,
+        )
         self._loaded = False
         self._load_lock = threading.Lock()
         self._executor = ThreadPoolExecutor(
@@ -110,9 +117,16 @@ class YOLODetector(_DetectorInputGuardMixin, _DetectorPostprocessMixin):
             | None
         ),
         artifact_path: Path | None,
+        *,
+        expected_sha256: str | None = None,
+        expected_class_names: Mapping[int, str] | None = None,
     ) -> YOLOInferenceBackend:
         if backend is None:
-            return UltralyticsYOLOBackend(artifact_path)
+            return UltralyticsYOLOBackend(
+                artifact_path,
+                expected_sha256=expected_sha256,
+                expected_class_names=expected_class_names,
+            )
         if callable(backend) and not hasattr(backend, "predict_raw"):
             return _CallableBackendAdapter(backend)
         return backend  # type: ignore[return-value]
@@ -236,7 +250,9 @@ class YOLODetector(_DetectorInputGuardMixin, _DetectorPostprocessMixin):
             image_height=processed.height,
             effective_mapping=effective_mapping,
         )
-        return [item.to_schema_detection() for item in items]
+        return [
+            item.to_schema_detection(use_calibrated_confidence=True) for item in items
+        ]
 
 
 # ==============================================================================
